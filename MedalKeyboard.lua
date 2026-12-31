@@ -12,10 +12,10 @@ local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
 
 pcall(function()
-for _, name in ipairs({"MedalKeyboardV12", "MedalKeyboardV13", "MedalKeyboardV14", "MedalKeyboardV15", "MedalKeyboardV16", "MedalKeyboardV16_1", "MedalKeyboardV17", "MedalKeyboardV18", "MedalKeyboardV18_3"}) do
-local old = CoreGui:FindFirstChild(name)
-if old then old:Destroy() end
-end
+    for _, name in ipairs({"MedalKeyboardV12", "MedalKeyboardV13", "MedalKeyboardV14", "MedalKeyboardV15", "MedalKeyboardV16", "MedalKeyboardV16_1", "MedalKeyboardV17", "MedalKeyboardV18", "MedalKeyboardV18_3"}) do
+        local old = CoreGui:FindFirstChild(name)
+        if old then old:Destroy() end
+    end
 end)
 
 local gui = Instance.new("ScreenGui")
@@ -28,29 +28,29 @@ gui.Parent = CoreGui
 
 local connections = {}
 local function track(connection)
-table.insert(connections, connection)
-return connection
+    table.insert(connections, connection)
+    return connection
 end
 
 local function corner(obj, radius)
-local c = Instance.new("UICorner")
-c.CornerRadius = UDim.new(0, radius)
-c.Parent = obj
-return c
+    local c = Instance.new("UICorner")
+    c.CornerRadius = UDim.new(0, radius)
+    c.Parent = obj
+    return c
 end
 
 local function stroke(obj, color, thickness)
-local s = Instance.new("UIStroke")
-s.Color = color
-s.Thickness = thickness or 1
-s.Parent = obj
-return s
+    local s = Instance.new("UIStroke")
+    s.Color = color
+    s.Thickness = thickness or 1
+    s.Parent = obj
+    return s
 end
 
 local function tween(obj, duration, props, style)
-local t = TweenService:Create(obj, TweenInfo.new(duration, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
-t:Play()
-return t
+    local t = TweenService:Create(obj, TweenInfo.new(duration, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props)
+    t:Play()
+    return t
 end
 
 local function rgb(r,g,b) return Color3.fromRGB(r,g,b) end
@@ -106,20 +106,20 @@ ULTRAMARINE=rgb(45,55,190), PERIWINKLE=rgb(135,145,235), CERISE=rgb(220,55,120)
 local customNames = {"COCOA","CRIMSON","SCARLET","CHERRY","RUBY","ROSE","CORAL","SALMON","PEACH","APRICOT","TANGERINE","PAPAYA","AMBER","HONEY","GOLDENROD","MUSTARD","LEMON","CANARY","CHARTREUSE","JADE","EMERALD","MINT","SAGE","OLIVE","MOSS","FOREST","PINE","TEAL","TURQUOISE","AQUAMARINE","AZURE","SKY","CERULEAN","COBALT","SAPPHIRE","NAVY","INDIGO","VIOLET","LAVENDER","LILAC","ORCHID","AMETHYST","MAGENTA","FUCHSIA","PLUM","BERRY","WINE","BURGUNDY","GRAPHITE","CHARCOAL","SLATE","ASH","SMOKE","SILVER","CHROME","PLATINUM","PEARL","IVORY","SNOW","FROST","GLACIER","ARCTIC","ICEBERG","STORM","MIDNIGHT","SHADOW","ONYX","ABYSS","COSMIC","GALAXY","AURORA","NEBULA","TWILIGHT","DUSK","DAWN","ELECTRIC","NEON","LAVA","VOLCANIC","IRIDESCENT","ULTRAMARINE","PERIWINKLE","CERISE"}
 
 local function makeCustomTheme(accent)
-local dark = rgb(5,6,10)
-return {
-Panel=accent:Lerp(dark,0.91), Section=accent:Lerp(dark,0.79), Key=accent:Lerp(dark,0.66),
-Accent=accent, SelectedKey=accent:Lerp(dark,0.42), Active=accent:Lerp(dark,0.30),
-Text=rgb(248,248,250), KeyText=rgb(255,255,255), Border=accent:Lerp(dark,0.18),
-MenuButton=accent, MenuButtonText=rgb(15,15,18)
-}
+    local dark = rgb(5,6,10)
+    return {
+        Panel=accent:Lerp(dark,0.91), Section=accent:Lerp(dark,0.79), Key=accent:Lerp(dark,0.66),
+        Accent=accent, SelectedKey=accent:Lerp(dark,0.42), Active=accent:Lerp(dark,0.30),
+        Text=rgb(248,248,250), KeyText=rgb(255,255,255), Border=accent:Lerp(dark,0.18),
+        MenuButton=accent, MenuButtonText=rgb(15,15,18)
+    }
 end
 
 for _, name in ipairs(customNames) do
-if customColors[name] then
-themes[name] = makeCustomTheme(customColors[name])
-table.insert(themeNames, name)
-end
+    if customColors[name] then
+        themes[name] = makeCustomTheme(customColors[name])
+        table.insert(themeNames, name)
+    end
 end
 
 local theme = themes.MEDAL
@@ -140,14 +140,14 @@ local editing, keySize, opacity = false, 48, 0.15
 for i,key in ipairs(keys) do positions[key]=UDim2.fromOffset(((i-1)%5)*55,math.floor((i-1)/5)*55) end
 
 local function release(key)
-if not heldInputs[key] then return end
-heldInputs[key]=nil
-if inputAvailable then pcall(keyrelease,keyCodes[key]) end
+    if not heldInputs[key] then return end
+    heldInputs[key]=nil
+    if inputAvailable then pcall(keyrelease,keyCodes[key]) end
 end
 local function releaseAll()
-local copy={}
-for key in pairs(heldInputs) do table.insert(copy,key) end
-for _,key in ipairs(copy) do release(key) end
+    local copy={}
+    for key in pairs(heldInputs) do table.insert(copy,key) end
+    for _,key in ipairs(copy) do release(key) end
 end
 
 --==================================================
@@ -176,39 +176,39 @@ local percentage=Instance.new("TextLabel"); percentage.Size=UDim2.new(1,0,0,22);
 local version=Instance.new("TextLabel"); version.Size=UDim2.new(1,0,0,20); version.Position=UDim2.new(0,0,1,-35); version.BackgroundTransparency=1; version.Text="Developed by Vhs"; version.TextColor3=rgb(115,100,80); version.Font=Enum.Font.Gotham; version.TextSize=9; version.ZIndex=106; version.Parent=loading
 
 task.spawn(function()
-while loading.Parent do
-local t=tween(orbit,3.2,{Rotation=360},Enum.EasingStyle.Linear); t.Completed:Wait()
-if not loading.Parent then break end
-orbit.Rotation=0
-end
+    while loading.Parent do
+        local t=tween(orbit,3.2,{Rotation=360},Enum.EasingStyle.Linear); t.Completed:Wait()
+        if not loading.Parent then break end
+        orbit.Rotation=0
+    end
 end)
 task.spawn(function()
-while loading.Parent do
-tween(bg,7,{Rotation=395},Enum.EasingStyle.Sine); task.wait(7)
-if not loading.Parent then break end
-bg.Rotation=35
-end
+    while loading.Parent do
+        tween(bg,7,{Rotation=395},Enum.EasingStyle.Sine); task.wait(7)
+        if not loading.Parent then break end
+        bg.Rotation=35
+    end
 end)
 task.spawn(function()
-while loading.Parent do
-tween(glow,1.25,{BackgroundTransparency=0.70},Enum.EasingStyle.Sine); tween(emblemScale,1.25,{Scale=1.045},Enum.EasingStyle.Sine); task.wait(1.25)
-if not loading.Parent then break end
-tween(glow,1.25,{BackgroundTransparency=0.88},Enum.EasingStyle.Sine); tween(emblemScale,1.25,{Scale=1},Enum.EasingStyle.Sine); task.wait(1.25)
-end
+    while loading.Parent do
+        tween(glow,1.25,{BackgroundTransparency=0.70},Enum.EasingStyle.Sine); tween(emblemScale,1.25,{Scale=1.045},Enum.EasingStyle.Sine); task.wait(1.25)
+        if not loading.Parent then break end
+        tween(glow,1.25,{BackgroundTransparency=0.88},Enum.EasingStyle.Sine); tween(emblemScale,1.25,{Scale=1},Enum.EasingStyle.Sine); task.wait(1.25)
+    end
 end)
 task.spawn(function()
-while loading.Parent do
-tween(title,0.9,{TextTransparency=0},Enum.EasingStyle.Sine); task.wait(1.8)
-if not loading.Parent then break end
-tween(title,0.9,{TextTransparency=0.18},Enum.EasingStyle.Sine); task.wait(0.9)
-end
+    while loading.Parent do
+        tween(title,0.9,{TextTransparency=0},Enum.EasingStyle.Sine); task.wait(1.8)
+        if not loading.Parent then break end
+        tween(title,0.9,{TextTransparency=0.18},Enum.EasingStyle.Sine); task.wait(0.9)
+    end
 end)
 task.spawn(function()
-while loading.Parent do
-tween(barGrad,1.1,{Offset=Vector2.new(1,0)},Enum.EasingStyle.Sine); task.wait(1.1)
-if not loading.Parent then break end
-barGrad.Offset=Vector2.new(-1,0)
-end
+    while loading.Parent do
+        tween(barGrad,1.1,{Offset=Vector2.new(1,0)},Enum.EasingStyle.Sine); task.wait(1.1)
+        if not loading.Parent then break end
+        barGrad.Offset=Vector2.new(-1,0)
+    end
 end)
 
 --==================================================
@@ -218,50 +218,50 @@ local main=Instance.new("Frame"); main.Name="MainPanel"; main.Size=UDim2.fromOff
 local mainStroke=stroke(main,theme.Border,2)
 local scale=Instance.new("UIScale"); scale.Parent=main
 local function fitPanel()
-local camera=Workspace.CurrentCamera; if not camera then return end
-local v=camera.ViewportSize
-scale.Scale=math.max(0.35,math.min(1,(v.X-16)/650,(v.Y-16)/280))
-local h=280scale.Scale; local w=650scale.Scale
-main.Position=UDim2.new(0.5,-w/2,0,math.clamp(main.Position.Y.Offset,5,math.max(5,v.Y-h-5)))
+    local camera=Workspace.CurrentCamera; if not camera then return end
+    local v=camera.ViewportSize
+    scale.Scale=math.max(0.35,math.min(1,(v.X-16)/650,(v.Y-16)/280))
+    local h=280*scale.Scale; local w=650*scale.Scale
+    main.Position=UDim2.new(0.5,-w/2,0,math.clamp(main.Position.Y.Offset,5,math.max(5,v.Y-h-5)))
 end
 local cameraConnection
 local function connectCamera()
-if cameraConnection then cameraConnection:Disconnect() end
-local camera=Workspace.CurrentCamera
-if camera then cameraConnection=track(camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanel)) end
-fitPanel()
+    if cameraConnection then cameraConnection:Disconnect() end
+    local camera=Workspace.CurrentCamera
+    if camera then cameraConnection=track(camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanel)) end
+    fitPanel()
 end
 track(Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(connectCamera)); connectCamera()
 
 local header=Instance.new("TextButton"); header.Size=UDim2.new(1,-12,0,34); header.Position=UDim2.fromOffset(6,5); header.BackgroundColor3=theme.Section; header.Text="Medal Keyboard"; header.TextColor3=theme.Accent; header.Font=Enum.Font.GothamBold; header.TextSize=12; header.Parent=main; corner(header,6)
 do
-local dragging,startPos,origin,activeInput=false,nil,nil,nil
-track(header.InputBegan:Connect(function(input)
-if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=true; activeInput=input; startPos=input.Position; origin=main.Position end
-end))
-track(UIS.InputChanged:Connect(function(input)
-if not dragging then return end
-if input==activeInput or input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
-local d=input.Position-startPos
-main.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
-end
-end))
-track(UIS.InputEnded:Connect(function(input) if input==activeInput then dragging=false; activeInput=nil end end))
+    local dragging,startPos,origin,activeInput=false,nil,nil,nil
+    track(header.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then dragging=true; activeInput=input; startPos=input.Position; origin=main.Position end
+    end))
+    track(UIS.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if input==activeInput or input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
+            local d=input.Position-startPos
+            main.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
+        end
+    end))
+    track(UIS.InputEnded:Connect(function(input) if input==activeInput then dragging=false; activeInput=nil end end))
 end
 
 local function column(x,w,titleText)
-local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,44); f.Size=UDim2.fromOffset(w,228); f.BackgroundColor3=theme.Section; f.BorderSizePixel=0; f.Parent=main; corner(f,7)
-local t=Instance.new("TextLabel"); t.Size=UDim2.new(1,0,0,23); t.Position=UDim2.fromOffset(0,2); t.BackgroundTransparency=1; t.Text=titleText; t.TextColor3=theme.Accent; t.Font=Enum.Font.GothamBold; t.TextSize=10; t.Parent=f
-return f
+    local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,44); f.Size=UDim2.fromOffset(w,228); f.BackgroundColor3=theme.Section; f.BorderSizePixel=0; f.Parent=main; corner(f,7)
+    local t=Instance.new("TextLabel"); t.Size=UDim2.new(1,0,0,23); t.Position=UDim2.fromOffset(0,2); t.BackgroundTransparency=1; t.Text=titleText; t.TextColor3=theme.Accent; t.Font=Enum.Font.GothamBold; t.TextSize=10; t.Parent=f
+    return f
 end
 local selectCol=column(7,205,"KEY SELECTION")
 local controlCol=column(219,205,"CONTROLS")
 local themeCol=column(431,212,"THEME CUSTOMIZATION")
 local function button(parent,txt,w,h)
-local b=Instance.new("TextButton"); b.Size=UDim2.fromOffset(w,h); b.BackgroundColor3=theme.Key; b.Text=txt; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=10; b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
+    local b=Instance.new("TextButton"); b.Size=UDim2.fromOffset(w,h); b.BackgroundColor3=theme.Key; b.Text=txt; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=10; b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
 end
 local function label(parent,txt)
-local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,23); l.BackgroundTransparency=1; l.Text=txt; l.TextColor3=theme.Accent; l.Font=Enum.Font.GothamBold; l.TextSize=10; l.Parent=parent; return l
+    local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,23); l.BackgroundTransparency=1; l.Text=txt; l.TextColor3=theme.Accent; l.Font=Enum.Font.GothamBold; l.TextSize=10; l.Parent=parent; return l
 end
 
 --==================================================
@@ -269,37 +269,37 @@ end
 --==================================================
 local board=Instance.new("Frame"); board.Name="KeyboardDisplay"; board.Size=UDim2.fromOffset(600,450); board.Position=UDim2.new(0.5,-300,0.5,-150); board.BackgroundTransparency=1; board.Visible=false; board.Parent=gui
 local function createKey(key)
-local b=Instance.new("TextButton"); b.Name="Key_"..key; b.Size=UDim2.fromOffset(keySize,keySize); b.Position=positions[key]; b.BackgroundColor3=theme.Key; b.BackgroundTransparency=opacity; b.Text=key; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=13; b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5)
-track(b.InputBegan:Connect(function(input)
-if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
-if editing then dragData[key]={input=input,start=input.Position,origin=positions[key]}; return end
-if heldInputs[key] then return end
-heldInputs[key]=input
-if inputAvailable then pcall(keypress,keyCodes[key]) end
-end))
-keyObjects[key]=b
+    local b=Instance.new("TextButton"); b.Name="Key_"..key; b.Size=UDim2.fromOffset(keySize,keySize); b.Position=positions[key]; b.BackgroundColor3=theme.Key; b.BackgroundTransparency=opacity; b.Text=key; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=13; b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5)
+    track(b.InputBegan:Connect(function(input)
+        if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+        if editing then dragData[key]={input=input,start=input.Position,origin=positions[key]}; return end
+        if heldInputs[key] then return end
+        heldInputs[key]=input
+        if inputAvailable then pcall(keypress,keyCodes[key]) end
+    end))
+    keyObjects[key]=b
 end
 local function refresh()
-releaseAll()
-for _,obj in pairs(keyObjects) do obj:Destroy() end
-keyObjects={}
-for _,key in ipairs(keys) do if selected[key] then createKey(key) end end
+    releaseAll()
+    for _,obj in pairs(keyObjects) do obj:Destroy() end
+    keyObjects={}
+    for _,key in ipairs(keys) do if selected[key] then createKey(key) end end
 end
 track(UIS.InputChanged:Connect(function(input)
-for key,data in pairs(dragData) do
-if input==data.input or input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
-if editing and keyObjects[key] then
-local d=input.Position-data.start
-positions[key]=UDim2.new(data.origin.X.Scale,data.origin.X.Offset+d.X,data.origin.Y.Scale,data.origin.Y.Offset+d.Y)
-keyObjects[key].Position=positions[key]
-end
-end
-end
+    for key,data in pairs(dragData) do
+        if input==data.input or input.UserInputType==Enum.UserInputType.MouseMovement or input.UserInputType==Enum.UserInputType.Touch then
+            if editing and keyObjects[key] then
+                local d=input.Position-data.start
+                positions[key]=UDim2.new(data.origin.X.Scale,data.origin.X.Offset+d.X,data.origin.Y.Scale,data.origin.Y.Offset+d.Y)
+                keyObjects[key].Position=positions[key]
+            end
+        end
+    end
 end))
 track(UIS.InputEnded:Connect(function(input)
-for key,data in pairs(dragData) do if input==data.input then dragData[key]=nil end end
-local copy={}; for key,activeInput in pairs(heldInputs) do if input==activeInput then table.insert(copy,key) end end
-for _,key in ipairs(copy) do release(key) end
+    for key,data in pairs(dragData) do if input==data.input then dragData[key]=nil end end
+    local copy={}; for key,activeInput in pairs(heldInputs) do if input==activeInput then table.insert(copy,key) end end
+    for _,key in ipairs(copy) do release(key) end
 end))
 
 --==================================================
@@ -309,12 +309,12 @@ local selector=Instance.new("ScrollingFrame"); selector.Position=UDim2.fromOffse
 local grid=Instance.new("UIGridLayout"); grid.CellSize=UDim2.fromOffset(55,29); grid.CellPadding=UDim2.fromOffset(5,5); grid.Parent=selector
 track(grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() selector.CanvasSize=UDim2.fromOffset(0,grid.AbsoluteContentSize.Y+5) end))
 for _,key in ipairs(keys) do
-local b=button(selector,key,55,29); selectionButtons[key]=b
-track(b.MouseButton1Click:Connect(function()
-selected[key]=not selected[key]
-refresh()
-b.BackgroundColor3=selected[key] and (theme.SelectedKey or theme.Accent) or theme.Key
-end))
+    local b=button(selector,key,55,29); selectionButtons[key]=b
+    track(b.MouseButton1Click:Connect(function()
+        selected[key]=not selected[key]
+        refresh()
+        b.BackgroundColor3=selected[key] and (theme.SelectedKey or theme.Accent) or theme.Key
+    end))
 end
 local all=button(selectCol,"SELECT ALL",91,29); all.Position=UDim2.fromOffset(7,181)
 local none=button(selectCol,"SELECT NONE",91,29); none.Position=UDim2.fromOffset(107,181)
@@ -344,14 +344,14 @@ local special=button(controlCol,"SPECIAL EDITION: OFF",191,27); special.Position
 local themeScroll=Instance.new("ScrollingFrame"); themeScroll.Name="ThemeList"; themeScroll.Position=UDim2.fromOffset(7,29); themeScroll.Size=UDim2.fromOffset(198,151); themeScroll.BackgroundTransparency=1; themeScroll.BorderSizePixel=0; themeScroll.ScrollBarThickness=4; themeScroll.ScrollBarImageColor3=theme.Accent; themeScroll.Parent=themeCol
 local themeGrid=Instance.new("UIGridLayout"); themeGrid.CellSize=UDim2.fromOffset(91,25); themeGrid.CellPadding=UDim2.fromOffset(6,5); themeGrid.SortOrder=Enum.SortOrder.LayoutOrder; themeGrid.Parent=themeScroll
 track(themeGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() themeScroll.CanvasSize=UDim2.fromOffset(0,themeGrid.AbsoluteContentSize.Y+8) end))
-local function readableText(color) local brightness=color.R0.299+color.G0.587+color.B*0.114; return brightness>0.62 and rgb(25,29,38) or rgb(255,255,255) end
+local function readableText(color) local brightness=color.R*0.299+color.G*0.587+color.B*0.114; return brightness>0.62 and rgb(25,29,38) or rgb(255,255,255) end
 local themeButtons, themeButtonStrokes={},{}
 for i,name in ipairs(themeNames) do
-local b=button(themeScroll,name,91,25); b.Name="Theme_"..name; b.LayoutOrder=i
-local sample=themes[name].Accent
-if name=="WHITE" then sample=rgb(225,229,237) elseif name=="BLACK" then sample=rgb(48,48,48) end
-b.BackgroundColor3=sample; b.TextColor3=readableText(sample); themeButtons[name]=b
-local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[name]=outline
+    local b=button(themeScroll,name,91,25); b.Name="Theme_"..name; b.LayoutOrder=i
+    local sample=themes[name].Accent
+    if name=="WHITE" then sample=rgb(225,229,237) elseif name=="BLACK" then sample=rgb(48,48,48) end
+    b.BackgroundColor3=sample; b.TextColor3=readableText(sample); themeButtons[name]=b
+    local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[name]=outline
 end
 local hide=button(themeCol,"HIDE MENU",198,27); hide.Position=UDim2.fromOffset(7,190)
 
@@ -437,176 +437,175 @@ local reopen=Instance.new("TextButton"); reopen.Name="MedalButton"; reopen.Size=
 local reopenStroke=stroke(reopen,theme.Border,1.5)
 
 local function applyTheme(name)
-if not themes[name] then return end
-theme=themes[name]
-currentThemeName=name
-main.BackgroundColor3=theme.Panel; mainStroke.Color=theme.Border
-header.BackgroundColor3=theme.Section; header.TextColor3=theme.Accent
-selectCol.BackgroundColor3=theme.Section; controlCol.BackgroundColor3=theme.Section; themeCol.BackgroundColor3=theme.Section
-for _,col in ipairs({selectCol,controlCol,themeCol}) do
-for _,obj in ipairs(col:GetChildren()) do if obj:IsA("TextLabel") then obj.TextColor3=theme.Accent end end
-end
-for key,b in pairs(selectionButtons) do b.BackgroundColor3=selected[key] and (theme.SelectedKey or theme.Accent) or theme.Key; b.TextColor3=theme.KeyText end
-for _,b in ipairs({all,none,edit,minus,plus,opacityButton,reset,special,hide}) do b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText end
-edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
-sizeLabel.TextColor3=theme.Accent
-for _,obj in pairs(keyObjects) do
-obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText
-for _,child in ipairs(obj:GetChildren()) do if child:IsA("UIStroke") then child.Color=theme.Border end end
-end
-themeScroll.ScrollBarImageColor3=theme.Accent
-for themeName,b in pairs(themeButtons) do
-local sample=themes[themeName].Accent
-if themeName=="WHITE" then sample=rgb(225,229,237) elseif themeName=="BLACK" then sample=rgb(48,48,48) end
-b.BackgroundColor3=sample; b.TextColor3=readableText(sample)
-local outline=themeButtonStrokes[themeName]
-if themeName==name then outline.Color=theme.Border; outline.Thickness=2; outline.Transparency=0 else outline.Transparency=1 end
-end
-reopen.BackgroundColor3=theme.MenuButton or theme.Accent; reopen.TextColor3=theme.MenuButtonText or theme.KeyText; reopenStroke.Color=theme.Border
+    if not themes[name] then return end
+    theme=themes[name]
+    currentThemeName=name
+    main.BackgroundColor3=theme.Panel; mainStroke.Color=theme.Border
+    header.BackgroundColor3=theme.Section; header.TextColor3=theme.Accent
+    selectCol.BackgroundColor3=theme.Section; controlCol.BackgroundColor3=theme.Section; themeCol.BackgroundColor3=theme.Section
+    for _,col in ipairs({selectCol,controlCol,themeCol}) do
+        for _,obj in ipairs(col:GetChildren()) do if obj:IsA("TextLabel") then obj.TextColor3=theme.Accent end end
+    end
+    for key,b in pairs(selectionButtons) do b.BackgroundColor3=selected[key] and (theme.SelectedKey or theme.Accent) or theme.Key; b.TextColor3=theme.KeyText end
+    for _,b in ipairs({all,none,edit,minus,plus,opacityButton,reset,special,hide}) do b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText end
+    edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
+    sizeLabel.TextColor3=theme.Accent
+    for _,obj in pairs(keyObjects) do
+        obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText
+        for _,child in ipairs(obj:GetChildren()) do if child:IsA("UIStroke") then child.Color=theme.Border end end
+    end
+    themeScroll.ScrollBarImageColor3=theme.Accent
+    for themeName,b in pairs(themeButtons) do
+        local sample=themes[themeName].Accent
+        if themeName=="WHITE" then sample=rgb(225,229,237) elseif themeName=="BLACK" then sample=rgb(48,48,48) end
+        b.BackgroundColor3=sample; b.TextColor3=readableText(sample)
+        local outline=themeButtonStrokes[themeName]
+        if themeName==name then outline.Color=theme.Border; outline.Thickness=2; outline.Transparency=0 else outline.Transparency=1 end
+    end
+    reopen.BackgroundColor3=theme.MenuButton or theme.Accent; reopen.TextColor3=theme.MenuButtonText or theme.KeyText; reopenStroke.Color=theme.Border
 end
 
 --==================================================
 -- SPECIAL EDITION: CICLO PELAS CORES REAIS DOS 100 TEMAS
 --==================================================
 local function stopSpecial()
-if specialConnection then
-specialConnection:Disconnect()
-specialConnection=nil
-end
-specialEnabled=false
-special.Text="SPECIAL EDITION: OFF"
-specialCover.Visible=false
-applyTheme(previousTheme)
+    if specialConnection then
+        specialConnection:Disconnect()
+        specialConnection=nil
+    end
+    specialEnabled=false
+    special.Text="SPECIAL EDITION: OFF"
+    specialCover.Visible=false
+    applyTheme(previousTheme)
 end
 
 local function startSpecial()
-if specialEnabled then return end
+    if specialEnabled then return end
 
-previousTheme=currentThemeName  
-specialEnabled=true  
-special.Text="SPECIAL EDITION: ON"  
-specialCover.Visible=true  
+    previousTheme=currentThemeName
+    specialEnabled=true
+    special.Text="SPECIAL EDITION: ON"
+    specialCover.Visible=true
 
--- A paleta é montada com Accent de cada tema existente.  
--- Nenhuma cor HSV é criada neste modo.  
-local rgbPalette={}  
-for _,name in ipairs(themeNames) do  
-    local data=themes[name]  
-    if data and data.Accent then  
-        table.insert(rgbPalette,data.Accent)  
-    end  
-end  
+    -- A paleta é montada com Accent de cada tema existente.
+    -- Nenhuma cor HSV é criada neste modo.
+    local rgbPalette={}
+    for _,name in ipairs(themeNames) do
+        local data=themes[name]
+        if data and data.Accent then
+            table.insert(rgbPalette,data.Accent)
+        end
+    end
 
-if #rgbPalette==0 then  
-    specialEnabled=false  
-    special.Text="SPECIAL EDITION: OFF"  
-    specialCover.Visible=false  
-    return  
-end  
+    if #rgbPalette==0 then
+        specialEnabled=false
+        special.Text="SPECIAL EDITION: OFF"
+        specialCover.Visible=false
+        return
+    end
 
-local paletteObjects={}  
-for _,obj in ipairs(gui:GetDescendants()) do  
-    local isKey=obj:IsA("TextButton") and obj.Name:sub(1,4)=="Key_"  
-    local isKeyStroke=obj:IsA("UIStroke") and obj.Parent  
-        and obj.Parent:IsA("TextButton")  
-        and obj.Parent.Name:sub(1,4)=="Key_"  
+    local paletteObjects={}
+    for _,obj in ipairs(gui:GetDescendants()) do
+        local isKey=obj:IsA("TextButton") and obj.Name:sub(1,4)=="Key_"
+        local isKeyStroke=obj:IsA("UIStroke") and obj.Parent
+            and obj.Parent:IsA("TextButton")
+            and obj.Parent.Name:sub(1,4)=="Key_"
 
-    if not isKey and not isKeyStroke then  
-        if obj:IsA("UIStroke") then  
-            table.insert(paletteObjects,{object=obj,kind="stroke"})  
-        elseif obj:IsA("TextButton") then  
-            table.insert(paletteObjects,{object=obj,kind="button"})  
-        elseif obj:IsA("TextLabel") then  
-            table.insert(paletteObjects,{object=obj,kind="label"})  
-        elseif obj:IsA("Frame") and obj.BackgroundTransparency<1 then  
-            table.insert(paletteObjects,{object=obj,kind="panel"})  
-        end  
-    end  
-end  
+        if not isKey and not isKeyStroke then
+            if obj:IsA("UIStroke") then
+                table.insert(paletteObjects,{object=obj,kind="stroke"})
+            elseif obj:IsA("TextButton") then
+                table.insert(paletteObjects,{object=obj,kind="button"})
+            elseif obj:IsA("TextLabel") then
+                table.insert(paletteObjects,{object=obj,kind="label"})
+            elseif obj:IsA("Frame") and obj.BackgroundTransparency<1 then
+                table.insert(paletteObjects,{object=obj,kind="panel"})
+            end
+        end
+    end
 
-local elapsed=0  
-local speed=1.35  
-local total=#rgbPalette  
+    local elapsed=0
+    local speed=1.35
+    local total=#rgbPalette
 
-local function paletteColor(position)  
-    local base=math.floor(position)  
-    local index=(base%total)+1  
-    local nextIndex=(index%total)+1  
-    local alpha=position-base  
-    return rgbPalette[index]:Lerp(rgbPalette[nextIndex],alpha)  
-end  
+    local function paletteColor(position)
+        local base=math.floor(position)
+        local index=(base%total)+1
+        local nextIndex=(index%total)+1
+        local alpha=position-base
+        return rgbPalette[index]:Lerp(rgbPalette[nextIndex],alpha)
+    end
 
-specialConnection=RunService.RenderStepped:Connect(function(dt)  
-    elapsed=elapsed+dt*speed  
-    local step=elapsed%total  
+    specialConnection=RunService.RenderStepped:Connect(function(dt)
+        elapsed=elapsed+dt*speed
+        local step=elapsed%total
 
-    for index,entry in ipairs(paletteObjects) do  
-        local obj=entry.object  
-        if obj and obj.Parent then  
-            local color=paletteColor(step+(index-1)*0.12)  
+        for index,entry in ipairs(paletteObjects) do
+            local obj=entry.object
+            if obj and obj.Parent then
+                local color=paletteColor(step+(index-1)*0.12)
 
-            if entry.kind=="stroke" then  
-                obj.Color=color  
-                obj.Thickness=1.6  
-                obj.Transparency=0.05  
-            elseif entry.kind=="button" then  
-                obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.78)  
-                obj.TextColor3=color  
-            elseif entry.kind=="label" then  
-                obj.TextColor3=color  
-            elseif entry.kind=="panel" then  
-                obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.90)  
-            end  
-        end  
-    end  
+                if entry.kind=="stroke" then
+                    obj.Color=color
+                    obj.Thickness=1.6
+                    obj.Transparency=0.05
+                elseif entry.kind=="button" then
+                    obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.78)
+                    obj.TextColor3=color
+                elseif entry.kind=="label" then
+                    obj.TextColor3=color
+                elseif entry.kind=="panel" then
+                    obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.90)
+                end
+            end
+        end
 
-    -- Cada tecla recebe uma cor diferente, com espaçamento menor para uma onda RGB mais suave.  
-    for index,key in ipairs(keys) do  
-        local obj=keyObjects[key]  
-        if obj and obj.Parent then  
-            local color=paletteColor(step+(index-1)*0.22)  
-            obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.72)  
-            obj.TextColor3=Color3.new(1,1,1)  
+        -- Cada tecla recebe uma cor diferente, com espaçamento menor para uma onda RGB mais suave.
+        for index,key in ipairs(keys) do
+            local obj=keyObjects[key]
+            if obj and obj.Parent then
+                local color=paletteColor(step+(index-1)*0.22)
+                obj.BackgroundColor3=color:Lerp(Color3.new(0,0,0),0.72)
+                obj.TextColor3=Color3.new(1,1,1)
 
-            for _,child in ipairs(obj:GetChildren()) do  
-                if child:IsA("UIStroke") then  
-                    child.Color=color  
-                    child.Thickness=2  
-                    child.Transparency=0  
-                end  
-            end  
-        end  
-    end  
+                for _,child in ipairs(obj:GetChildren()) do
+                    if child:IsA("UIStroke") then
+                        child.Color=color
+                        child.Thickness=2
+                        child.Transparency=0
+                    end
+                end
+            end
+        end
 
-    themeScroll.ScrollBarImageColor3=paletteColor(step)  
-end)
-
+        themeScroll.ScrollBarImageColor3=paletteColor(step)
+    end)
 end
 
 track(special.MouseButton1Click:Connect(function()
-if specialEnabled then
-stopSpecial()
-else
-startSpecial()
-end
+    if specialEnabled then
+        stopSpecial()
+    else
+        startSpecial()
+    end
 end))
 
 for name,b in pairs(themeButtons) do
-track(b.MouseButton1Click:Connect(function()
--- Proteção extra: mesmo que algum toque atravesse a cobertura,
--- nenhum tema normal pode ser aplicado enquanto o modo especial estiver ativo.
-if specialEnabled then return end
-applyTheme(name)
-end))
+    track(b.MouseButton1Click:Connect(function()
+        -- Proteção extra: mesmo que algum toque atravesse a cobertura,
+        -- nenhum tema normal pode ser aplicado enquanto o modo especial estiver ativo.
+        if specialEnabled then return end
+        applyTheme(name)
+    end))
 end
 
 track(hide.MouseButton1Click:Connect(function()
-main.Visible=false
-reopen.Visible=true
+    main.Visible=false
+    reopen.Visible=true
 end))
 track(reopen.MouseButton1Click:Connect(function()
-main.Visible=true
-reopen.Visible=false
+    main.Visible=true
+    reopen.Visible=false
 end))
 
 --==================================================
@@ -617,17 +616,17 @@ applyTheme("MEDAL")
 
 local duration=3.2
 local loadTween=TweenService:Create(
-bar,
-TweenInfo.new(duration,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),
-{Size=UDim2.fromScale(1,1)}
+    bar,
+    TweenInfo.new(duration,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),
+    {Size=UDim2.fromScale(1,1)}
 )
 loadTween:Play()
 
 local startTime=os.clock()
 while os.clock()-startTime<duration do
-local progress=math.clamp((os.clock()-startTime)/duration,0,1)
-percentage.Text=math.floor(progress*100).."%"
-task.wait(0.04)
+    local progress=math.clamp((os.clock()-startTime)/duration,0,1)
+    percentage.Text=math.floor(progress*100).."%"
+    task.wait(0.04)
 end
 
 percentage.Text="100%"
@@ -636,13 +635,13 @@ task.wait(0.45)
 
 local fadeInfo=TweenInfo.new(0.8,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 for _,obj in ipairs(loading:GetDescendants()) do
-if obj:IsA("TextLabel") then
-TweenService:Create(obj,fadeInfo,{TextTransparency=1}):Play()
-elseif obj:IsA("Frame") then
-TweenService:Create(obj,fadeInfo,{BackgroundTransparency=1}):Play()
-elseif obj:IsA("UIStroke") then
-TweenService:Create(obj,fadeInfo,{Transparency=1}):Play()
-end
+    if obj:IsA("TextLabel") then
+        TweenService:Create(obj,fadeInfo,{TextTransparency=1}):Play()
+    elseif obj:IsA("Frame") then
+        TweenService:Create(obj,fadeInfo,{BackgroundTransparency=1}):Play()
+    elseif obj:IsA("UIStroke") then
+        TweenService:Create(obj,fadeInfo,{Transparency=1}):Play()
+    end
 end
 
 TweenService:Create(loading,fadeInfo,{BackgroundTransparency=1}):Play()
@@ -653,12 +652,12 @@ main.Visible=true
 board.Visible=true
 
 gui.Destroying:Connect(function()
-releaseAll()
-if cameraConnection then cameraConnection:Disconnect() end
-if specialConnection then specialConnection:Disconnect() end
-for _,connection in ipairs(connections) do
-pcall(function() connection:Disconnect() end)
-end
+    releaseAll()
+    if cameraConnection then cameraConnection:Disconnect() end
+    if specialConnection then specialConnection:Disconnect() end
+    for _,connection in ipairs(connections) do
+        pcall(function() connection:Disconnect() end)
+    end
 end)
 
 print("MEDAL KEYBOARD V18.3 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
