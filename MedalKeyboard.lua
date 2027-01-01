@@ -1,5 +1,5 @@
 --==================================================
--- MEDAL KEYBOARD V24.0
+-- MEDAL KEYBOARD V25.0
 -- DEVELOPED BY VHS | DELTA EXECUTOR | MOBILE
 -- 17 ORIGINAL THEMES + 83 CUSTOM THEMES = 100
 -- SPECIAL EDITION: PALETA DOS 100 TEMAS
@@ -20,7 +20,7 @@ pcall(function()
         "MedalKeyboardV15","MedalKeyboardV16","MedalKeyboardV16_1",
         "MedalKeyboardV17","MedalKeyboardV18","MedalKeyboardV18_3",
         "MedalKeyboardV19", "MedalKeyboardV19_1", "MedalKeyboardV19_2", "MedalKeyboardV19_3",
-        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24"
+        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25"
     }) do
         local old = CoreGui:FindFirstChild(name)
         if old then old:Destroy() end
@@ -28,7 +28,7 @@ pcall(function()
 end)
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "MedalKeyboardV24"
+gui.Name = "MedalKeyboardV25"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 999
 gui.IgnoreGuiInset = true
@@ -403,11 +403,8 @@ end))
 local wallsOn=true
 local randomButton=button(controlCol,"RANDOM",91,29); randomButton.Position=UDim2.fromOffset(107,166)
 local wallButton=button(controlCol,"ANIMATION: ON",91,29); wallButton.Position=UDim2.fromOffset(107,128)
-local reset=button(controlCol,"RESET POS",91,29); reset.Position=UDim2.fromOffset(7,166)
-track(reset.MouseButton1Click:Connect(function()
-    for i,k in ipairs(keys) do positions[k]=UDim2.fromOffset(((i-1)%12)*45,math.floor((i-1)/12)*45) end
-    refresh()
-end))
+local reset=button(controlCol,"⏳",91,29); reset.Position=UDim2.fromOffset(7,166)
+
 
 --==================================================
 -- LISTA DE TEMAS
@@ -432,7 +429,7 @@ for i,n in ipairs(themeNames) do
     local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[n]=outline
 end
 local hide=button(controlCol,"HIDE MENU",191,27); hide.Position=UDim2.fromOffset(7,199)
-local special=button(themeCol,"SECRET SURPRISE",198,27); special.Position=UDim2.fromOffset(7,190)
+local special=button(themeCol,"Surprise gift",198,27); special.Position=UDim2.fromOffset(7,190)
 
 -- Bloqueio visual da lista durante Special Edition
 local specialCover=Instance.new("Frame"); specialCover.Name="SpecialEditionCover"
@@ -897,7 +894,7 @@ local function paintSpecialWallpaper(panel,z,radius)
             ColorSequenceKeypoint.new(0,specialColor(0):Lerp(black,.5)),
             ColorSequenceKeypoint.new(.5,specialColor(35):Lerp(black,.55)),
             ColorSequenceKeypoint.new(1,specialColor(70):Lerp(black,.5))})
-        flow.Rotation=(now*8)%360
+        flow.Rotation=(now*4)%360
     end)
     local function dotAt(size)
         local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5)
@@ -1046,7 +1043,7 @@ local function setAnimationLock(locked)
 end
 
 -- aviso no topo da tela, nas cores do tema MEDAL
-local function showToast()
+local function showToast(message)
     local old=gui:FindFirstChild("MedalToast")
     if old then old:Destroy() end
     local m=themes.MEDAL
@@ -1063,7 +1060,7 @@ local function showToast()
         l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
     end
     line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
-    line("Você não pode usar esse recurso com esse tema em uso.",27,36,13,m.Text,Enum.Font.GothamBold)
+    line(message or "Você não pode usar esse recurso em special edition.",27,36,13,m.Text,Enum.Font.GothamBold)
     local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
     timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
     tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
@@ -1087,7 +1084,7 @@ local function styleCover(bg,accent,light,text)
 end
 local function stopSpecial()
     if specialConnection then specialConnection:Disconnect(); specialConnection=nil end
-    specialEnabled=false; special.Text="SECRET SURPRISE"
+    specialEnabled=false; special.Text="Surprise gift"
     specialCover.Visible=false
     setAnimationLock(false)
     wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
@@ -1113,9 +1110,19 @@ local function buildPalette()
     end
     local function byKey(a,b) return a.key<b.key end
     table.sort(colorful,byKey); table.sort(neutral,byKey)
+    -- junta cores vizinhas em 24 tons para as transicoes combinarem
     local palette={}
-    for _,list in ipairs({colorful,neutral}) do
-        for _,item in ipairs(list) do table.insert(palette,item.color) end
+    local size=#colorful/24
+    for g=0,23 do
+        local r,gr,b,count=0,0,0,0
+        for i=math.floor(g*size)+1,math.floor((g+1)*size) do
+            local c=colorful[i].color
+            r,gr,b,count=r+c.R,gr+c.G,b+c.B,count+1
+        end
+        if count>0 then
+            local h,sat,val=Color3.new(r/count,gr/count,b/count):ToHSV()
+            table.insert(palette,Color3.fromHSV(h,math.clamp(sat,.55,.75),math.max(val,.92)))
+        end
     end
     return palette
 end
@@ -1156,19 +1163,20 @@ end
 
 local function shadesOf(name)
     local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
-    if name=="CUTE" then return {rgb(255,214,232),rgb(255,170,208),rgb(255,128,186),rgb(248,158,214),rgb(255,196,204)} end
+    if name=="CUTE" then return {rgb(255,214,232),rgb(255,188,218),rgb(255,158,202),rgb(250,180,222),rgb(255,198,212)} end
     local a=themes[name].Accent
-    return {a:Lerp(black,.35),a,a:Lerp(white,.45),a,a:Lerp(black,.15),a:Lerp(white,.25)}
+    return {a:Lerp(black,.18),a,a:Lerp(white,.28),a}
 end
 local function sample(list,pos)
     pos=pos%#list
     local base=math.floor(pos)
-    return list[base+1]:Lerp(list[(base+1)%#list+1],pos-base)
+    local f=pos-base
+    return list[base+1]:Lerp(list[(base+1)%#list+1],f*f*(3-2*f))
 end
 
 local function startEngine(mode)
     previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
-    special.Text="SECRET SURPRISE"; specialCover.Visible=true
+    special.Text="Surprise gift"; specialCover.Visible=true
     local isRGB=mode=="RGB"
     local palette=isRGB and buildPalette() or shadesOf(mode)
     if isRGB then specialPalette=palette; refreshWalls() else applyTheme(mode) end
@@ -1202,8 +1210,8 @@ local function startEngine(mode)
         clock=clock+dt
         local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
         -- onda lenta da esquerda para a direita, como em PC gamer
-        local base=isRGB and clock*#palette/75 or clock*.45
-        local span=isRGB and #palette*.1 or 2
+        local base=isRGB and clock*#palette/110 or clock*.2
+        local span=isRGB and #palette*.12 or .8
         if isRGB then specialStep=base%#palette end
         local function wave(o)
             local target=o:IsA("UIStroke") and o.Parent or o
@@ -1506,7 +1514,9 @@ for i,item in ipairs(options) do
     local b=pickerButton(item[1],6+((i-1)%5)*98,40+math.floor((i-1)/5)*32,94,28,rgb(12,12,18))
     b.Name="RGBOption"; optionButtons[item[2]]=b
 end
-local customButton=pickerButton("Custom",6,104,488,26,rgb(60,60,70)) -- sem acao por enquanto
+local customButton=pickerButton("Custom",6,104,488,26,rgb(60,60,70)) -- em breve
+customButton.BackgroundTransparency=.45
+track(customButton.MouseButton1Click:Connect(function() showToast("Coming soon! Em breve.") end))
 -- cada botao mostra o RGB do proprio tema
 do
     local list={}
@@ -1517,10 +1527,10 @@ do
     track(RunService.RenderStepped:Connect(function()
         if not picker.Visible then return end
         for _,item in ipairs(list) do
-            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and #item.colors/20 or .6))
+            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and #item.colors/60 or .25))
             item.edge.Color=c
-            item.b.BackgroundTransparency=specialEnabled and .55 or 0
-            local glass=specialEnabled
+            item.b.BackgroundTransparency=specialEnabled and .55 or .35
+            local glass=true
             if item.mode=="PINK NIGHT" then
                 item.b.BackgroundColor3=rgb(10,5,11); item.b.TextColor3=c:Lerp(Color3.new(1,1,1),.3)
             else
@@ -1552,10 +1562,10 @@ local function choose(mode)
     end
     startEngine(mode)
 end
--- tocar no tema ativo desliga o Special Edition
+-- tocar no tema ja selecionado nao faz nada
 for mode,b in pairs(optionButtons) do
     track(b.MouseButton1Click:Connect(function()
-        if specialEnabled and specialMode==mode then stopSpecial() else choose(mode) end
+        if not (specialEnabled and specialMode==mode) then choose(mode) end
     end))
 end
 
@@ -1627,8 +1637,7 @@ do
         end
         local pointer=text("TextLabel","▼",135,4,30,26,24); pointer.BackgroundTransparency=1
         local result=text("TextLabel","?",80,125,140,40,15); result.BackgroundTransparency=1; result.TextScaled=false
-        local spin=text("TextButton","GIRAR",16,296,130,34,13)
-        local exit=text("TextButton","FECHAR",154,296,130,34,13)
+        local spin=text("TextButton","Roll",85,296,130,34,14)
         local angle=0
         spin.MouseButton1Click:Connect(function()
             if spinConnection then return end
@@ -1648,25 +1657,25 @@ do
                     if specialEnabled then stopSpecial() end
                     result.Text=themeNames[winner]
                     applyTheme(themeNames[winner])
+                    task.delay(1,function()
+                        if not box.Parent then return end
+                        close()
+                        if picker then picker.Visible=false end
+                        if showMobileKeyboard then showMobileKeyboard(false) end
+                        main.Visible=true; reopen.Visible=false
+                    end)
                 end
             end)
         end)
-        exit.MouseButton1Click:Connect(close)
     end
-    track(randomButton.MouseButton1Click:Connect(open))
+    track(randomButton.MouseButton1Click:Connect(function()
+        if gui:FindFirstChild("Roulette") then close() else open() end
+    end))
     track(hide.MouseButton1Click:Connect(close))
 
-    -- animacao do M: gira de leve, pulsa e ganha uma segunda bolinha no sentido contrario
-    local ring=Instance.new("Frame"); ring.Size=UDim2.fromOffset(31,31); ring.Position=UDim2.new(.5,-15.5,.5,-15.5)
-    ring.BackgroundTransparency=1; ring.ZIndex=41; ring.Parent=reopen
-    local dot=Instance.new("Frame"); dot.Size=UDim2.fromOffset(5,5); dot.Position=UDim2.new(.5,-2.5,1,-2.5)
-    dot.BackgroundColor3=Color3.new(1,1,1); dot.BorderSizePixel=0; dot.ZIndex=43; dot.Parent=ring; corner(dot,3)
+    -- M balanca como o emblema da tela de carregamento
     track(RunService.RenderStepped:Connect(function()
-        if not reopen.Visible then return end
-        local now=os.clock()
-        ring.Rotation=(-now*200)%360
-        reopenLetter.Rotation=math.sin(now*2)*10
-        reopenLetter.TextSize=math.floor(22.5+math.sin(now*3.5)*3)
+        if reopen.Visible then reopenLetter.Rotation=math.sin(os.clock()*math.pi/1.8)*5 end
     end))
 end
 
@@ -1754,4 +1763,4 @@ gui.Destroying:Connect(function()
     for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
 end)
 
-print("MEDAL KEYBOARD V24.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
+print("MEDAL KEYBOARD V25.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
