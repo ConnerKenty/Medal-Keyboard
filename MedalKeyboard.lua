@@ -360,7 +360,7 @@ for _,k in ipairs(keys) do
         b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
     end))
 end
-local all=button(selectCol,"SELECT ALL",91,29); all.Position=UDim2.fromOffset(7,181)
+local all=button(selectCol,"VIRTUAL KYB",91,29); all.Position=UDim2.fromOffset(7,181)
 local none=button(selectCol,"SELECT NONE",91,29); none.Position=UDim2.fromOffset(107,181)
 local function clearSelection()
     selected={}; refresh()
@@ -550,6 +550,7 @@ mobileTitle.ZIndex=4; mobileTitle.Parent=mobileTop
 
 local mobileKeyboardButtons={}
 local mobileGrip
+local showToast,specialColor
 
 do
     local mode="ABC"
@@ -558,6 +559,10 @@ do
     local resizing=false
     local rows={}
     local render
+    -- esticar teclado e chat
+    local kbWidth,rowH,rowCount=650,40,5
+    local chatMode,chatText,chatShift,chatCaps=false,"",false,false
+    local chatBar,handles=nil,{}
 
     local mobileScale=Instance.new("UIScale"); mobileScale.Parent=mobileKeyboard
     local function fit()
@@ -627,6 +632,55 @@ do
         ["←"]="LEFT",["↑"]="UP",["↓"]="DOWN",["→"]="RIGHT"}
     local wide={Esc=1.05,Del=1.05,Tab=1.15,Enter=1.35,Caps=1.25,Clr=1.15,Shift=1.35,Ctrl=1.15}
 
+    local function applySize()
+        local top=chatMode and 77 or 47
+        for n,r in ipairs(rows) do
+            r.Size=UDim2.new(1,-12,0,rowH); r.Position=UDim2.fromOffset(6,top+(n-1)*(rowH+3))
+        end
+        mobileKeyboard.Size=UDim2.fromOffset(kbWidth,top+rowCount*(rowH+3)+3)
+    end
+    local function paintChat()
+        if not chatBar then return end
+        chatBar.Visible=chatMode
+        chatBar.Text=chatText=="" and "Digite e toque em Enter para enviar" or chatText
+    end
+    local function sendChat(message)
+        task.spawn(function()
+            local ok=pcall(function()
+                local chat=game:GetService("TextChatService")
+                if chat.ChatVersion==Enum.ChatVersion.TextChatService then
+                    local config=chat:FindFirstChildOfClass("ChatInputBarConfiguration")
+                    local channel=config and config.TargetTextChannel
+                        or chat:WaitForChild("TextChannels",3):WaitForChild("RBXGeneral",3)
+                    channel:SendAsync(message)
+                else
+                    game:GetService("ReplicatedStorage").DefaultChatSystemChatEvents.SayMessageRequest:FireServer(message,"All")
+                end
+            end)
+            if not ok then showToast("Não foi possível enviar a mensagem no chat.") end
+        end)
+    end
+    local function typeChat(text)
+        if text=="Clr" or text=="Del" then
+            local last=utf8.offset(chatText,-1)
+            if last then chatText=chatText:sub(1,last-1) end
+        elseif text=="Esc" then chatText=""
+        elseif text=="Enter" then
+            if chatText:match("%S") then sendChat(chatText); chatText="" end
+        elseif text=="Shift" then chatShift=not chatShift; render(); return
+        elseif text=="Caps" then chatCaps=not chatCaps; render(); return
+        else
+            local add=text=="Space" and " " or text
+            local letter=add:match("^%a$")~=nil
+            if letter and chatShift==chatCaps then add=add:lower() end
+            local ignored=names[text] and text~="Space"
+            if ignored or text:match("^F%d+$") then return end
+            if (utf8.len(chatText) or 0)<200 then chatText=chatText..add end
+            if chatShift and letter then chatShift=false; render() end
+        end
+        paintChat()
+    end
+
     local function send(text)
         local key=names[text] or shifted[text] or text
         if not keyCodes[key] then
@@ -648,6 +702,7 @@ do
         b.Size=UDim2.new(weight/total,-4,1,0); b.LayoutOrder=order
         local isMode=text=="Fn" or text=="?123" or text=="ABC" or text=="=\\<"
         local on=(text=="Fn" and fnEnabled) or (isMode and text~="Fn" and mode~="ABC")
+            or (chatMode and ((text=="Shift" and chatShift) or (text=="Caps" and chatCaps)))
         b.BackgroundColor3=on and (theme.SelectedKey or theme.Accent) or theme.Key
         b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
         b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
@@ -666,6 +721,13 @@ do
         else
             track(b.InputBegan:Connect(function(i)
                 if not isPress(i) then return end
+                -- toque em cima de uma alça não aperta a tecla de baixo
+                for _,h in ipairs(handles) do
+                    local p,z=h.button.AbsolutePosition,h.button.AbsoluteSize
+                    if h.button.Visible and i.Position.X>=p.X and i.Position.X<=p.X+z.X
+                        and i.Position.Y>=p.Y and i.Position.Y<=p.Y+z.Y then return end
+                end
+                if chatMode then typeChat(text); return end
                 local key=names[text] or text
                 if mode=="ABC" and keyCodes[key] then
                     -- segura a tecla enquanto o dedo estiver nela
@@ -712,6 +774,10 @@ do
             }
         end
 
+        -- no chat, a tela de símbolos ganha o ponto final
+        if chatMode and mode~="ABC" then table.insert(layout[#layout],3,".") end
+        rowCount=#layout
+
         for n,items in ipairs(layout) do
             local row=Instance.new("Frame")
             row.Size=UDim2.new(1,-12,0,40); row.Position=UDim2.fromOffset(6,47+(n-1)*43)
@@ -727,12 +793,117 @@ do
             for i,t in ipairs(items) do makeKey(row,t,wide[t] or 1,total,i) end
         end
 
-        mobileKeyboard.Size=UDim2.fromOffset(650,47+#layout*43+3)
+        applySize(); paintChat()
         local tag=mode
         if mode=="ABC" and fnEnabled then tag="ABC + Fn" end
         mobileTitle.Text="⌨  PC MD ["..tag.."]"
         fit()
     end
+
+    -- BOTÕES: chat, esticar para os lados, esticar para cima/baixo
+    local function toolButton(x,symbol)
+        local b=Instance.new("TextButton"); b.Name="KbTool"
+        b.Size=UDim2.fromOffset(42,29); b.Position=UDim2.new(1,x,.5,-14.5)
+        b.Text=symbol; b.Font=Enum.Font.GothamBlack; b.TextSize=18
+        b.BorderSizePixel=0; b.ZIndex=5; b.AutoButtonColor=false; b.Parent=mobileTop; corner(b,7)
+        return b
+    end
+    mobileTitle.Size=UDim2.new(1,-205,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
+    local chatButton=toolButton(-193,"")
+    local sideButton=toolButton(-145,"‹ ›")
+    local tallButton=toolButton(-97,"^")
+
+    -- ícone: celular com teclado qwerty deslizante
+    local iconParts={}
+    local function part(x,y,w,h,r,outline)
+        local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(w,h)
+        f.BorderSizePixel=0; f.ZIndex=6; f.Parent=chatButton; corner(f,r)
+        if outline then
+            f.BackgroundTransparency=1
+            table.insert(iconParts,{stroke(f,Color3.new(1,1,1),1.4),"Color"})
+        else table.insert(iconParts,{f,"BackgroundColor3"}) end
+    end
+    part(11,3,20,12,3,true); part(14,6,14,6,1)
+    part(9,18,24,9,2,true)
+    for i=0,4 do part(12+i*4,20,2,2,1) end
+    part(15,24,12,1,0)
+
+    chatBar=Instance.new("TextLabel"); chatBar.Name="KbTool"
+    chatBar.Size=UDim2.new(1,-12,0,27); chatBar.Position=UDim2.fromOffset(6,46)
+    chatBar.Font=Enum.Font.GothamMedium; chatBar.TextSize=13; chatBar.BorderSizePixel=0
+    chatBar.TextTruncate=Enum.TextTruncate.AtEnd; chatBar.ZIndex=4; chatBar.Visible=false
+    chatBar.Parent=mobileKeyboard; corner(chatBar,7)
+
+    local function handle(kind,symbol,position,size)
+        local b=Instance.new("TextButton"); b.Name="KbTool"
+        b.AnchorPoint=Vector2.new(.5,.5); b.Position=position; b.Size=size
+        b.Text=symbol; b.Font=Enum.Font.GothamBlack; b.TextSize=20
+        b.BorderSizePixel=0; b.ZIndex=9; b.Visible=false; b.AutoButtonColor=false
+        b.Parent=mobileKeyboard; corner(b,8)
+        table.insert(handles,{button=b,kind=kind})
+    end
+    handle("left","‹",UDim2.new(0,14,.5,0),UDim2.fromOffset(28,74))
+    handle("right","›",UDim2.new(1,-14,.5,0),UDim2.fromOffset(28,74))
+    handle("top","↑",UDim2.new(.5,0,0,50),UDim2.fromOffset(74,26))
+    handle("bottom","↓",UDim2.new(.5,0,1,-14),UDim2.fromOffset(74,26))
+
+    local drag
+    for _,h in ipairs(handles) do
+        track(h.button.InputBegan:Connect(function(i)
+            if not isPress(i) then return end
+            drag={input=i,kind=h.kind,start=i.Position,width=kbWidth,row=rowH,origin=mobileKeyboard.Position}
+        end))
+    end
+    track(UIS.InputChanged:Connect(function(i)
+        if not drag or not follows(i,drag.input) then return end
+        local scale=mobileScale.Scale
+        local d=i.Position-drag.start
+        local o=drag.origin
+        if drag.kind=="left" or drag.kind=="right" then
+            local sign=drag.kind=="left" and -1 or 1
+            kbWidth=math.floor(math.clamp(drag.width+sign*d.X/scale,420,1000))
+            if drag.kind=="left" then
+                mobileKeyboard.Position=UDim2.new(o.X.Scale,o.X.Offset+(drag.width-kbWidth)*scale,o.Y.Scale,o.Y.Offset)
+            end
+        else
+            local sign=drag.kind=="top" and -1 or 1
+            rowH=math.floor(math.clamp(drag.row+sign*d.Y/scale/rowCount,26,80))
+            if drag.kind=="top" then
+                mobileKeyboard.Position=UDim2.new(o.X.Scale,o.X.Offset,o.Y.Scale,o.Y.Offset-(rowH-drag.row)*rowCount*scale)
+            end
+        end
+        applySize()
+    end))
+    track(UIS.InputEnded:Connect(function(i)
+        if drag and i==drag.input then drag=nil end
+    end))
+
+    local function toggleHandles(a,b)
+        for _,h in ipairs(handles) do
+            if h.kind==a or h.kind==b then h.button.Visible=not h.button.Visible end
+        end
+    end
+    track(sideButton.Activated:Connect(function() toggleHandles("left","right") end))
+    track(tallButton.Activated:Connect(function() toggleHandles("top","bottom") end))
+    track(chatButton.Activated:Connect(function()
+        chatMode=not chatMode; chatShift,chatCaps=false,false
+        render()
+        if chatMode then showToast("Chat keyboard ativo") end
+    end))
+
+    -- cores acompanham o tema (inclusive o RGB)
+    track(RunService.RenderStepped:Connect(function()
+        if not mobileKeyboard.Visible then return end
+        local accent=(specialEnabled and specialMode=="RGB") and specialColor(0) or theme.Accent
+        local function symbolOn(c) return (c.R*.299+c.G*.587+c.B*.114)>.72 and Color3.fromRGB(20,20,25) or Color3.new(1,1,1) end
+        for _,b in ipairs({chatButton,sideButton,tallButton}) do
+            local bg=(b==chatButton and chatMode) and accent or theme.Key
+            b.BackgroundColor3=bg; b.TextColor3=symbolOn(bg)
+        end
+        for _,v in ipairs(iconParts) do v[1][v[2]]=symbolOn(chatButton.BackgroundColor3) end
+        for _,h in ipairs(handles) do h.button.BackgroundColor3=accent; h.button.TextColor3=symbolOn(accent) end
+        chatBar.BackgroundColor3=theme.Section; chatBar.TextColor3=theme.Text
+    end))
 
     showMobileKeyboard=function(visible)
         releaseAll()
@@ -872,7 +1043,7 @@ end
 
 -- fundo exclusivo do Special Edition, com as cores do RGB dele
 local specialPalette,specialStep={},0
-local function specialColor(offset)
+function specialColor(offset)
     local total=#specialPalette
     if total==0 then return theme.Accent end
     local pos=(specialStep+offset)%total
@@ -1037,7 +1208,7 @@ local function setAnimationLock(target,locked)
 end
 
 -- aviso no topo da tela, nas cores do tema MEDAL
-local function showToast(message)
+function showToast(message)
     local old=gui:FindFirstChild("MedalToast")
     if old then old:Destroy() end
     local m=theme
@@ -1130,7 +1301,7 @@ end
 local function collectSpecial()
     local function skip(o)
         return inside(o,"Wallpaper") or inside(o,"RGBOption") or inside(o,"Roulette") or inside(o,"Profile")
-            or inside(o,"SpecialEditionCover") or inside(o,"MedalButton")
+            or inside(o,"SpecialEditionCover") or inside(o,"MedalButton") or inside(o,"KbTool")
             or o.Name:sub(1,4)=="Key_" or (o.Parent and o.Parent.Name:sub(1,4)=="Key_")
     end
     for _,o in ipairs(gui:GetDescendants()) do
