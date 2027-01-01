@@ -1045,7 +1045,7 @@ local function showToast(message)
         m={Panel=rgb(14,14,20),Accent=specialColor(0),Border=specialColor(0),Text=Color3.new(1,1,1)}
     end
     local toast=Instance.new("Frame"); toast.Name="MedalToast"; toast.AnchorPoint=Vector2.new(.5,0)
-    toast.Size=UDim2.fromOffset(340,76); toast.Position=UDim2.new(.5,0,0,-90)
+    toast.Size=UDim2.fromOffset(340,88); toast.Position=UDim2.new(.5,0,0,-90)
     toast.BackgroundColor3=m.Panel; toast.BackgroundTransparency=.04; toast.BorderSizePixel=0
     toast.ZIndex=200; toast.Parent=gui; corner(toast,14); stroke(toast,m.Border,1.5)
     local icon=Instance.new("TextLabel"); icon.Size=UDim2.fromOffset(46,46); icon.Position=UDim2.fromOffset(14,13)
@@ -1057,7 +1057,7 @@ local function showToast(message)
         l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
     end
     line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
-    line(message or "Você não pode usar esse recurso em special edition.",27,36,13,m.Text,Enum.Font.GothamBold)
+    line(message or "Você não pode usar esse recurso em special edition.",27,48,12,m.Text,Enum.Font.GothamBold)
     local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
     timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
     tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
@@ -1222,106 +1222,69 @@ local function startEngine(mode)
     local clock=0
     specialConnection=RunService.RenderStepped:Connect(function(dt)
         clock=clock+dt
-        if not cute and not duo then
-            local total=#palette
-            local step=(clock*(isRGB and 1.35 or .9))%total
-            if isRGB then specialStep=step end
-            local black=Color3.new(0,0,0)
-            local function glassButton(o,c,dark)
-                o.BackgroundColor3=c:Lerp(black,dark)
-                o.BackgroundTransparency=(not isRGB or wallsOn) and .6 or 0
-                o.TextStrokeColor3=black; o.TextStrokeTransparency=.55
-            end
-            for i,e in ipairs(objects) do
-                local o=e.object
-                if o and o.Parent then
-                    local c=oldColor(palette,step+(i-1)*.12)
-                    if e.kind=="stroke" then o.Color=c; o.Thickness=1.6; o.Transparency=.05
-                    elseif e.kind=="button" then glassButton(o,c,.78); o.TextColor3=c
-                    elseif e.kind=="label" then o.TextColor3=c
-                    else o.BackgroundColor3=c:Lerp(black,isRGB and .9 or .84) end
-                end
-            end
-            for i,k in ipairs(keys) do
-                local o=keyObjects[k]
-                if o and o.Parent then
-                    local c=oldColor(palette,step+(i-1)*.22)
-                    glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
-                    for _,child in ipairs(o:GetChildren()) do
-                        if child:IsA("UIStroke") then child.Color=c; child.Thickness=2; child.Transparency=0 end
-                    end
-                end
-            end
-            for i,o in ipairs(mobileKeyboardButtons) do
-                local c=oldColor(palette,step+(i-1)*.22)
-                glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
-                local edge=o:FindFirstChildWhichIsA("UIStroke")
-                if edge then edge.Color=c end
-            end
-            local c=oldColor(palette,step)
-            themeScroll.ScrollBarImageColor3=c
-            reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
-            styleCover(c:Lerp(black,.9),c,c:Lerp(Color3.new(1,1,1),.4),c)
-            return
-        end
-        local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
-        -- onda lenta da esquerda para a direita, como em PC gamer
-        local base=isRGB and clock*#palette/70 or clock*.55
-        local span=isRGB and #palette*.12 or 1.6
-        if isRGB then specialStep=base%#palette end
-        local function wave(o)
-            local target=o:IsA("UIStroke") and o.Parent or o
-            local x=target:IsA("GuiObject") and target.AbsolutePosition.X/width or 0
-            return sample(palette,base-x*span)
-        end
-        local function styleButton(o)
-            local c=wave(o)
-            o.BackgroundTransparency=.6 -- efeito de vidro
-            o.TextStrokeColor3=cute and Color3.new(1,1,1) or Color3.new(0,0,0)
-            o.TextStrokeTransparency=.55
-            if cute then o.BackgroundColor3=c:Lerp(white,.25); o.TextColor3=rgb(92,22,58)
+        -- estilo RGB em todos os temas; Cute fica claro e Pink Night fica dividido
+        local total=#palette
+        local step=(clock*(isRGB and 1.35 or .9))%total
+        if isRGB then specialStep=step end
+        local cuteText,cuteEdge=rgb(92,22,58),rgb(232,84,148)
+        local function glassButton(o,c,dark,right)
+            local bg,txt,shadow=c:Lerp(black,dark),c,black
+            if cute then bg,txt,shadow=c:Lerp(white,.35),cuteText,white
             elseif duo then
-                if rightSide(o) then o.BackgroundColor3=c:Lerp(white,.4); o.TextColor3=night
-                else o.BackgroundColor3=night:Lerp(c,.1); o.TextColor3=c:Lerp(white,.25) end
-            else o.BackgroundColor3=rgb(8,8,12):Lerp(c,isRGB and .2 or .62); o.TextColor3=isRGB and c:Lerp(white,.55) or white end
+                if right then bg,txt,shadow=c:Lerp(white,.5),night,white
+                else bg,txt=night:Lerp(c,.15),c:Lerp(white,.2) end
+            end
+            o.BackgroundColor3=bg; o.TextColor3=txt
+            o.BackgroundTransparency=(not isRGB or wallsOn) and .6 or 0
+            o.TextStrokeColor3=shadow; o.TextStrokeTransparency=.55
         end
-        local function edgeColor(o)
-            if cute then return rgb(232,84,148):Lerp(wave(o),.35) end
-            if duo then return rightSide(o.Parent) and night or wave(o) end
-            return wave(o)
+        local function edgeColor(c,owner)
+            if cute then return cuteEdge:Lerp(c,.5) end
+            if duo and owner and owner:IsA("GuiObject") and rightSide(owner) then return night:Lerp(c,.25) end
+            return c
         end
-        for _,e in ipairs(objects) do
+        for i,e in ipairs(objects) do
             local o=e.object
             if o and o.Parent then
-                if e.kind=="stroke" then o.Color=edgeColor(o); o.Thickness=isRGB and 1.6 or 2.4; o.Transparency=0
-                elseif e.kind=="button" then styleButton(o)
+                local c=oldColor(palette,step+(i-1)*.12)
+                if e.kind=="stroke" then o.Color=edgeColor(c,o.Parent); o.Thickness=cute and 2.2 or 1.6; o.Transparency=.05
+                elseif e.kind=="button" then glassButton(o,c,.78,duo and rightSide(o))
                 elseif e.kind=="label" then
                     if cute then o.TextColor3=rgb(140,30,84)
-                    elseif duo then o.TextColor3=rightSide(o) and night or wave(o):Lerp(white,.2)
-                    else o.TextColor3=wave(o):Lerp(white,.35) end
+                    elseif duo and rightSide(o) then o.TextColor3=night
+                    else o.TextColor3=c end
                 else
                     local root=o==main or o==mobileKeyboard or o==picker
                     if duo then o.BackgroundColor3=split[o] and white or (rightSide(o) and pink or night)
-                    elseif cute then o.BackgroundColor3=white:Lerp(wave(o),root and .55 or .3)
-                    else o.BackgroundColor3=wave(o):Lerp(black,isRGB and (root and .65 or .8) or (root and .55 or .45)) end
+                    elseif cute then o.BackgroundColor3=white:Lerp(c,root and .55 or .3)
+                    else o.BackgroundColor3=c:Lerp(black,isRGB and .9 or .84) end
                 end
             end
         end
-        for _,o in pairs(keyObjects) do
-            styleButton(o)
-            local edge=o:FindFirstChildWhichIsA("UIStroke")
-            if edge then edge.Color=edgeColor(edge) end
+        for i,k in ipairs(keys) do
+            local o=keyObjects[k]
+            if o and o.Parent then
+                local c=oldColor(palette,step+(i-1)*.22)
+                glassButton(o,c,.72,false)
+                if not cute then o.TextColor3=white end
+                for _,child in ipairs(o:GetChildren()) do
+                    if child:IsA("UIStroke") then child.Color=edgeColor(c); child.Thickness=2; child.Transparency=0 end
+                end
+            end
         end
-        for _,o in ipairs(mobileKeyboardButtons) do
-            styleButton(o)
+        for i,o in ipairs(mobileKeyboardButtons) do
+            local c=oldColor(palette,step+(i-1)*.22)
+            local right=duo and rightSide(o)
+            glassButton(o,c,.72,right)
+            if not cute and not right then o.TextColor3=white end
             local edge=o:FindFirstChildWhichIsA("UIStroke")
-            if edge then edge.Color=edgeColor(edge) end
+            if edge then edge.Color=edgeColor(c,o) end
         end
-        local c=sample(palette,base)
+        local c=oldColor(palette,step)
         themeScroll.ScrollBarImageColor3=c
         reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
         if cute then styleCover(rgb(255,228,240),c:Lerp(rgb(220,60,130),.5),c,rgb(150,40,92))
-        else styleCover(c:Lerp(black,.9),c,c:Lerp(white,.4),c:Lerp(white,.6)) end
+        else styleCover(c:Lerp(black,.9),c,c:Lerp(white,.4),c) end
     end)
 end
 
@@ -1585,8 +1548,22 @@ stylePicker()
 customButton.BackgroundTransparency=.45
 track(customButton.MouseButton1Click:Connect(function() showToast("Coming soon! Em breve.") end))
 -- cada botao mostra o RGB do proprio tema
+local function rainbow(shift)
+    local keys={}
+    for i=0,6 do table.insert(keys,ColorSequenceKeypoint.new(i/6,Color3.fromHSV((shift+i/6)%1,.8,1))) end
+    return ColorSequence.new(keys)
+end
 do
     local list={}
+    -- nome RGB com as cores do arco-iris
+    local rgbButton=optionButtons.RGB
+    local rgbName=Instance.new("TextLabel"); rgbName.AnchorPoint=Vector2.new(.5,.5)
+    rgbName.Position=UDim2.fromScale(.5,.5); rgbName.Size=UDim2.fromOffset(34,18)
+    rgbName.BackgroundTransparency=1; rgbName.Text="RGB"; rgbName.Font=Enum.Font.GothamBlack
+    rgbName.TextSize=13; rgbName.TextColor3=Color3.new(1,1,1); rgbName.ZIndex=rgbButton.ZIndex
+    rgbName.Parent=rgbButton
+    local rgbTint=Instance.new("UIGradient"); rgbTint.Color=rainbow(0); rgbTint.Parent=rgbName
+    rgbButton.TextTransparency=1
     for mode,b in pairs(optionButtons) do
         table.insert(list,{mode=mode,b=b,edge=stroke(b,rgb(255,255,255),2),
             colors=mode=="RGB" and oldPalette() or shadesOf(mode)})
@@ -1596,16 +1573,11 @@ do
         for _,item in ipairs(list) do
             local c=sample(item.colors,os.clock()*(item.mode=="RGB" and 1.35 or .6))
             item.edge.Color=c
-            item.b.BackgroundTransparency=specialEnabled and .55 or .35
-            local glass=true
-            if item.mode=="PINK NIGHT" then
-                item.b.BackgroundColor3=rgb(10,5,11); item.b.TextColor3=c:Lerp(Color3.new(1,1,1),.3)
-            else
-                item.b.BackgroundColor3=c
-                if glass then item.b.TextColor3=specialMode=="CUTE" and rgb(92,22,58) or Color3.new(1,1,1)
-                else item.b.TextColor3=readableText(c) end
-            end
+            item.b.BackgroundColor3=rgb(10,9,15)
+            item.b.BackgroundTransparency=.12
+            item.b.TextColor3=c:Lerp(Color3.new(1,1,1),.18)
         end
+        rgbTint.Color=rainbow((os.clock()*.35)%1)
     end))
 end
 do
@@ -1804,6 +1776,15 @@ local function playIntro(mode,label)
     name.TextTransparency=1
     local glow=stroke(name,accent,2.5); glow.ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual; glow.Transparency=1
     local tint=Instance.new("UIGradient"); tint.Color=ColorSequence.new(accent,white); tint.Rotation=90; tint.Parent=name
+    if mode=="RGB" then
+        name.Size=UDim2.fromOffset(130,70); tint.Rotation=0; tint.Color=rainbow(0)
+        local paint
+        paint=RunService.RenderStepped:Connect(function()
+            if not name.Parent then paint:Disconnect(); return end
+            local shift=(os.clock()*.5)%1
+            tint.Color=rainbow(shift); glow.Color=Color3.fromHSV(shift,.8,.7)
+        end)
+    end
     local zoom=Instance.new("UIScale"); zoom.Scale=2.2; zoom.Parent=name
     task.delay(.3,function()
         tween(zoom,.7,{Scale=1},Enum.EasingStyle.Back)
@@ -1861,6 +1842,7 @@ track(special.MouseButton1Click:Connect(function()
     end
     picker.Visible=not picker.Visible
     if not picker.Visible then return end
+    showToast("Para fechar o menu e manter a special edition, clique duas vezes em SPECIAL EDITION.")
     local pop=picker:FindFirstChild("Pop") or Instance.new("UIScale")
     pop.Name="Pop"; pop.Parent=picker; pop.Scale=.55
     tween(pop,.4,{Scale=1},Enum.EasingStyle.Back)
@@ -1921,7 +1903,9 @@ do
         end
         local pointer=text("TextLabel","▼",135,4,30,26,24); pointer.BackgroundTransparency=1
         local result=text("TextLabel","?",80,125,140,40,15); result.BackgroundTransparency=1; result.TextScaled=false
-        local spin=text("TextButton","Roll",85,296,130,34,14)
+        local spin=text("TextButton","ROLL",50,296,95,34,14)
+        local quit=text("TextButton","HIDE",155,296,95,34,14)
+        quit.MouseButton1Click:Connect(close)
         local angle=0
         spin.MouseButton1Click:Connect(function()
             if spinConnection then return end
@@ -1971,20 +1955,61 @@ do
     local Players=game:GetService("Players")
     local Market=game:GetService("MarketplaceService")
     local spin
+
+    -- EXPLOIT: interacao instantanea (ProximityPrompt)
+    local PromptService=game:GetService("ProximityPromptService")
+    local instant,originals,promptConns=false,{},{}
+    local function quick(prompt)
+        if not prompt:IsA("ProximityPrompt") then return end
+        if originals[prompt]==nil then originals[prompt]=prompt.HoldDuration end
+        prompt.HoldDuration=0
+    end
+    local function setInstant(on)
+        instant=on
+        for _,c in ipairs(promptConns) do c:Disconnect() end
+        promptConns={}
+        if on then
+            for _,o in ipairs(Workspace:GetDescendants()) do quick(o) end
+            table.insert(promptConns,Workspace.DescendantAdded:Connect(quick))
+            table.insert(promptConns,PromptService.PromptShown:Connect(quick))
+        else
+            for prompt,value in pairs(originals) do
+                if prompt.Parent then prompt.HoldDuration=value end
+            end
+            originals={}
+        end
+    end
+    gui.Destroying:Connect(function() setInstant(false) end)
+
+    -- wallpaper do tema atual nos menus do perfil
+    local function dress(target,z,radius)
+        local mono=specialEnabled and specialMode~="RGB"
+        if not (wallsOn or mono) then return false end
+        if not specialEnabled then paintWallpaper(target,currentThemeName,z,radius)
+        elseif mono then paintThemed(target,z,radius,specialMode)
+        else paintSpecialWallpaper(target,z,radius) end
+        return true
+    end
+    local function stateKey()
+        local key=(specialEnabled and specialMode=="RGB") and "RGB" or currentThemeName
+        return key, key.."|"..tostring(wallsOn)
+    end
+
     local function close()
         if spin then spin:Disconnect(); spin=nil end
         local old=gui:FindFirstChild("Profile")
         if old then old:Destroy() end
     end
     local open
-    function open()
+    function open(startTab,startExploit)
         close()
         local me=Players.LocalPlayer
         if not me then return end
         local isRGB=specialEnabled and specialMode=="RGB"
         local t=isRGB and {Panel=rgb(10,10,15),Section=rgb(17,17,24),Key=rgb(28,28,38),Accent=specialColor(0),
             Border=specialColor(0),Text=Color3.new(1,1,1)} or theme
-        local shownKey=isRGB and "RGB" or currentThemeName
+        local shownKey,shownState=stateKey()
+        local walls=wallsOn or (specialEnabled and specialMode~="RGB")
         local white,gray,soft=t.Text,t.Key,t.Section
         local dim=t.Text:Lerp(t.Panel,.3)
         local function make(class,parent,x,y,w,h,z,color)
@@ -2001,6 +2026,7 @@ do
         end
         local function box(class,parent,x,y,w,h,z,color,r)
             local o=make(class,parent,x,y,w,h,z,color); corner(o,r or 8)
+            if walls then o.BackgroundTransparency=.28 end
             local e=stroke(o,t.Border,1); e.Transparency=.35
             return o
         end
@@ -2013,10 +2039,33 @@ do
         panel.Name="Profile"; panel.AnchorPoint=Vector2.new(.5,.5); panel.Position=UDim2.fromScale(.5,.5)
         panel.Active=true; panel.BackgroundTransparency=.06
         panel:FindFirstChildWhichIsA("UIStroke").Color=t.Accent
+        dress(panel,160,12)
         local cam=Workspace.CurrentCamera
         local fit=Instance.new("UIScale"); fit.Parent=panel
         local goal=cam and math.min(1,(cam.ViewportSize.Y-16)/378,(cam.ViewportSize.X-16)/500) or 1
         fit.Scale=goal*.7; tween(fit,.35,{Scale=goal},Enum.EasingStyle.Back)
+
+        local function icon(parent,kind,x,y,z,color)
+            local h=make("Frame",parent,x,y,18,18,z)
+            local function bar(px,py,w,ht,r,hollow)
+                local f=make("Frame",h,px,py,w,ht,z,color); corner(f,r or 1)
+                if hollow then f.BackgroundTransparency=1; stroke(f,color,1.4) end
+                return f
+            end
+            local function glyph(value,size)
+                local l=make("TextLabel",h,0,0,18,18,z)
+                l.Text=value; l.TextSize=size; l.TextColor3=color; l.Font=Enum.Font.GothamBlack
+            end
+            if kind=="calendar" then bar(2,3,14,13,3,true); bar(2,6,14,2); bar(5,1,2,4); bar(11,1,2,4)
+            elseif kind=="person" then bar(6,1,6,6,3); bar(3,9,12,8,4)
+            elseif kind=="people" then bar(3,3,5,5,3); bar(11,3,5,5,3); bar(1,10,8,6,3); bar(10,10,8,6,3)
+            elseif kind=="server" then bar(2,2,14,6,2,true); bar(2,11,14,6,2,true); bar(5,4,2,2); bar(5,13,2,2)
+            elseif kind=="robux" then glyph(utf8.char(0xE002),17)
+            elseif kind=="theme" then bar(2,2,14,14,7,true); bar(5,5,3,3,2); bar(10,5,3,3,2); bar(7,11,3,3,2)
+            elseif kind=="copy" then bar(3,3,9,11,2,true); bar(7,6,9,11,2,true)
+            elseif kind=="at" then glyph("@",15)
+            else glyph("×",19) end
+        end
 
         local head=make("ImageLabel",panel,12,8,34,34,161,soft); corner(head,17)
         text(panel,"Perfil do jogador",56,9,300,18,14,white,161,Enum.Font.GothamBold)
@@ -2035,8 +2084,10 @@ do
         local realImage=make("ImageLabel",stage,4,8,192,206,162)
         realImage.Image="rbxthumb://type=Avatar&id="..me.UserId.."&w=420&h=420"
         realImage.ScaleType=Enum.ScaleType.Fit; realImage.Visible=false
+        local showWorth
         local function show(which)
             mode=which
+            showWorth(which)
             now.BackgroundColor3=which=="now" and t.Accent or gray; now.TextColor3=which=="now" and readableText(t.Accent) or white
             real.BackgroundColor3=which=="real" and t.Accent or gray; real.TextColor3=which=="real" and readableText(t.Accent) or white
             for _,m in pairs(models) do m.Parent=nil end
@@ -2067,6 +2118,7 @@ do
                 camera.CFrame=CFrame.new(middle.Position+Vector3.new(0,0,-dist),middle.Position)
             end)
         end
+        mode=startTab or "now"
         now.MouseButton1Click:Connect(function() show("now") end)
         real.MouseButton1Click:Connect(function() show("real") end)
         spin=RunService.RenderStepped:Connect(function()
@@ -2077,13 +2129,43 @@ do
         -- nome e etiquetas
         text(panel,me.DisplayName,224,60,264,26,20,white,161,Enum.Font.GothamBlack)
         local chipX=224
-        for _,v in ipairs({{"@"..me.Name,96},{"ID "..me.UserId,90},{"Medal Keyboard",66}}) do
+        for _,v in ipairs({{"@"..me.Name,96},{"ID "..me.UserId,90}}) do
             local chip=box("TextLabel",panel,chipX,90,v[2],22,161,gray,7)
             chip.Text=v[1]; chip.TextColor3=white; chip.Font=Enum.Font.GothamMedium
             chip.TextScaled=true
             local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=11; limit.Parent=chip
             chipX=chipX+v[2]+5
         end
+        local exploitButton=clickable(panel,"Exploit",chipX,90,66,22,161,gray)
+        exploitButton.TextSize=11; exploitButton.TextColor3=t.Accent
+        local function toggleExploit()
+            local old=panel:FindFirstChild("ExploitShade")
+            if old then old:Destroy(); return end
+            -- fundo que bloqueia os cliques no perfil enquanto o menu esta aberto
+            local shade=make("TextButton",panel,0,0,500,378,178,Color3.new(0,0,0))
+            shade.Name="ExploitShade"; shade.Text=""; shade.AutoButtonColor=false
+            shade.BackgroundTransparency=.45; corner(shade,12)
+            local menu=box("Frame",shade,90,79,320,220,180,t.Panel,12)
+            menu.BackgroundTransparency=.04
+            menu:FindFirstChildWhichIsA("UIStroke").Color=t.Accent
+            dress(menu,180,12)
+            text(menu,"Exploit",14,10,240,18,15,white,181,Enum.Font.GothamBlack)
+            text(menu,"O QUE VOCÊ PODE FAZER",14,38,290,14,10,white,181,Enum.Font.GothamBold)
+            local quit=clickable(menu,"X",282,8,28,24,181)
+            quit.MouseButton1Click:Connect(function() shade:Destroy() end)
+            local option=clickable(menu,"",14,60,292,34,181)
+            local function paint()
+                option.Text="Instant interaction: "..(instant and "ON" or "OFF")
+                option.BackgroundColor3=instant and t.Accent or gray
+                option.TextColor3=instant and readableText(t.Accent) or white
+            end
+            paint()
+            option.MouseButton1Click:Connect(function() setInstant(not instant); paint() end)
+            local info=box("TextLabel",menu,14,102,292,48,181,t.Section,8)
+            info.Text="Interaja com um toque, sem segurar e esperar a barrinha."
+            info.TextColor3=white; info.TextSize=11; info.TextWrapped=true; info.Font=Enum.Font.GothamMedium
+        end
+        exploitButton.MouseButton1Click:Connect(toggleExploit)
 
         local names,serverNames={},{}
         local listBox
@@ -2096,29 +2178,78 @@ do
             title.MouseButton1Click:Connect(function() listBox:Destroy(); listBox=nil end)
             for i,n in ipairs(list) do text(listBox,n,10,10+i*18,244,18,11,white,171) end
         end
-        local function card(col,row,caption,value,foot,onTap)
+        local function card(col,row,kind,caption,value,foot,onTap)
             local c=clickable(panel,"",224+col*135,120+row*70,129,64,161)
             c.AutoButtonColor=onTap~=nil
-            text(c,caption,9,6,114,13,10,dim,162)
-            local v=text(c,value,9,21,114,20,15,white,162,Enum.Font.GothamBlack)
-            text(c,foot,9,44,114,13,9,dim,162)
+            icon(c,kind,8,13,162,t.Accent)
+            text(c,caption,32,6,93,13,10,dim,162)
+            local v=text(c,value,32,21,93,20,15,white,162,Enum.Font.GothamBlack)
+            local f=text(c,foot,9,45,116,13,9,dim,162)
             if onTap then c.MouseButton1Click:Connect(onTap) end
-            return v
+            return v,f
         end
         local age=me.AccountAge
-        card(0,0,"Idade da conta",age.." dias","Criada em "..os.date("%d/%m/%Y",os.time()-age*86400))
-        local friends=card(1,0,"Amigos","...","Toque para ver a lista",function() showList("Amigos",names) end)
-        local server=card(0,1,"Amigos no servidor","...","Toque para ver",function() showList("No servidor",serverNames) end)
-        card(1,1,"Amigos em comum","-","É você")
-        local worth=card(0,2,"Valor do avatar","...","Itens que têm preço")
-        local themeValue=card(1,2,"Theme",(shownKey:gsub("_"," ")),"Em uso agora")
+        card(0,0,"calendar","Idade da conta",age.." dias","Criada em "..os.date("%d/%m/%Y",os.time()-age*86400))
+        local friends=card(1,0,"person","Amigos","...","Toque para ver a lista",function() showList("Amigos",names) end)
+        local server=card(0,1,"server","No servidor","...","Amigos • toque para ver",function() showList("No servidor",serverNames) end)
+        card(1,1,"people","Em comum","-","Amigos • é você")
+        local worth,worthFoot=card(0,2,"robux","Valor do avatar","...","Itens que têm preço")
+        local themeValue=card(1,2,"theme","Theme",(shownKey:gsub("_"," ")),"Em uso agora")
         themeValue.TextColor3=t.Accent
+        themeValue.TextScaled=true
+        do local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=15; limit.Parent=themeValue end
+
+        -- valor da skin: "now" = a que esta no jogo, "real" = a da conta
+        local prices,results={},{}
+        local function appraise(which)
+            local total,offsale,missed=0,false,false
+            local ok=pcall(function()
+                local d
+                if which=="real" then d=Players:GetHumanoidDescriptionFromUserId(me.UserId)
+                else d=me.Character:FindFirstChildOfClass("Humanoid"):GetAppliedDescription() end
+                local ids={d.Shirt,d.Pants,d.GraphicTShirt,d.Face,d.Head,d.Torso,d.LeftArm,d.RightArm,d.LeftLeg,d.RightLeg}
+                for _,a in ipairs(d:GetAccessories(true)) do table.insert(ids,a.AssetId) end
+                local seen={}
+                for _,id in ipairs(ids) do
+                    if id and id>0 and not seen[id] then
+                        seen[id]=true
+                        local info=prices[id]
+                        if not info then
+                            local got,data=pcall(function() return Market:GetProductInfo(id) end)
+                            if got then info=data; prices[id]=data end
+                        end
+                        if not info then missed=true
+                        elseif info.IsForSale then total=total+(info.PriceInRobux or 0)
+                        elseif not info.IsPublicDomain then offsale=true end
+                    end
+                end
+            end)
+            return {ok=ok,total=total,offsale=offsale,missed=missed}
+        end
+        local function paintWorth(r)
+            worth.Text=r.ok and ("RBX "..r.total) or "-"
+            worthFoot.Text=r.offsale and "inclui itens fora de venda"
+                or (r.missed and "alguns itens não carregaram" or "Itens que têm preço")
+        end
+        function showWorth(which)
+            local known=results[which]
+            if known then paintWorth(known); return end
+            worth.Text="..."; worthFoot.Text="Calculando..."
+            task.spawn(function()
+                local r=appraise(which)
+                if r.ok and not r.missed then results[which]=r end
+                if panel.Parent and mode==which then paintWorth(r) end
+            end)
+        end
 
         -- botoes
-        text(panel,"O QUE VOCÊ PODE FAZER",12,328,300,14,10,dim,161,Enum.Font.GothamBold)
+        text(panel,"AÇÕES",12,328,300,14,10,dim,161,Enum.Font.GothamBold)
         local copyId=clickable(panel,"Copiar ID",12,344,154,26,161)
         local copyName=clickable(panel,"Copiar @",173,344,154,26,161)
-        local hideProfile=clickable(panel,"Hide menu",334,344,154,26,161)
+        local hideProfile=clickable(panel,"Hide perfil",334,344,154,26,161)
+        icon(copyId,"copy",10,4,162,t.Accent)
+        icon(copyName,"at",10,4,162,t.Accent)
+        icon(hideProfile,"close",10,4,162,t.Accent)
         local function copy(b,value,original)
             if type(setclipboard)=="function" and pcall(setclipboard,value) then b.Text="Copiado!"
             else b.Text="Indisponível" end
@@ -2127,13 +2258,17 @@ do
         copyId.MouseButton1Click:Connect(function() copy(copyId,tostring(me.UserId),"Copiar ID") end)
         copyName.MouseButton1Click:Connect(function() copy(copyName,me.Name,"Copiar @") end)
         hideProfile.MouseButton1Click:Connect(close)
-        show("now")
+        show(mode)
+        if startExploit then toggleExploit() end
         -- acompanha a troca de tema e o RGB
         local watch
         watch=RunService.RenderStepped:Connect(function()
             if not panel.Parent then watch:Disconnect(); return end
-            local key=(specialEnabled and specialMode=="RGB") and "RGB" or currentThemeName
-            if key~=shownKey then watch:Disconnect(); open(); return end
+            local key,state=stateKey()
+            if state~=shownState then
+                watch:Disconnect()
+                open(mode,panel:FindFirstChild("ExploitShade")~=nil); return
+            end
             if key=="RGB" and themeValue then
                 local c=specialColor(0)
                 themeValue.TextColor3=c
@@ -2166,21 +2301,6 @@ do
                 end
             end
             if panel.Parent then server.Text=tostring(#serverNames) end
-        end)
-        task.spawn(function()
-            local total=0
-            local ok=pcall(function()
-                local d=Players:GetHumanoidDescriptionFromUserId(me.UserId)
-                local ids={d.Shirt,d.Pants,d.Face,d.Head,d.Torso,d.LeftArm,d.RightArm,d.LeftLeg,d.RightLeg,d.GraphicTShirt}
-                for _,a in ipairs(d:GetAccessories(true)) do table.insert(ids,a.AssetId) end
-                for _,id in ipairs(ids) do
-                    if id and id>0 then
-                        local got,info=pcall(function() return Market:GetProductInfo(id) end)
-                        if got and info.PriceInRobux then total=total+info.PriceInRobux end
-                    end
-                end
-            end)
-            if panel.Parent then worth.Text=ok and ("R$ "..total) or "-" end
         end)
     end
     track(reset.MouseButton1Click:Connect(function()
