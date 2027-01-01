@@ -1,45 +1,63 @@
+--==================================================
+-- MEDAL KEYBOARD V30.0
+-- DEVELOPED BY VHS | DELTA EXECUTOR | MOBILE
+-- 17 ORIGINAL THEMES + 83 CUSTOM THEMES = 100
+-- SPECIAL EDITION: PALETA DOS 100 TEMAS
+-- BOTAO M: ORBITA COM BOLINHA GIRANDO AO REDOR
+-- TECLADO VIRTUAL ARRASTAVEL E REDIMENSIONAVEL: ABC, Fn, SYM1, SYM2
+-- BOTAO M ARRASTAVEL: MOBILE + PC
+--==================================================
+
 local UIS = game:GetService("UserInputService")
 local CoreGui = game:GetService("CoreGui")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+
 pcall(function()
-for _, name in ipairs({
-"MedalKeyboardV12","MedalKeyboardV13","MedalKeyboardV14",
-"MedalKeyboardV15","MedalKeyboardV16","MedalKeyboardV16_1",
-"MedalKeyboardV17","MedalKeyboardV18","MedalKeyboardV18_3",
-"MedalKeyboardV19", "MedalKeyboardV19_1", "MedalKeyboardV19_2", "MedalKeyboardV19_3",
-"MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25","MedalKeyboardV26","MedalKeyboardV27","MedalKeyboardV28","MedalKeyboardV29"
-}) do
-local old = CoreGui:FindFirstChild(name)
-if old then old:Destroy() end
-end
+    for _, name in ipairs({
+        "MedalKeyboardV12","MedalKeyboardV13","MedalKeyboardV14",
+        "MedalKeyboardV15","MedalKeyboardV16","MedalKeyboardV16_1",
+        "MedalKeyboardV17","MedalKeyboardV18","MedalKeyboardV18_3",
+        "MedalKeyboardV19", "MedalKeyboardV19_1", "MedalKeyboardV19_2", "MedalKeyboardV19_3",
+        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25","MedalKeyboardV26","MedalKeyboardV27","MedalKeyboardV28","MedalKeyboardV29","MedalKeyboardV30"
+    }) do
+        local old = CoreGui:FindFirstChild(name)
+        if old then old:Destroy() end
+    end
 end)
+
 local gui = Instance.new("ScreenGui")
-gui.Name = "MedalKeyboardV29"
+gui.Name = "MedalKeyboardV30"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 999
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
 gui.Parent = CoreGui
+
 local connections = {}
 local function track(c)
-table.insert(connections, c)
-return c
+    table.insert(connections, c)
+    return c
 end
+
 local function rgb(r,g,b) return Color3.fromRGB(r,g,b) end
 local function corner(o,r)
-local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r); c.Parent=o; return c
+    local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(0,r); c.Parent=o; return c
 end
 local function stroke(o,color,thickness)
-local s=Instance.new("UIStroke"); s.Color=color; s.Thickness=thickness or 1
-if o:IsA("TextButton") or o:IsA("TextLabel") then s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border end
-s.Parent=o; return s
+    local s=Instance.new("UIStroke"); s.Color=color; s.Thickness=thickness or 1
+    if o:IsA("TextButton") or o:IsA("TextLabel") then s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border end
+    s.Parent=o; return s
 end
 local function tween(o,d,p,style)
-local t=TweenService:Create(o,TweenInfo.new(d,style or Enum.EasingStyle.Quad,Enum.EasingDirection.Out),p)
-t:Play(); return t
+    local t=TweenService:Create(o,TweenInfo.new(d,style or Enum.EasingStyle.Quad,Enum.EasingDirection.Out),p)
+    t:Play(); return t
 end
+
+--==================================================
+-- TEMAS: 17 ORIGINAIS
+--==================================================
 local themes = {
 RED={Panel=rgb(24,10,14),Section=rgb(39,17,23),Key=rgb(65,23,32),Accent=rgb(235,45,70),Text=rgb(255,245,245),KeyText=rgb(255,255,255),Border=rgb(190,35,55)},
 BLUE={Panel=rgb(10,17,30),Section=rgb(19,31,52),Key=rgb(29,48,78),Accent=rgb(55,135,255),Text=rgb(240,247,255),KeyText=rgb(255,255,255),Border=rgb(40,105,210)},
@@ -60,6 +78,10 @@ OBSIDIAN={Panel=rgb(8,7,12),Section=rgb(19,16,25),Key=rgb(34,28,43),Accent=rgb(1
 SUNSET={Panel=rgb(35,14,20),Section=rgb(65,25,31),Key=rgb(100,39,40),Accent=rgb(255,145,90),Text=rgb(255,240,225),KeyText=rgb(255,255,255),Border=rgb(190,75,55)}
 }
 local themeNames={"RED","BLUE","PURPLE","GREEN","WHITE","ORANGE","BLACK","CYAN","PINK","GOLD","ICE","LIME","MEDAL","STEEL","BLOOD","OBSIDIAN","SUNSET"}
+
+--==================================================
+-- 83 TEMAS PERSONALIZADOS
+--==================================================
 local customColors={
 COCOA=rgb(112,72,43),CRIMSON=rgb(220,20,60),SCARLET=rgb(255,36,0),CHERRY=rgb(190,35,75),RUBY=rgb(155,17,30),
 ROSE=rgb(232,80,120),CORAL=rgb(255,110,95),SALMON=rgb(250,128,114),PEACH=rgb(255,190,150),APRICOT=rgb(251,150,90),
@@ -81,41 +103,46 @@ ULTRAMARINE=rgb(45,55,190),PERIWINKLE=rgb(135,145,235),CERISE=rgb(220,55,120)
 }
 local customNames={"COCOA","CRIMSON","SCARLET","CHERRY","RUBY","ROSE","CORAL","SALMON","PEACH","APRICOT","TANGERINE","PAPAYA","AMBER","HONEY","GOLDENROD","MUSTARD","LEMON","CANARY","CHARTREUSE","JADE","EMERALD","MINT","SAGE","OLIVE","MOSS","FOREST","PINE","TEAL","TURQUOISE","AQUAMARINE","AZURE","SKY","CERULEAN","COBALT","SAPPHIRE","NAVY","INDIGO","VIOLET","LAVENDER","LILAC","ORCHID","AMETHYST","MAGENTA","FUCHSIA","PLUM","BERRY","WINE","BURGUNDY","GRAPHITE","CHARCOAL","SLATE","ASH","SMOKE","SILVER","CHROME","PLATINUM","PEARL","IVORY","SNOW","FROST","GLACIER","ARCTIC","ICEBERG","STORM","MIDNIGHT","SHADOW","ONYX","ABYSS","COSMIC","GALAXY","AURORA","NEBULA","TWILIGHT","DUSK","DAWN","ELECTRIC","NEON","LAVA","VOLCANIC","IRIDESCENT","ULTRAMARINE","PERIWINKLE","CERISE"}
 local function makeCustomTheme(accent)
-local dark=rgb(5,6,10)
-return {Panel=accent:Lerp(dark,.91),Section=accent:Lerp(dark,.79),Key=accent:Lerp(dark,.66),
-Accent=accent,SelectedKey=accent:Lerp(dark,.42),Active=accent:Lerp(dark,.30),
-Text=rgb(248,248,250),KeyText=rgb(255,255,255),Border=accent:Lerp(dark,.18),
-MenuButton=accent,MenuButtonText=rgb(15,15,18)}
+    local dark=rgb(5,6,10)
+    return {Panel=accent:Lerp(dark,.91),Section=accent:Lerp(dark,.79),Key=accent:Lerp(dark,.66),
+        Accent=accent,SelectedKey=accent:Lerp(dark,.42),Active=accent:Lerp(dark,.30),
+        Text=rgb(248,248,250),KeyText=rgb(255,255,255),Border=accent:Lerp(dark,.18),
+        MenuButton=accent,MenuButtonText=rgb(15,15,18)}
 end
 for _,n in ipairs(customNames) do
-themes[n]=makeCustomTheme(customColors[n]); table.insert(themeNames,n)
+    themes[n]=makeCustomTheme(customColors[n]); table.insert(themeNames,n)
 end
+
 local theme=themes.MEDAL
 local currentThemeName="MEDAL"
 local previousTheme="MEDAL"
 local specialEnabled=false
 local specialMode="RGB"
 local specialConnection=nil
+
+--==================================================
+-- TECLAS E ESTADO
+--==================================================
 local keys={
-"ESC","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PRTSC","SCRLK","PAUSE",
-"`","1","2","3","4","5","6","7","8","9","0","-","=","BACKSPACE",
-"TAB","Q","W","E","R","T","Y","U","I","O","P","[","]","\\","CAPS",
-"A","S","D","F","G","H","J","K","L",";","'","ENTER",
-"LSHIFT","Z","X","C","V","B","N","M",",",".","/","RSHIFT",
-"LCTRL","LWIN","LALT","SPACE","RALT","RWIN","MENU","RCTRL",
-"INS","HOME","PGUP","DEL","END","PGDN","UP","LEFT","DOWN","RIGHT",
-"NUMLOCK","NUM/","NUM*","NUM-","NUM7","NUM8","NUM9","NUM+","NUM4","NUM5","NUM6","NUM1","NUM2","NUM3","NUMENTER","NUM0","NUM.",
+    "ESC","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12","PRTSC","SCRLK","PAUSE",
+    "`","1","2","3","4","5","6","7","8","9","0","-","=","BACKSPACE",
+    "TAB","Q","W","E","R","T","Y","U","I","O","P","[","]","\\","CAPS",
+    "A","S","D","F","G","H","J","K","L",";","'","ENTER",
+    "LSHIFT","Z","X","C","V","B","N","M",",",".","/","RSHIFT",
+    "LCTRL","LWIN","LALT","SPACE","RALT","RWIN","MENU","RCTRL",
+    "INS","HOME","PGUP","DEL","END","PGDN","UP","LEFT","DOWN","RIGHT",
+    "NUMLOCK","NUM/","NUM*","NUM-","NUM7","NUM8","NUM9","NUM+","NUM4","NUM5","NUM6","NUM1","NUM2","NUM3","NUMENTER","NUM0","NUM.",
 }
 local keyCodes={
-ESC=0x1B, F1=0x70,F2=0x71,F3=0x72,F4=0x73,F5=0x74,F6=0x75,F7=0x76,F8=0x77,F9=0x78,F10=0x79,F11=0x7A,F12=0x7B,
-PRTSC=0x2C,SCRLK=0x91,PAUSE=0x13,
-["`"]=0xC0,["1"]=0x31,["2"]=0x32,["3"]=0x33,["4"]=0x34,["5"]=0x35,["6"]=0x36,["7"]=0x37,["8"]=0x38,["9"]=0x39,["0"]=0x30,["-"]=0xBD,["="]=0xBB,BACKSPACE=0x08,
-TAB=0x09,Q=0x51,W=0x57,E=0x45,R=0x52,T=0x54,Y=0x59,U=0x55,I=0x49,O=0x4F,P=0x50,["["]=0xDB,["]"]=0xDD,["\\"]=0xDC,CAPS=0x14,
-A=0x41,S=0x53,D=0x44,F=0x46,G=0x47,H=0x48,J=0x4A,K=0x4B,L=0x4C,[";"]=0xBA,["'"]=0xDE,ENTER=0x0D,
-LSHIFT=0xA0,Z=0x5A,X=0x58,C=0x43,V=0x56,B=0x42,N=0x4E,M=0x4D,[","]=0xBC,["."]=0xBE,["/"]=0xBF,RSHIFT=0xA1,
-LCTRL=0xA2,LWIN=0x5B,LALT=0xA4,SPACE=0x20,RALT=0xA5,RWIN=0x5C,MENU=0x5D,RCTRL=0xA3,
-INS=0x2D,HOME=0x24,PGUP=0x21,DEL=0x2E,END=0x23,PGDN=0x22,UP=0x26,LEFT=0x25,DOWN=0x28,RIGHT=0x27,
-NUMLOCK=0x90,["NUM/"]=0x6F,["NUM*"]=0x6A,["NUM-"]=0x6D,NUM7=0x67,NUM8=0x68,NUM9=0x69,["NUM+"]=0x6B,NUM4=0x64,NUM5=0x65,NUM6=0x66,NUM1=0x61,NUM2=0x62,NUM3=0x63,NUMENTER=0x0D,NUM0=0x60,["NUM."]=0x6E
+    ESC=0x1B, F1=0x70,F2=0x71,F3=0x72,F4=0x73,F5=0x74,F6=0x75,F7=0x76,F8=0x77,F9=0x78,F10=0x79,F11=0x7A,F12=0x7B,
+    PRTSC=0x2C,SCRLK=0x91,PAUSE=0x13,
+    ["`"]=0xC0,["1"]=0x31,["2"]=0x32,["3"]=0x33,["4"]=0x34,["5"]=0x35,["6"]=0x36,["7"]=0x37,["8"]=0x38,["9"]=0x39,["0"]=0x30,["-"]=0xBD,["="]=0xBB,BACKSPACE=0x08,
+    TAB=0x09,Q=0x51,W=0x57,E=0x45,R=0x52,T=0x54,Y=0x59,U=0x55,I=0x49,O=0x4F,P=0x50,["["]=0xDB,["]"]=0xDD,["\\"]=0xDC,CAPS=0x14,
+    A=0x41,S=0x53,D=0x44,F=0x46,G=0x47,H=0x48,J=0x4A,K=0x4B,L=0x4C,[";"]=0xBA,["'"]=0xDE,ENTER=0x0D,
+    LSHIFT=0xA0,Z=0x5A,X=0x58,C=0x43,V=0x56,B=0x42,N=0x4E,M=0x4D,[","]=0xBC,["."]=0xBE,["/"]=0xBF,RSHIFT=0xA1,
+    LCTRL=0xA2,LWIN=0x5B,LALT=0xA4,SPACE=0x20,RALT=0xA5,RWIN=0x5C,MENU=0x5D,RCTRL=0xA3,
+    INS=0x2D,HOME=0x24,PGUP=0x21,DEL=0x2E,END=0x23,PGDN=0x22,UP=0x26,LEFT=0x25,DOWN=0x28,RIGHT=0x27,
+    NUMLOCK=0x90,["NUM/"]=0x6F,["NUM*"]=0x6A,["NUM-"]=0x6D,NUM7=0x67,NUM8=0x68,NUM9=0x69,["NUM+"]=0x6B,NUM4=0x64,NUM5=0x65,NUM6=0x66,NUM1=0x61,NUM2=0x62,NUM3=0x63,NUMENTER=0x0D,NUM0=0x60,["NUM."]=0x6E
 }
 local inputAvailable=type(keypress)=="function" and type(keyrelease)=="function"
 local selected,positions,keyObjects={},{},{}
@@ -126,25 +153,29 @@ local keySize=40
 local opacity=.15
 for i,k in ipairs(keys) do positions[k]=UDim2.fromOffset(((i-1)%12)*45,math.floor((i-1)/12)*45) end
 local function release(k)
-if not heldInputs[k] then return end
-heldInputs[k]=nil
-if inputAvailable then pcall(keyrelease,keyCodes[k]) end
+    if not heldInputs[k] then return end
+    heldInputs[k]=nil
+    if inputAvailable then pcall(keyrelease,keyCodes[k]) end
 end
 local function releaseAll()
-local copy={}; for k in pairs(heldInputs) do table.insert(copy,k) end
-for _,k in ipairs(copy) do release(k) end
+    local copy={}; for k in pairs(heldInputs) do table.insert(copy,k) end
+    for _,k in ipairs(copy) do release(k) end
 end
+
+--==================================================
+-- LOADING SCREEN
+--==================================================
 local loading=Instance.new("Frame")
 loading.Name="LoadingScreen"; loading.Size=UDim2.fromScale(1,1)
 loading.BackgroundColor3=rgb(7,7,10); loading.BorderSizePixel=0
 loading.Active=true; loading.ZIndex=100; loading.Parent=gui
 local bg=Instance.new("UIGradient"); bg.Color=ColorSequence.new({
-ColorSequenceKeypoint.new(0,rgb(34,23,12)),ColorSequenceKeypoint.new(.5,rgb(8,8,11)),
-ColorSequenceKeypoint.new(1,rgb(28,9,14))}); bg.Rotation=35; bg.Parent=loading
+    ColorSequenceKeypoint.new(0,rgb(34,23,12)),ColorSequenceKeypoint.new(.5,rgb(8,8,11)),
+    ColorSequenceKeypoint.new(1,rgb(28,9,14))}); bg.Rotation=35; bg.Parent=loading
 for i=1,12 do
-local line=Instance.new("Frame"); line.Size=UDim2.new(.78,0,0,1)
-line.Position=UDim2.new(.11,0,i/13,0); line.BackgroundColor3=rgb(190,145,65)
-line.BackgroundTransparency=.91; line.BorderSizePixel=0; line.ZIndex=101; line.Parent=loading
+    local line=Instance.new("Frame"); line.Size=UDim2.new(.78,0,0,1)
+    line.Position=UDim2.new(.11,0,i/13,0); line.BackgroundColor3=rgb(190,145,65)
+    line.BackgroundTransparency=.91; line.BorderSizePixel=0; line.ZIndex=101; line.Parent=loading
 end
 local glow=Instance.new("Frame"); glow.Size=UDim2.fromOffset(160,160)
 glow.Position=UDim2.new(.5,-80,.16,0); glow.BackgroundColor3=rgb(170,115,40)
@@ -179,127 +210,141 @@ local credit=Instance.new("TextLabel"); credit.Size=UDim2.new(1,0,0,20); credit.
 credit.BackgroundTransparency=1; credit.Text="Developed by VHS"; credit.TextColor3=rgb(115,100,80)
 credit.Font=Enum.Font.Gotham; credit.TextSize=9; credit.ZIndex=106; credit.Parent=loading
 task.spawn(function()
-while loading.Parent do tween(orbit,3.2,{Rotation=360},Enum.EasingStyle.Linear).Completed:Wait(); if loading.Parent then orbit.Rotation=0 end end
+    while loading.Parent do tween(orbit,3.2,{Rotation=360},Enum.EasingStyle.Linear).Completed:Wait(); if loading.Parent then orbit.Rotation=0 end end
 end)
 task.spawn(function()
-while loading.Parent do tween(bg,7,{Rotation=395},Enum.EasingStyle.Sine); task.wait(7); if loading.Parent then bg.Rotation=35 end end
+    while loading.Parent do tween(bg,7,{Rotation=395},Enum.EasingStyle.Sine); task.wait(7); if loading.Parent then bg.Rotation=35 end end
 end)
 task.spawn(function()
-while loading.Parent do
-local spin=tween(glow,8,{Rotation=360},Enum.EasingStyle.Linear)
-spin.Completed:Wait()
-if not loading.Parent then break end
-glow.Rotation=0
-end
+    while loading.Parent do
+        local spin=tween(glow,8,{Rotation=360},Enum.EasingStyle.Linear)
+        spin.Completed:Wait()
+        if not loading.Parent then break end
+        glow.Rotation=0
+    end
 end)
 task.spawn(function()
-while loading.Parent do
-tween(emblem,1.8,{Rotation=5},Enum.EasingStyle.Sine).Completed:Wait()
-if not loading.Parent then break end
-tween(emblem,1.8,{Rotation=-5},Enum.EasingStyle.Sine).Completed:Wait()
-if not loading.Parent then break end
-end
+    while loading.Parent do
+        tween(emblem,1.8,{Rotation=5},Enum.EasingStyle.Sine).Completed:Wait()
+        if not loading.Parent then break end
+        tween(emblem,1.8,{Rotation=-5},Enum.EasingStyle.Sine).Completed:Wait()
+        if not loading.Parent then break end
+    end
 end)
 task.spawn(function()
-while loading.Parent do tween(title,.9,{TextTransparency=0},Enum.EasingStyle.Sine); task.wait(1.8); if not loading.Parent then break end; tween(title,.9,{TextTransparency=.18},Enum.EasingStyle.Sine); task.wait(.9) end
+    while loading.Parent do tween(title,.9,{TextTransparency=0},Enum.EasingStyle.Sine); task.wait(1.8); if not loading.Parent then break end; tween(title,.9,{TextTransparency=.18},Enum.EasingStyle.Sine); task.wait(.9) end
 end)
+
+--==================================================
+-- PAINEL PRINCIPAL
+--==================================================
 local main=Instance.new("Frame"); main.Name="MainPanel"; main.Size=UDim2.fromOffset(650,280)
 main.Position=UDim2.new(.5,-325,0,12); main.BackgroundColor3=theme.Panel
 main.BorderSizePixel=0; main.Visible=false; main.Parent=gui; corner(main,11)
 local mainStroke=stroke(main,theme.Border,2)
 local scale=Instance.new("UIScale"); scale.Parent=main
 local function fitPanel()
-local cam=Workspace.CurrentCamera; if not cam then return end
-local v=cam.ViewportSize
-scale.Scale=math.max(.35,math.min(1,(v.X-16)/650,(v.Y-16)/280))
-local h=280*scale.Scale; local w=650*scale.Scale
-main.Position=UDim2.new(.5,-w/2,0,math.clamp(main.Position.Y.Offset,5,math.max(5,v.Y-h-5)))
+    local cam=Workspace.CurrentCamera; if not cam then return end
+    local v=cam.ViewportSize
+    scale.Scale=math.max(.35,math.min(1,(v.X-16)/650,(v.Y-16)/280))
+    local h=280*scale.Scale; local w=650*scale.Scale
+    main.Position=UDim2.new(.5,-w/2,0,math.clamp(main.Position.Y.Offset,5,math.max(5,v.Y-h-5)))
 end
 local cameraConnection
 local function connectCamera()
-if cameraConnection then cameraConnection:Disconnect() end
-local cam=Workspace.CurrentCamera
-if cam then cameraConnection=track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanel)) end
-fitPanel()
+    if cameraConnection then cameraConnection:Disconnect() end
+    local cam=Workspace.CurrentCamera
+    if cam then cameraConnection=track(cam:GetPropertyChangedSignal("ViewportSize"):Connect(fitPanel)) end
+    fitPanel()
 end
 track(Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(connectCamera)); connectCamera()
+
 local header=Instance.new("TextButton"); header.Size=UDim2.new(1,-12,0,34)
 header.Position=UDim2.fromOffset(6,5); header.BackgroundColor3=theme.Section
 header.Text="Medal Keyboard"; header.TextColor3=theme.Accent
 header.Font=Enum.Font.GothamBold; header.TextSize=12; header.Parent=main; corner(header,6)
 do
-local dragging,active,start,origin=false,nil,nil,nil
-track(header.InputBegan:Connect(function(input)
-if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then
-dragging=true; active=input; start=input.Position; origin=main.Position
+    local dragging,active,start,origin=false,nil,nil,nil
+    track(header.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then
+            dragging=true; active=input; start=input.Position; origin=main.Position
+        end
+    end))
+    track(UIS.InputChanged:Connect(function(input)
+        if dragging and (input==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement)) then
+            local d=input.Position-start
+            main.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
+        end
+    end))
+    track(UIS.InputEnded:Connect(function(input) if input==active then dragging=false; active=nil end end))
 end
-end))
-track(UIS.InputChanged:Connect(function(input)
-if dragging and (input==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement)) then
-local d=input.Position-start
-main.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
-end
-end))
-track(UIS.InputEnded:Connect(function(input) if input==active then dragging=false; active=nil end end))
-end
+
 local function column(x,w,caption)
-local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,44); f.Size=UDim2.fromOffset(w,228)
-f.BackgroundColor3=theme.Section; f.BorderSizePixel=0; f.Parent=main; corner(f,7)
-local t=Instance.new("TextLabel"); t.Size=UDim2.new(1,0,0,23); t.Position=UDim2.fromOffset(0,2)
-t.BackgroundTransparency=1; t.Text=caption; t.TextColor3=theme.Accent
-t.Font=Enum.Font.GothamBold; t.TextSize=10; t.Parent=f
-return f
+    local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,44); f.Size=UDim2.fromOffset(w,228)
+    f.BackgroundColor3=theme.Section; f.BorderSizePixel=0; f.Parent=main; corner(f,7)
+    local t=Instance.new("TextLabel"); t.Size=UDim2.new(1,0,0,23); t.Position=UDim2.fromOffset(0,2)
+    t.BackgroundTransparency=1; t.Text=caption; t.TextColor3=theme.Accent
+    t.Font=Enum.Font.GothamBold; t.TextSize=10; t.Parent=f
+    return f
 end
 local selectCol=column(7,205,"KEY SELECTION")
 local controlCol=column(219,205,"CONTROLS")
 local themeCol=column(431,212,"THEME CUSTOMIZATION")
 local function button(parent,txt,w,h)
-local b=Instance.new("TextButton"); b.Size=UDim2.fromOffset(w,h); b.BackgroundColor3=theme.Key
-b.Text=txt; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=10
-b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
+    local b=Instance.new("TextButton"); b.Size=UDim2.fromOffset(w,h); b.BackgroundColor3=theme.Key
+    b.Text=txt; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=10
+    b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
 end
 local function label(parent,txt)
-local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,23); l.BackgroundTransparency=1
-l.Text=txt; l.TextColor3=theme.Accent; l.Font=Enum.Font.GothamBold; l.TextSize=10; l.Parent=parent; return l
+    local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,23); l.BackgroundTransparency=1
+    l.Text=txt; l.TextColor3=theme.Accent; l.Font=Enum.Font.GothamBold; l.TextSize=10; l.Parent=parent; return l
 end
+
+--==================================================
+-- TECLADO FLUTUANTE (TECLAS ESCOLHIDAS NA MAO)
+--==================================================
 local board=Instance.new("Frame"); board.Name="KeyboardDisplay"; board.Size=UDim2.fromOffset(600,500)
 board.Position=UDim2.new(.5,-300,.5,-150); board.BackgroundTransparency=1; board.Visible=false; board.Parent=gui
 local function createKey(key)
-local b=Instance.new("TextButton"); b.Name="Key_"..key; b.Size=UDim2.fromOffset(keySize,keySize)
-b.Position=positions[key]; b.BackgroundColor3=theme.Key; b.BackgroundTransparency=opacity
-b.Text=key; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=13
-b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5)
-track(b.InputBegan:Connect(function(input)
-if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
-if editing then dragData[key]={input=input,start=input.Position,origin=positions[key]}; return end
-if heldInputs[key] then return end
-heldInputs[key]=input
-if inputAvailable then pcall(keypress,keyCodes[key]) end
-end))
-keyObjects[key]=b
+    local b=Instance.new("TextButton"); b.Name="Key_"..key; b.Size=UDim2.fromOffset(keySize,keySize)
+    b.Position=positions[key]; b.BackgroundColor3=theme.Key; b.BackgroundTransparency=opacity
+    b.Text=key; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=13
+    b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5)
+    track(b.InputBegan:Connect(function(input)
+        if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+        if editing then dragData[key]={input=input,start=input.Position,origin=positions[key]}; return end
+        if heldInputs[key] then return end
+        heldInputs[key]=input
+        if inputAvailable then pcall(keypress,keyCodes[key]) end
+    end))
+    keyObjects[key]=b
 end
 local function refresh()
-releaseAll()
-for _,obj in pairs(keyObjects) do obj:Destroy() end
-keyObjects={}
-for _,k in ipairs(keys) do if selected[k] then createKey(k) end end
+    releaseAll()
+    for _,obj in pairs(keyObjects) do obj:Destroy() end
+    keyObjects={}
+    for _,k in ipairs(keys) do if selected[k] then createKey(k) end end
 end
 track(UIS.InputChanged:Connect(function(input)
-for k,data in pairs(dragData) do
-if input==data.input or (data.input.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement) then
-if editing and keyObjects[k] then
-local d=input.Position-data.start
-positions[k]=UDim2.new(data.origin.X.Scale,data.origin.X.Offset+d.X,data.origin.Y.Scale,data.origin.Y.Offset+d.Y)
-keyObjects[k].Position=positions[k]
-end
-end
-end
+    for k,data in pairs(dragData) do
+        if input==data.input or (data.input.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement) then
+            if editing and keyObjects[k] then
+                local d=input.Position-data.start
+                positions[k]=UDim2.new(data.origin.X.Scale,data.origin.X.Offset+d.X,data.origin.Y.Scale,data.origin.Y.Offset+d.Y)
+                keyObjects[k].Position=positions[k]
+            end
+        end
+    end
 end))
 track(UIS.InputEnded:Connect(function(input)
-for k,data in pairs(dragData) do if input==data.input then dragData[k]=nil end end
-local copy={}; for k,active in pairs(heldInputs) do if input==active then table.insert(copy,k) end end
-for _,k in ipairs(copy) do release(k) end
+    for k,data in pairs(dragData) do if input==data.input then dragData[k]=nil end end
+    local copy={}; for k,active in pairs(heldInputs) do if input==active then table.insert(copy,k) end end
+    for _,k in ipairs(copy) do release(k) end
 end))
+
+--==================================================
+-- SELECAO DE TECLAS
+--==================================================
 local selector=Instance.new("ScrollingFrame"); selector.Position=UDim2.fromOffset(7,29)
 selector.Size=UDim2.fromOffset(191,143); selector.BackgroundTransparency=1
 selector.BorderSizePixel=0; selector.ScrollBarThickness=3; selector.Parent=selectCol
@@ -307,52 +352,63 @@ local grid=Instance.new("UIGridLayout"); grid.CellSize=UDim2.fromOffset(55,29)
 grid.CellPadding=UDim2.fromOffset(5,5); grid.Parent=selector
 track(grid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() selector.CanvasSize=UDim2.fromOffset(0,grid.AbsoluteContentSize.Y+5) end))
 for _,k in ipairs(keys) do
-local b=button(selector,k,55,29); selectionButtons[k]=b
-track(b.MouseButton1Click:Connect(function()
-if showMobileKeyboard then showMobileKeyboard(false) end
-selected[k]=not selected[k]; refresh()
-b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
-end))
+    local b=button(selector,k,55,29); selectionButtons[k]=b
+    track(b.MouseButton1Click:Connect(function()
+        -- escolher uma tecla na mao fecha o teclado completo
+        if showMobileKeyboard then showMobileKeyboard(false) end
+        selected[k]=not selected[k]; refresh()
+        b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
+    end))
 end
 local all=button(selectCol,"SELECT ALL",91,29); all.Position=UDim2.fromOffset(7,181)
 local none=button(selectCol,"SELECT NONE",91,29); none.Position=UDim2.fromOffset(107,181)
 local function clearSelection()
-selected={}; refresh()
-for _,b in pairs(selectionButtons) do b.BackgroundColor3=theme.Key end
+    selected={}; refresh()
+    for _,b in pairs(selectionButtons) do b.BackgroundColor3=theme.Key end
 end
+-- SELECT ALL abre somente o teclado completo, sem as teclas soltas
 track(all.MouseButton1Click:Connect(function()
-clearSelection()
-if showMobileKeyboard then showMobileKeyboard(true) end
+    clearSelection()
+    if showMobileKeyboard then showMobileKeyboard(true) end
 end))
 track(none.MouseButton1Click:Connect(function()
-clearSelection()
-if showMobileKeyboard then showMobileKeyboard(false) end
+    clearSelection()
+    if showMobileKeyboard then showMobileKeyboard(false) end
 end))
+
+--==================================================
+-- CONTROLES
+--==================================================
 local edit=button(controlCol,"EDIT MODE: OFF",191,30); edit.Position=UDim2.fromOffset(7,30)
 track(edit.MouseButton1Click:Connect(function()
-editing=not editing; releaseAll()
-edit.Text=editing and "EDIT MODE: ON" or "EDIT MODE: OFF"
-edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
+    editing=not editing; releaseAll()
+    edit.Text=editing and "EDIT MODE: ON" or "EDIT MODE: OFF"
+    edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
 end))
 local sizeLabel=label(controlCol,"KEY SIZE: "..keySize); sizeLabel.Position=UDim2.fromOffset(7,64)
 local minus=button(controlCol,"SIZE -",91,29); minus.Position=UDim2.fromOffset(7,90)
 local plus=button(controlCol,"SIZE +",91,29); plus.Position=UDim2.fromOffset(107,90)
 local function changeSize(n)
-keySize=math.clamp(keySize+n,25,100); sizeLabel.Text="KEY SIZE: "..keySize
-for _,obj in pairs(keyObjects) do obj.Size=UDim2.fromOffset(keySize,keySize) end
+    keySize=math.clamp(keySize+n,25,100); sizeLabel.Text="KEY SIZE: "..keySize
+    for _,obj in pairs(keyObjects) do obj.Size=UDim2.fromOffset(keySize,keySize) end
 end
 track(minus.MouseButton1Click:Connect(function() changeSize(-5) end))
 track(plus.MouseButton1Click:Connect(function() changeSize(5) end))
 local opacityButton=button(controlCol,"OPACITY: 85%",91,29); opacityButton.Position=UDim2.fromOffset(7,128)
 track(opacityButton.MouseButton1Click:Connect(function()
-opacity=opacity+.10; if opacity>.80 then opacity=0 end
-opacityButton.Text="OPACITY: "..math.floor((1-opacity)*100).."%"
-for _,obj in pairs(keyObjects) do obj.BackgroundTransparency=opacity end
+    opacity=opacity+.10; if opacity>.80 then opacity=0 end
+    opacityButton.Text="OPACITY: "..math.floor((1-opacity)*100).."%"
+    for _,obj in pairs(keyObjects) do obj.BackgroundTransparency=opacity end
 end))
 local wallsOn=true
 local randomButton=button(controlCol,"RANDOM",91,29); randomButton.Position=UDim2.fromOffset(107,166)
 local wallButton=button(controlCol,"ANIMATION: ON",91,29); wallButton.Position=UDim2.fromOffset(107,128)
 local reset=button(controlCol,"PERFIL",91,29); reset.Position=UDim2.fromOffset(7,166)
+
+
+--==================================================
+-- LISTA DE TEMAS
+--==================================================
 local themeScroll=Instance.new("ScrollingFrame"); themeScroll.Name="ThemeList"
 themeScroll.Position=UDim2.fromOffset(7,29); themeScroll.Size=UDim2.fromOffset(198,151)
 themeScroll.BackgroundTransparency=1; themeScroll.BorderSizePixel=0
@@ -361,25 +417,28 @@ local themeGrid=Instance.new("UIGridLayout"); themeGrid.CellSize=UDim2.fromOffse
 themeGrid.CellPadding=UDim2.fromOffset(6,5); themeGrid.SortOrder=Enum.SortOrder.LayoutOrder; themeGrid.Parent=themeScroll
 track(themeGrid:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() themeScroll.CanvasSize=UDim2.fromOffset(0,themeGrid.AbsoluteContentSize.Y+8) end))
 local function readableText(c)
-local v=c.R*.299+c.G*.587+c.B*.114
-return v>.62 and rgb(25,29,38) or rgb(255,255,255)
+    local v=c.R*.299+c.G*.587+c.B*.114
+    return v>.62 and rgb(25,29,38) or rgb(255,255,255)
 end
 local themeButtons,themeButtonStrokes={},{}
 for i,n in ipairs(themeNames) do
-local b=button(themeScroll,n,91,25); b.Name="Theme_"..n; b.LayoutOrder=i
-local sample=themes[n].Accent
-if n=="WHITE" then sample=rgb(225,229,237) elseif n=="BLACK" then sample=rgb(48,48,48) end
-b.BackgroundColor3=sample; b.TextColor3=readableText(sample); themeButtons[n]=b
-local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[n]=outline
+    local b=button(themeScroll,n,91,25); b.Name="Theme_"..n; b.LayoutOrder=i
+    local sample=themes[n].Accent
+    if n=="WHITE" then sample=rgb(225,229,237) elseif n=="BLACK" then sample=rgb(48,48,48) end
+    b.BackgroundColor3=sample; b.TextColor3=readableText(sample); themeButtons[n]=b
+    local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[n]=outline
 end
 local hide=button(controlCol,"HIDE MENU",191,27); hide.Position=UDim2.fromOffset(7,199)
 local special=button(themeCol,"SURPRISE GIFT: OFF",198,27); special.Position=UDim2.fromOffset(7,190)
+
+-- Bloqueio visual da lista durante Special Edition
 local specialCover=Instance.new("Frame"); specialCover.Name="SpecialEditionCover"
 specialCover.Position=UDim2.fromOffset(3,2); specialCover.Size=UDim2.new(1,-6,0,185)
 specialCover.Active=true; specialCover.BackgroundColor3=rgb(7,8,13)
 specialCover.BackgroundTransparency=.06; specialCover.BorderSizePixel=0
 specialCover.Visible=false; specialCover.ZIndex=30; specialCover.Parent=themeCol; corner(specialCover,7)
 local coverStroke=stroke(specialCover,rgb(110,85,170),1.5); coverStroke.Transparency=.12
+
 local lockShackle=Instance.new("Frame")
 lockShackle.Name="LockShackle"; lockShackle.Size=UDim2.fromOffset(42,43)
 lockShackle.Position=UDim2.new(.5,-21,.5,-65); lockShackle.BackgroundTransparency=1
@@ -409,6 +468,10 @@ local coverSub=Instance.new("TextLabel"); coverSub.Size=UDim2.new(1,-12,0,25)
 coverSub.Position=UDim2.new(0,6,.5,51); coverSub.BackgroundTransparency=1
 coverSub.Text="THEMES TEMPORARILY LOCKED"; coverSub.TextColor3=rgb(145,130,175)
 coverSub.Font=Enum.Font.GothamMedium; coverSub.TextSize=8; coverSub.ZIndex=33; coverSub.Parent=specialCover
+
+--==================================================
+-- BOTAO M: ORBITA COM BOLINHA GIRANDO AO REDOR
+--==================================================
 local reopen=Instance.new("TextButton"); reopen.Name="MedalButton"
 reopen.Size=UDim2.fromOffset(50,50); reopen.Position=UDim2.new(0,10,.5,-25)
 reopen.BackgroundColor3=theme.Accent; reopen.BackgroundTransparency=.16
@@ -416,13 +479,15 @@ reopen.Text=""; reopen.BorderSizePixel=0; reopen.AutoButtonColor=false
 reopen.Visible=false; reopen.Parent=gui; reopen.ZIndex=40
 corner(reopen,13)
 local reopenStroke=stroke(reopen,theme.Accent,2.2)
+
 local buttonGradient=Instance.new("UIGradient")
 buttonGradient.Color=ColorSequence.new({
-ColorSequenceKeypoint.new(0,theme.Accent:Lerp(Color3.new(0,0,0),.30)),
-ColorSequenceKeypoint.new(.50,theme.Accent),
-ColorSequenceKeypoint.new(1,theme.Accent:Lerp(Color3.new(1,1,1),.24))
+    ColorSequenceKeypoint.new(0,theme.Accent:Lerp(Color3.new(0,0,0),.30)),
+    ColorSequenceKeypoint.new(.50,theme.Accent),
+    ColorSequenceKeypoint.new(1,theme.Accent:Lerp(Color3.new(1,1,1),.24))
 })
 buttonGradient.Rotation=35; buttonGradient.Parent=reopen
+
 local orbitRing=Instance.new("Frame")
 orbitRing.Name="MedalOrbit"; orbitRing.Size=UDim2.fromOffset(39,39)
 orbitRing.Position=UDim2.new(.5,-19.5,.5,-19.5)
@@ -437,21 +502,27 @@ orbitDot.BackgroundColor3=Color3.new(1,1,1); orbitDot.BorderSizePixel=0
 orbitDot.ZIndex=43; orbitDot.Parent=orbitRing
 corner(orbitDot,100)
 local orbitDotStroke=stroke(orbitDot,theme.Accent,1)
+
 local reopenLetter=Instance.new("TextLabel")
 reopenLetter.Name="LogoLetter"; reopenLetter.Size=UDim2.fromScale(1,1)
 reopenLetter.BackgroundTransparency=1; reopenLetter.Text="M"
 reopenLetter.TextColor3=theme.MenuButtonText or theme.KeyText or Color3.new(1,1,1)
 reopenLetter.Font=Enum.Font.GothamBlack; reopenLetter.TextSize=23
 reopenLetter.ZIndex=42; reopenLetter.Parent=reopen
+
 task.spawn(function()
-while reopen.Parent do
-local spin=tween(orbitRing,2.6,{Rotation=360},Enum.EasingStyle.Linear)
-tween(buttonGradient,4.2,{Rotation=395},Enum.EasingStyle.Linear)
-spin.Completed:Wait()
-if not reopen.Parent then break end
-orbitRing.Rotation=0
-end
+    while reopen.Parent do
+        local spin=tween(orbitRing,2.6,{Rotation=360},Enum.EasingStyle.Linear)
+        tween(buttonGradient,4.2,{Rotation=395},Enum.EasingStyle.Linear)
+        spin.Completed:Wait()
+        if not reopen.Parent then break end
+        orbitRing.Rotation=0
+    end
 end)
+
+--==================================================
+-- TECLADO VIRTUAL COMPLETO (ABC, Fn, SYM1, SYM2)
+--==================================================
 local mobileKeyboard=Instance.new("Frame")
 mobileKeyboard.Name="MobileVirtualKeyboard"
 mobileKeyboard.Size=UDim2.fromOffset(650,265)
@@ -463,1582 +534,1743 @@ mobileKeyboard.ZIndex=2
 mobileKeyboard.Parent=gui
 corner(mobileKeyboard,10)
 local mobileStroke=stroke(mobileKeyboard,theme.Border,1.8)
+
 local mobileTop=Instance.new("TextButton")
 mobileTop.Size=UDim2.new(1,-10,0,38); mobileTop.Position=UDim2.fromOffset(5,5)
 mobileTop.BackgroundColor3=theme.Section; mobileTop.Text=""
 mobileTop.BorderSizePixel=0; mobileTop.ZIndex=3; mobileTop.AutoButtonColor=false
 mobileTop.Parent=mobileKeyboard; corner(mobileTop,8)
+
 local mobileTitle=Instance.new("TextLabel")
 mobileTitle.Size=UDim2.new(1,-65,1,0); mobileTitle.Position=UDim2.fromOffset(10,0)
 mobileTitle.BackgroundTransparency=1; mobileTitle.TextColor3=theme.Text
 mobileTitle.Font=Enum.Font.GothamBold; mobileTitle.TextSize=12
 mobileTitle.TextXAlignment=Enum.TextXAlignment.Left
 mobileTitle.ZIndex=4; mobileTitle.Parent=mobileTop
+
 local mobileKeyboardButtons={}
 local mobileGrip
+
 do
-local mode="ABC"
-local fnEnabled=false
-local userScale=1
-local resizing=false
-local rows={}
-local render
-local mobileScale=Instance.new("UIScale"); mobileScale.Parent=mobileKeyboard
-local function fit()
-local cam=Workspace.CurrentCamera; if not cam then return end
-local v=cam.ViewportSize
-local maxScale=math.min((v.X-16)/650,(v.Y-16)/308)
-mobileScale.Scale=math.max(.35,math.min(userScale,maxScale))
+    local mode="ABC"
+    local fnEnabled=false
+    local userScale=1
+    local resizing=false
+    local rows={}
+    local render
+
+    local mobileScale=Instance.new("UIScale"); mobileScale.Parent=mobileKeyboard
+    local function fit()
+        local cam=Workspace.CurrentCamera; if not cam then return end
+        local v=cam.ViewportSize
+        local maxScale=math.min((v.X-16)/650,(v.Y-16)/308)
+        mobileScale.Scale=math.max(.35,math.min(userScale,maxScale))
+    end
+    if Workspace.CurrentCamera then
+        track(Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
+    end
+
+    -- botao de redimensionar (no lugar do X)
+    local grip=Instance.new("TextButton")
+    grip.Size=UDim2.fromOffset(42,29); grip.Position=UDim2.new(1,-49,.5,-14.5)
+    grip.BackgroundColor3=rgb(130,90,230); grip.Text="⤡"
+    grip.TextColor3=rgb(255,255,255); grip.Font=Enum.Font.GothamBold; grip.TextSize=20
+    grip.BorderSizePixel=0; grip.ZIndex=5; grip.Parent=mobileTop; corner(grip,7)
+    mobileGrip=grip
+
+    local function isPress(i)
+        return i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1
+    end
+    local function follows(i,active)
+        return i==active or (active.UserInputType==Enum.UserInputType.MouseButton1
+            and i.UserInputType==Enum.UserInputType.MouseMovement)
+    end
+
+    local sizeInput,sizeStart,scaleStart
+    local moveInput,moveStart,moveOrigin
+    track(grip.InputBegan:Connect(function(i)
+        if not isPress(i) then return end
+        resizing=true; sizeInput=i; sizeStart=i.Position; scaleStart=mobileScale.Scale
+    end))
+    track(mobileTop.InputBegan:Connect(function(i)
+        if not isPress(i) then return end
+        moveInput=i; moveStart=i.Position; moveOrigin=mobileKeyboard.Position
+        tween(mobileTop,.07,{BackgroundColor3=theme.SelectedKey or theme.Accent})
+    end))
+    track(UIS.InputChanged:Connect(function(i)
+        if resizing then
+            if follows(i,sizeInput) then
+                local d=i.Position-sizeStart
+                userScale=math.clamp(scaleStart+(d.X+d.Y)/650,.35,2)
+                fit()
+            end
+        elseif moveInput and follows(i,moveInput) then
+            local d=i.Position-moveStart
+            mobileKeyboard.Position=UDim2.new(moveOrigin.X.Scale,moveOrigin.X.Offset+d.X,
+                moveOrigin.Y.Scale,moveOrigin.Y.Offset+d.Y)
+        end
+    end))
+    track(UIS.InputEnded:Connect(function(i)
+        if i==sizeInput then resizing=false; sizeInput=nil end
+        if i==moveInput then
+            moveInput=nil
+            tween(mobileTop,.10,{BackgroundColor3=theme.Section})
+        end
+    end))
+
+    -- simbolos que precisam de Shift (layout americano)
+    local shifted={["@"]="2",["#"]="3",["$"]="4",["%"]="5",["^"]="6",["&"]="7",
+        ["*"]="8",["("]="9",[")"]="0",["_"]="-",["+"]="=",['"']="'",[":"]=";",
+        ["!"]="1",["?"]="/",["~"]="`",["|"]="\\",["{"]="[",["}"]="]"}
+    local names={Esc="ESC",Del="DEL",Tab="TAB",Enter="ENTER",Caps="CAPS",Clr="BACKSPACE",
+        Shift="LSHIFT",Ctrl="LCTRL",Alt="LALT",Space="SPACE",
+        ["←"]="LEFT",["↑"]="UP",["↓"]="DOWN",["→"]="RIGHT"}
+    local wide={Esc=1.05,Del=1.05,Tab=1.15,Enter=1.35,Caps=1.25,Clr=1.15,Shift=1.35,Ctrl=1.15}
+
+    local function send(text)
+        local key=names[text] or shifted[text] or text
+        if not keyCodes[key] then
+            -- sem tecla fisica: copia o simbolo
+            if type(setclipboard)=="function" then pcall(setclipboard,text) end
+            return
+        end
+        if not inputAvailable then return end
+        if shifted[text] then pcall(keypress,keyCodes.LSHIFT) end
+        pcall(keypress,keyCodes[key])
+        task.delay(.07,function()
+            pcall(keyrelease,keyCodes[key])
+            if shifted[text] then pcall(keyrelease,keyCodes.LSHIFT) end
+        end)
+    end
+
+    local function makeKey(row,text,weight,total,order)
+        local b=Instance.new("TextButton")
+        b.Size=UDim2.new(weight/total,-4,1,0); b.LayoutOrder=order
+        local isMode=text=="Fn" or text=="?123" or text=="ABC" or text=="=\\<"
+        local on=(text=="Fn" and fnEnabled) or (isMode and text~="Fn" and mode~="ABC")
+        b.BackgroundColor3=on and (theme.SelectedKey or theme.Accent) or theme.Key
+        b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
+        b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
+        b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
+        b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1)
+        table.insert(mobileKeyboardButtons,b)
+
+        if isMode then
+            track(b.Activated:Connect(function()
+                if text=="Fn" then fnEnabled=not fnEnabled
+                elseif text=="ABC" then mode="ABC"
+                elseif text=="?123" then mode="SYM1"; fnEnabled=false
+                else mode="SYM2" end
+                render()
+            end))
+        else
+            track(b.InputBegan:Connect(function(i)
+                if not isPress(i) then return end
+                local key=names[text] or text
+                if mode=="ABC" and keyCodes[key] then
+                    -- segura a tecla enquanto o dedo estiver nela
+                    if heldInputs[key] then return end
+                    heldInputs[key]=i
+                    if inputAvailable then pcall(keypress,keyCodes[key]) end
+                else
+                    send(text)
+                end
+            end))
+        end
+    end
+
+    render=function()
+        releaseAll()
+        for _,r in ipairs(rows) do r:Destroy() end
+        rows={}; table.clear(mobileKeyboardButtons)
+
+        local layout
+        if mode=="ABC" then
+            layout={
+                {"Esc","1","2","3","4","5","6","7","8","9","0","Del"},
+                {"Tab","Q","W","E","R","T","Y","U","I","O","P","Enter"},
+                {"Caps","A","S","D","F","G","H","J","K","L","Clr"},
+                {"Shift","Z","X","C","V","B","N","M","Ctrl","Alt"},
+                {"Fn","?123","Space","←","↑","↓","→"},
+            }
+            if fnEnabled then
+                table.insert(layout,1,{"F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"})
+            end
+        elseif mode=="SYM1" then
+            layout={
+                {"1","2","3","4","5","6","7","8","9","Del"},
+                {",","@","#","$","_","&","-","+","(",")"},
+                {"/","*",'"',"'",":",";","!","?","Enter"},
+                {"ABC","=\\<","Space","←","→"},
+            }
+        else
+            layout={
+                {"~","`","|","•","√","π","÷","×","§","Del"},
+                {"Δ","£","¢","€","¥","^","°","=","{","}"},
+                {"\\","%","©","®","™","✓","[","]","Enter"},
+                {"ABC","?123","Space","←","→"},
+            }
+        end
+
+        for n,items in ipairs(layout) do
+            local row=Instance.new("Frame")
+            row.Size=UDim2.new(1,-12,0,40); row.Position=UDim2.fromOffset(6,47+(n-1)*43)
+            row.BackgroundTransparency=1; row.ZIndex=3; row.Parent=mobileKeyboard
+            local list=Instance.new("UIListLayout")
+            list.FillDirection=Enum.FillDirection.Horizontal
+            list.HorizontalAlignment=Enum.HorizontalAlignment.Center
+            list.SortOrder=Enum.SortOrder.LayoutOrder
+            list.Padding=UDim.new(0,4); list.Parent=row
+            table.insert(rows,row)
+            local total=0
+            for _,t in ipairs(items) do total=total+(wide[t] or 1) end
+            for i,t in ipairs(items) do makeKey(row,t,wide[t] or 1,total,i) end
+        end
+
+        mobileKeyboard.Size=UDim2.fromOffset(650,47+#layout*43+3)
+        local tag=mode
+        if mode=="ABC" and fnEnabled then tag="ABC + Fn" end
+        mobileTitle.Text="⌨  PC MD ["..tag.."]"
+        fit()
+    end
+
+    showMobileKeyboard=function(visible)
+        releaseAll()
+        if visible then render() end
+        mobileKeyboard.Visible=visible
+        board.Visible=not visible
+    end
+
+    render()
 end
-if Workspace.CurrentCamera then
-track(Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit))
-end
-local grip=Instance.new("TextButton")
-grip.Size=UDim2.fromOffset(42,29); grip.Position=UDim2.new(1,-49,.5,-14.5)
-grip.BackgroundColor3=rgb(130,90,230); grip.Text="⤡"
-grip.TextColor3=rgb(255,255,255); grip.Font=Enum.Font.GothamBold; grip.TextSize=20
-grip.BorderSizePixel=0; grip.ZIndex=5; grip.Parent=mobileTop; corner(grip,7)
-mobileGrip=grip
-local function isPress(i)
-return i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1
-end
-local function follows(i,active)
-return i==active or (active.UserInputType==Enum.UserInputType.MouseButton1
-and i.UserInputType==Enum.UserInputType.MouseMovement)
-end
-local sizeInput,sizeStart,scaleStart
-local moveInput,moveStart,moveOrigin
-track(grip.InputBegan:Connect(function(i)
-if not isPress(i) then return end
-resizing=true; sizeInput=i; sizeStart=i.Position; scaleStart=mobileScale.Scale
-end))
-track(mobileTop.InputBegan:Connect(function(i)
-if not isPress(i) then return end
-moveInput=i; moveStart=i.Position; moveOrigin=mobileKeyboard.Position
-tween(mobileTop,.07,{BackgroundColor3=theme.SelectedKey or theme.Accent})
-end))
-track(UIS.InputChanged:Connect(function(i)
-if resizing then
-if follows(i,sizeInput) then
-local d=i.Position-sizeStart
-userScale=math.clamp(scaleStart+(d.X+d.Y)/650,.35,2)
-fit()
-end
-elseif moveInput and follows(i,moveInput) then
-local d=i.Position-moveStart
-mobileKeyboard.Position=UDim2.new(moveOrigin.X.Scale,moveOrigin.X.Offset+d.X,
-moveOrigin.Y.Scale,moveOrigin.Y.Offset+d.Y)
-end
-end))
-track(UIS.InputEnded:Connect(function(i)
-if i==sizeInput then resizing=false; sizeInput=nil end
-if i==moveInput then
-moveInput=nil
-tween(mobileTop,.10,{BackgroundColor3=theme.Section})
-end
-end))
-local shifted={["@"]="2",["#"]="3",["$"]="4",["%"]="5",["^"]="6",["&"]="7",
-["*"]="8",["("]="9",[")"]="0",["_"]="-",["+"]="=",['"']="'",[":"]=";",
-["!"]="1",["?"]="/",["~"]="`",["|"]="\\",["{"]="[",["}"]="]"}
-local names={Esc="ESC",Del="DEL",Tab="TAB",Enter="ENTER",Caps="CAPS",Clr="BACKSPACE",
-Shift="LSHIFT",Ctrl="LCTRL",Alt="LALT",Space="SPACE",
-["←"]="LEFT",["↑"]="UP",["↓"]="DOWN",["→"]="RIGHT"}
-local wide={Esc=1.05,Del=1.05,Tab=1.15,Enter=1.35,Caps=1.25,Clr=1.15,Shift=1.35,Ctrl=1.15}
-local function send(text)
-local key=names[text] or shifted[text] or text
-if not keyCodes[key] then
-if type(setclipboard)=="function" then pcall(setclipboard,text) end
-return
-end
-if not inputAvailable then return end
-if shifted[text] then pcall(keypress,keyCodes.LSHIFT) end
-pcall(keypress,keyCodes[key])
-task.delay(.07,function()
-pcall(keyrelease,keyCodes[key])
-if shifted[text] then pcall(keyrelease,keyCodes.LSHIFT) end
-end)
-end
-local function makeKey(row,text,weight,total,order)
-local b=Instance.new("TextButton")
-b.Size=UDim2.new(weight/total,-4,1,0); b.LayoutOrder=order
-local isMode=text=="Fn" or text=="?123" or text=="ABC" or text=="=\\<"
-local on=(text=="Fn" and fnEnabled) or (isMode and text~="Fn" and mode~="ABC")
-b.BackgroundColor3=on and (theme.SelectedKey or theme.Accent) or theme.Key
-b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
-b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
-b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
-b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1)
-table.insert(mobileKeyboardButtons,b)
-if isMode then
-track(b.Activated:Connect(function()
-if text=="Fn" then fnEnabled=not fnEnabled
-elseif text=="ABC" then mode="ABC"
-elseif text=="?123" then mode="SYM1"; fnEnabled=false
-else mode="SYM2" end
-render()
-end))
-else
-track(b.InputBegan:Connect(function(i)
-if not isPress(i) then return end
-local key=names[text] or text
-if mode=="ABC" and keyCodes[key] then
-if heldInputs[key] then return end
-heldInputs[key]=i
-if inputAvailable then pcall(keypress,keyCodes[key]) end
-else
-send(text)
-end
-end))
-end
-end
-render=function()
-releaseAll()
-for _,r in ipairs(rows) do r:Destroy() end
-rows={}; table.clear(mobileKeyboardButtons)
-local layout
-if mode=="ABC" then
-layout={
-{"Esc","1","2","3","4","5","6","7","8","9","0","Del"},
-{"Tab","Q","W","E","R","T","Y","U","I","O","P","Enter"},
-{"Caps","A","S","D","F","G","H","J","K","L","Clr"},
-{"Shift","Z","X","C","V","B","N","M","Ctrl","Alt"},
-{"Fn","?123","Space","←","↑","↓","→"},
-}
-if fnEnabled then
-table.insert(layout,1,{"F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"})
-end
-elseif mode=="SYM1" then
-layout={
-{"1","2","3","4","5","6","7","8","9","Del"},
-{",","@","#","$","_","&","-","+","(",")"},
-{"/","*",'"',"'",":",";","!","?","Enter"},
-{"ABC","=\\<","Space","←","→"},
-}
-else
-layout={
-{"~","`","|","•","√","π","÷","×","§","Del"},
-{"Δ","£","¢","€","¥","^","°","=","{","}"},
-{"\\","%","©","®","™","✓","[","]","Enter"},
-{"ABC","?123","Space","←","→"},
-}
-end
-for n,items in ipairs(layout) do
-local row=Instance.new("Frame")
-row.Size=UDim2.new(1,-12,0,40); row.Position=UDim2.fromOffset(6,47+(n-1)*43)
-row.BackgroundTransparency=1; row.ZIndex=3; row.Parent=mobileKeyboard
-local list=Instance.new("UIListLayout")
-list.FillDirection=Enum.FillDirection.Horizontal
-list.HorizontalAlignment=Enum.HorizontalAlignment.Center
-list.SortOrder=Enum.SortOrder.LayoutOrder
-list.Padding=UDim.new(0,4); list.Parent=row
-table.insert(rows,row)
-local total=0
-for _,t in ipairs(items) do total=total+(wide[t] or 1) end
-for i,t in ipairs(items) do makeKey(row,t,wide[t] or 1,total,i) end
-end
-mobileKeyboard.Size=UDim2.fromOffset(650,47+#layout*43+3)
-local tag=mode
-if mode=="ABC" and fnEnabled then tag="ABC + Fn" end
-mobileTitle.Text="⌨  PC MD ["..tag.."]"
-fit()
-end
-showMobileKeyboard=function(visible)
-releaseAll()
-if visible then render() end
-mobileKeyboard.Visible=visible
-board.Visible=not visible
-end
-render()
-end
+
+--==================================================
+-- WALLPAPER DE CADA TEMA (desenhado pelo script)
+--==================================================
 local wallAnims={}
 track(RunService.RenderStepped:Connect(function()
-local now=os.clock()
-for wall,list in pairs(wallAnims) do
-if not wall.Parent then wallAnims[wall]=nil
-elseif wall.Parent.Visible then
-for _,step in ipairs(list) do step(now) end
-end
-end
+    local now=os.clock()
+    for wall,list in pairs(wallAnims) do
+        if not wall.Parent then wallAnims[wall]=nil
+        elseif wall.Parent.Visible then
+            for _,step in ipairs(list) do step(now) end
+        end
+    end
 end))
+-- 100 fundos unicos: 10 formas x 10 movimentos
 local function paintWallpaper(panel,name,z,radius)
-local old=panel:FindFirstChild("Wallpaper")
-if old then old:Destroy() end
-local index=table.find(themeNames,name) or 1
-local shapeId=(index-1)%10+1
-local motion=math.floor((index-1)/10)%10+1
-local rand=Random.new(index*7919)
-local t=themes[name]
-local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
-wall.BackgroundColor3=Color3.new(1,1,1); wall.BorderSizePixel=0; wall.ZIndex=z
-corner(wall,radius)
-local g=Instance.new("UIGradient")
-g.Color=ColorSequence.new(t.Panel,t.Panel:Lerp(t.Accent,.38))
-g.Rotation=(index*47)%360; g.Parent=wall
-local anims={}
-local baseRot=g.Rotation
-table.insert(anims,function(now) g.Rotation=baseRot+math.sin(now*.3)*35 end)
-local effect=(shapeId-1+motion-1)%10+1
-local parts={}
-local function part(parent,x,y,w,h,round,alpha,outline)
-local f=Instance.new("Frame")
-f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromScale(w,h)
-f.BackgroundColor3=t.Accent; f.BackgroundTransparency=outline and 1 or alpha
-f.BorderSizePixel=0; f.ZIndex=z; f.Parent=parent
-if round then local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(1,0); c.Parent=f end
-local e
-if outline then e=stroke(f,t.Accent,2); e.Transparency=alpha end
-table.insert(parts,{f=f,e=e,alpha=alpha})
+    local old=panel:FindFirstChild("Wallpaper")
+    if old then old:Destroy() end
+    local index=table.find(themeNames,name) or 1
+    local shapeId=(index-1)%10+1
+    local motion=math.floor((index-1)/10)%10+1
+    local rand=Random.new(index*7919)
+    local t=themes[name]
+    local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
+    wall.BackgroundColor3=Color3.new(1,1,1); wall.BorderSizePixel=0; wall.ZIndex=z
+    corner(wall,radius)
+    local g=Instance.new("UIGradient")
+    g.Color=ColorSequence.new(t.Panel,t.Panel:Lerp(t.Accent,.38))
+    g.Rotation=(index*47)%360; g.Parent=wall
+    local anims={}
+    local baseRot=g.Rotation
+    table.insert(anims,function(now) g.Rotation=baseRot+math.sin(now*.3)*35 end)
+
+    local effect=(shapeId-1+motion-1)%10+1
+    local parts={}
+    local function part(parent,x,y,w,h,round,alpha,outline)
+        local f=Instance.new("Frame")
+        f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromScale(w,h)
+        f.BackgroundColor3=t.Accent; f.BackgroundTransparency=outline and 1 or alpha
+        f.BorderSizePixel=0; f.ZIndex=z; f.Parent=parent
+        if round then local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(1,0); c.Parent=f end
+        local e
+        if outline then e=stroke(f,t.Accent,2); e.Transparency=alpha end
+        table.insert(parts,{f=f,e=e,alpha=alpha})
+    end
+    local function makeShape(size,alpha)
+        local h=Instance.new("Frame"); h.Size=UDim2.fromOffset(size,size)
+        h.BackgroundTransparency=1; h.BorderSizePixel=0; h.ZIndex=z; h.Parent=wall
+        if shapeId==1 then part(h,0,0,1,1,true,alpha)                  -- bola
+        elseif shapeId==2 then part(h,0,0,1,1,true,alpha,true)         -- anel
+        elseif shapeId==3 then part(h,0,0,1,1,false,alpha)             -- quadrado
+        elseif shapeId==4 then part(h,0,0,1,1,false,alpha,true)        -- moldura
+        elseif shapeId==5 then                                         -- cruz
+            part(h,.38,0,.24,1,false,alpha); part(h,0,.38,.38,.24,false,alpha); part(h,.62,.38,.38,.24,false,alpha)
+        elseif shapeId==6 then part(h,0,.4,1,.2,true,alpha)            -- traco deitado
+        elseif shapeId==7 then part(h,.4,0,.2,1,true,alpha)            -- traco em pe
+        elseif shapeId==8 then                                         -- igual
+            part(h,0,.2,1,.18,true,alpha); part(h,0,.62,1,.18,true,alpha)
+        elseif shapeId==9 then                                         -- alvo
+            part(h,0,0,1,1,true,alpha,true); part(h,.35,.35,.3,.3,true,alpha)
+        else                                                           -- quatro pontos
+            for _,p in ipairs({{.33,0},{0,.33},{.66,.33},{.33,.66}}) do part(h,p[1],p[2],.34,.34,true,alpha) end
+        end
+        return h
+    end
+
+    local count=24
+    for n=0,count-1 do
+        local size=rand:NextInteger(10,30)
+        local first=#parts+1
+        local obj=makeShape(size,rand:NextNumber(.45,.75))
+        local last=#parts
+        local rx,ry=rand:NextNumber(),rand:NextNumber()
+        local sp=rand:NextNumber(.6,1.4)
+        local f=n/count
+        local function place(now)
+            local u,v
+            if motion==1 then u=rx+math.sin(now*sp+n)*.03; v=(ry-now*.07*sp)%1          -- subindo
+            elseif motion==2 then u=rx; v=(ry+now*.16*sp)%1                             -- chuva
+            elseif motion==3 then u=(rx+now*.05*(1+n%3))%1; v=(n%6)/5                   -- faixas correndo
+            elseif motion==4 then u=(n%8)/7; v=math.floor(n/8)/2+math.sin(now*2-n%8*.7)*.16 -- grade em onda
+            elseif motion==5 then u=(f+now*.04)%1; v=.5+math.sin(u*12+now+(n%2)*3.14)*.4 -- serpentes
+            elseif motion==6 then                                                       -- orbitas
+                local r=.18+(n%3)*.15; local ang=f*18.85+now*(.3+(n%3)*.2)
+                u=.5+math.cos(ang)*r; v=.5+math.sin(ang)*r
+            elseif motion==7 then                                                       -- espiral
+                local r=.05+f*.45; local ang=f*16+now*.6
+                u=.5+math.cos(ang)*r; v=.5+math.sin(ang)*r
+            elseif motion==8 then                                                       -- quicando
+                u=math.abs((rx*2+now*.11*sp)%2-1); v=math.abs((ry*2+now*.19*sp)%2-1)
+            elseif motion==9 then u=(f*3+now*.07)%1; v=(f*5+now*.07)%1                  -- diagonal
+            else                                                                        -- explosao
+                local p=(f+now*.18)%1; local ang=n*2.4
+                u=.5+math.cos(ang)*p*.5; v=.5+math.sin(ang)*p*.5
+            end
+            u=math.clamp(u,0,1); v=math.clamp(v,0,1)
+            obj.Position=UDim2.new(u,-size*u,v,-size*v)
+        end
+        place(0)
+        table.insert(anims,place)
+        local function fade(amount)
+            for i=first,last do
+                local p=parts[i]
+                local a=math.clamp(p.alpha+amount,0,1)
+                if p.e then p.e.Transparency=a else p.f.BackgroundTransparency=a end
+            end
+        end
+        local function resize(a,b) obj.Size=UDim2.fromOffset(size*a,size*b) end
+        table.insert(anims,function(now)
+            if effect==1 then local k=1+math.sin(now*3+n)*.35; resize(k,k)              -- pulsar
+            elseif effect==2 then fade(math.sin(now*5+n*1.7)*.4)                        -- piscar
+            elseif effect==3 then local k=1+math.max(0,math.sin(now*4))^8*.8; resize(k,k) -- batida
+            elseif effect==4 then resize(1+math.abs(math.sin(now*2+n))*.9,1)            -- esticar lado
+            elseif effect==5 then resize(1,1+math.abs(math.sin(now*2+n))*.9)            -- esticar altura
+            elseif effect==6 then obj.Rotation=(now*60*sp+n*15)%360                     -- girar
+            elseif effect==7 then                                                       -- cintilar cor
+                local c=t.Accent:Lerp(t.Text,(math.sin(now*2+n*.5)+1)/2)
+                for i=first,last do local p=parts[i]; p.f.BackgroundColor3=c; if p.e then p.e.Color=c end end
+            elseif effect==8 then local k=.4+((now*.4+f)%1); resize(k,k); fade(((now*.4+f)%1-.5)*.6) -- crescer
+            elseif effect==9 then obj.Rotation=math.sin(now*9+n)*30                     -- tremer
+            else fade(((now*8-n)%24<4) and -.4 or .15) end                              -- luz correndo
+        end)
+    end
+    wall.Parent=panel
+    wallAnims[wall]=anims
 end
-local function makeShape(size,alpha)
-local h=Instance.new("Frame"); h.Size=UDim2.fromOffset(size,size)
-h.BackgroundTransparency=1; h.BorderSizePixel=0; h.ZIndex=z; h.Parent=wall
-if shapeId==1 then part(h,0,0,1,1,true,alpha)                  -- bola
-elseif shapeId==2 then part(h,0,0,1,1,true,alpha,true)         -- anel
-elseif shapeId==3 then part(h,0,0,1,1,false,alpha)             -- quadrado
-elseif shapeId==4 then part(h,0,0,1,1,false,alpha,true)        -- moldura
-elseif shapeId==5 then                                         -- cruz
-part(h,.38,0,.24,1,false,alpha); part(h,0,.38,.38,.24,false,alpha); part(h,.62,.38,.38,.24,false,alpha)
-elseif shapeId==6 then part(h,0,.4,1,.2,true,alpha)            -- traco deitado
-elseif shapeId==7 then part(h,.4,0,.2,1,true,alpha)            -- traco em pe
-elseif shapeId==8 then                                         -- igual
-part(h,0,.2,1,.18,true,alpha); part(h,0,.62,1,.18,true,alpha)
-elseif shapeId==9 then                                         -- alvo
-part(h,0,0,1,1,true,alpha,true); part(h,.35,.35,.3,.3,true,alpha)
-else                                                           -- quatro pontos
-for _,p in ipairs({{.33,0},{0,.33},{.66,.33},{.33,.66}}) do part(h,p[1],p[2],.34,.34,true,alpha) end
-end
-return h
-end
-local count=24
-for n=0,count-1 do
-local size=rand:NextInteger(10,30)
-local first=#parts+1
-local obj=makeShape(size,rand:NextNumber(.45,.75))
-local last=#parts
-local rx,ry=rand:NextNumber(),rand:NextNumber()
-local sp=rand:NextNumber(.6,1.4)
-local f=n/count
-local function place(now)
-local u,v
-if motion==1 then u=rx+math.sin(now*sp+n)*.03; v=(ry-now*.07*sp)%1          -- subindo
-elseif motion==2 then u=rx; v=(ry+now*.16*sp)%1                             -- chuva
-elseif motion==3 then u=(rx+now*.05*(1+n%3))%1; v=(n%6)/5                   -- faixas correndo
-elseif motion==4 then u=(n%8)/7; v=math.floor(n/8)/2+math.sin(now*2-n%8*.7)*.16 -- grade em onda
-elseif motion==5 then u=(f+now*.04)%1; v=.5+math.sin(u*12+now+(n%2)*3.14)*.4 -- serpentes
-elseif motion==6 then                                                       -- orbitas
-local r=.18+(n%3)*.15; local ang=f*18.85+now*(.3+(n%3)*.2)
-u=.5+math.cos(ang)*r; v=.5+math.sin(ang)*r
-elseif motion==7 then                                                       -- espiral
-local r=.05+f*.45; local ang=f*16+now*.6
-u=.5+math.cos(ang)*r; v=.5+math.sin(ang)*r
-elseif motion==8 then                                                       -- quicando
-u=math.abs((rx*2+now*.11*sp)%2-1); v=math.abs((ry*2+now*.19*sp)%2-1)
-elseif motion==9 then u=(f*3+now*.07)%1; v=(f*5+now*.07)%1                  -- diagonal
-else                                                                        -- explosao
-local p=(f+now*.18)%1; local ang=n*2.4
-u=.5+math.cos(ang)*p*.5; v=.5+math.sin(ang)*p*.5
-end
-u=math.clamp(u,0,1); v=math.clamp(v,0,1)
-obj.Position=UDim2.new(u,-size*u,v,-size*v)
-end
-place(0)
-table.insert(anims,place)
-local function fade(amount)
-for i=first,last do
-local p=parts[i]
-local a=math.clamp(p.alpha+amount,0,1)
-if p.e then p.e.Transparency=a else p.f.BackgroundTransparency=a end
-end
-end
-local function resize(a,b) obj.Size=UDim2.fromOffset(size*a,size*b) end
-table.insert(anims,function(now)
-if effect==1 then local k=1+math.sin(now*3+n)*.35; resize(k,k)              -- pulsar
-elseif effect==2 then fade(math.sin(now*5+n*1.7)*.4)                        -- piscar
-elseif effect==3 then local k=1+math.max(0,math.sin(now*4))^8*.8; resize(k,k) -- batida
-elseif effect==4 then resize(1+math.abs(math.sin(now*2+n))*.9,1)            -- esticar lado
-elseif effect==5 then resize(1,1+math.abs(math.sin(now*2+n))*.9)            -- esticar altura
-elseif effect==6 then obj.Rotation=(now*60*sp+n*15)%360                     -- girar
-elseif effect==7 then                                                       -- cintilar cor
-local c=t.Accent:Lerp(t.Text,(math.sin(now*2+n*.5)+1)/2)
-for i=first,last do local p=parts[i]; p.f.BackgroundColor3=c; if p.e then p.e.Color=c end end
-elseif effect==8 then local k=.4+((now*.4+f)%1); resize(k,k); fade(((now*.4+f)%1-.5)*.6) -- crescer
-elseif effect==9 then obj.Rotation=math.sin(now*9+n)*30                     -- tremer
-else fade(((now*8-n)%24<4) and -.4 or .15) end                              -- luz correndo
-end)
-end
-wall.Parent=panel
-wallAnims[wall]=anims
-end
+
+-- fundo exclusivo do Special Edition, com as cores do RGB dele
 local specialPalette,specialStep={},0
 local function specialColor(offset)
-local total=#specialPalette
-if total==0 then return theme.Accent end
-local pos=(specialStep+offset)%total
-local base=math.floor(pos)
-return specialPalette[base+1]:Lerp(specialPalette[(base+1)%total+1],pos-base)
+    local total=#specialPalette
+    if total==0 then return theme.Accent end
+    local pos=(specialStep+offset)%total
+    local base=math.floor(pos)
+    return specialPalette[base+1]:Lerp(specialPalette[(base+1)%total+1],pos-base)
 end
 local function paintSpecialWallpaper(panel,z,radius)
-local old=panel:FindFirstChild("Wallpaper")
-if old then old:Destroy() end
-local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
-local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
-wall.BackgroundColor3=white; wall.BorderSizePixel=0; wall.ZIndex=z; corner(wall,radius)
-local metal=Instance.new("UIGradient"); metal.Parent=wall
-local anims={}
-table.insert(anims,function(now)
-local tint=specialColor(0)
-local function chrome(v) return Color3.new(v,v,v*1.06>1 and 1 or v*1.06):Lerp(tint,.18) end
-local points={}
-for i,v in ipairs({.08,.34,.12,.62,.2,.07,.45,.14,.55,.1}) do
-table.insert(points,ColorSequenceKeypoint.new((i-1)/9,chrome(v)))
+    local old=panel:FindFirstChild("Wallpaper")
+    if old then old:Destroy() end
+    local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
+    wall.BackgroundColor3=rgb(7,7,11); wall.BorderSizePixel=0; wall.ZIndex=z; corner(wall,radius)
+    local anims={}
+    local function part(x,y,w,h,alpha)
+        local f=Instance.new("Frame"); f.Position=UDim2.fromScale(x,y); f.Size=UDim2.new(w,0,h,0)
+        f.BackgroundColor3=Color3.new(1,1,1); f.BackgroundTransparency=alpha
+        f.BorderSizePixel=0; f.ZIndex=z; f.Parent=wall
+        return f
+    end
+    -- grade discreta de circuito
+    for i=1,11 do part(i/12,0,0,1,.95).Size=UDim2.new(0,1,1,0) end
+    for i=1,5 do part(0,i/6,1,0,.95).Size=UDim2.new(1,0,0,1) end
+    -- pulsos de luz correndo pela grade, com rastro
+    local function pulse(i,vertical,line,speed)
+        local f=part(0,0,0,0,.2)
+        f.Size=vertical and UDim2.new(0,2,.28,0) or UDim2.new(.16,0,0,2)
+        local g=Instance.new("UIGradient"); g.Rotation=vertical and 90 or 0
+        g.Transparency=NumberSequence.new(1,0); g.Parent=f
+        table.insert(anims,function(now)
+            local p=(now*speed+i*.23)%1
+            f.BackgroundColor3=specialColor(i*9)
+            f.Position=vertical and UDim2.fromScale(line,p*.72) or UDim2.fromScale(p*.84,line)
+        end)
+    end
+    for i=1,5 do pulse(i,false,i/6,.09+i*.012) end
+    for i=1,5 do pulse(i+5,true,(i*2)/12,.07+i*.01) end
+    -- brilho baixo respirando na parte de baixo
+    local glow=part(0,.55,1,.45,0)
+    local fade=Instance.new("UIGradient"); fade.Rotation=90; fade.Parent=glow
+    fade.Transparency=NumberSequence.new(1,.72)
+    table.insert(anims,function(now)
+        glow.BackgroundColor3=specialColor(0)
+        fade.Offset=Vector2.new(0,math.sin(now*.8)*.12)
+    end)
+    wall.Parent=panel
+    wallAnims[wall]=anims
 end
-metal.Color=ColorSequence.new(points)
-metal.Rotation=28+math.sin(now*.35)*22
-metal.Offset=Vector2.new(math.sin(now*.22)*.18,0)
-end)
-local function part(x,y,w,h,round)
-local f=Instance.new("Frame"); f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromScale(w,h)
-f.BackgroundColor3=white; f.BorderSizePixel=0; f.ZIndex=z; f.Parent=wall
-if round then local c=Instance.new("UICorner"); c.CornerRadius=UDim.new(1,0); c.Parent=f end
-return f
-end
-for i,p in ipairs({{.08,.18,56},{.3,.62,34},{.58,.12,28},{.76,.55,66},{.47,.44,18},{.9,.14,30}}) do
-local drop=part(p[1],p[2],0,0,true); drop.Size=UDim2.fromOffset(p[3],p[3])
-local g=Instance.new("UIGradient"); g.Rotation=55; g.Parent=drop
-g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,white),ColorSequenceKeypoint.new(.35,rgb(165,172,188)),
-ColorSequenceKeypoint.new(.62,rgb(40,44,58)),ColorSequenceKeypoint.new(1,rgb(215,222,235))})
-drop.BackgroundTransparency=.25
-local edge=stroke(drop,white,1); edge.Transparency=.45
-table.insert(anims,function(now)
-drop.Position=UDim2.new(p[1],math.sin(now*.4+i)*10,p[2],math.cos(now*.55+i*2)*9)
-g.Rotation=55+now*14+i*40; edge.Color=specialColor(i*7)
-end)
-end
-for i,w in ipairs({.16,.06}) do
-local shine=part(0,0,1,1); shine.BackgroundTransparency=0
-corner(shine,radius)
-local g=Instance.new("UIGradient"); g.Rotation=18; g.Parent=shine
-g.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5-w/2,1),
-NumberSequenceKeypoint.new(.5,.6),NumberSequenceKeypoint.new(.5+w/2,1),NumberSequenceKeypoint.new(1,1)})
-table.insert(anims,function(now) g.Offset=Vector2.new(((now*.16+i*.4)%2)-1,0) end)
-end
-wall.Parent=panel
-wallAnims[wall]=anims
-end
+
+-- fundos do menu, do teclado PC MD e do painel secreto
 local picker,stylePicker
 local paintThemed
 local function refreshWalls()
-for _,info in ipairs({{main,11},{mobileKeyboard,10},{picker,11}}) do
-if not info[1] then break end
-local panel,radius=info[1],info[2]
-local old=panel:FindFirstChild("Wallpaper")
-if old then old:Destroy() end
-if wallsOn or (specialEnabled and specialMode~="RGB") then
-if not specialEnabled then paintWallpaper(panel,currentThemeName,panel.ZIndex,radius)
-elseif specialMode=="RGB" then paintSpecialWallpaper(panel,panel.ZIndex,radius)
-else paintThemed(panel,panel.ZIndex,radius,specialMode) end
+    for _,info in ipairs({{main,11},{mobileKeyboard,10},{picker,11}}) do
+        if not info[1] then break end
+        local panel,radius=info[1],info[2]
+        local old=panel:FindFirstChild("Wallpaper")
+        if old then old:Destroy() end
+        if wallsOn or (specialEnabled and specialMode~="RGB") then
+            if not specialEnabled then paintWallpaper(panel,currentThemeName,panel.ZIndex,radius)
+            elseif specialMode=="RGB" then paintSpecialWallpaper(panel,panel.ZIndex,radius)
+            else paintThemed(panel,panel.ZIndex,radius,specialMode) end
+        end
+    end
+    for _,col in ipairs({selectCol,controlCol,themeCol}) do col.BackgroundTransparency=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .65 or (wallsOn and .3 or 0) end
+    local alpha=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .6 or (wallsOn and .16 or .04)
+    mobileKeyboard:SetAttribute("KeyAlpha",alpha)
+    for _,b in ipairs(mobileKeyboardButtons) do b.BackgroundTransparency=alpha end
 end
-end
-for _,col in ipairs({selectCol,controlCol,themeCol}) do col.BackgroundTransparency=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .65 or (wallsOn and .3 or 0) end
-local alpha=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .6 or (wallsOn and .16 or .04)
-mobileKeyboard:SetAttribute("KeyAlpha",alpha)
-for _,b in ipairs(mobileKeyboardButtons) do b.BackgroundTransparency=alpha end
-end
+
+--==================================================
+-- APLICACAO DE TEMA
+--==================================================
 local function applyTheme(name)
-if not themes[name] then return end
-theme=themes[name]; currentThemeName=name
-main.BackgroundColor3=theme.Panel; mainStroke.Color=theme.Border
-header.BackgroundColor3=theme.Section; header.TextColor3=theme.Accent
-selectCol.BackgroundColor3=theme.Section; controlCol.BackgroundColor3=theme.Section; themeCol.BackgroundColor3=theme.Section
-for _,col in ipairs({selectCol,controlCol,themeCol}) do
-for _,obj in ipairs(col:GetChildren()) do if obj:IsA("TextLabel") then obj.TextColor3=theme.Accent end end
+    if not themes[name] then return end
+    theme=themes[name]; currentThemeName=name
+    main.BackgroundColor3=theme.Panel; mainStroke.Color=theme.Border
+    header.BackgroundColor3=theme.Section; header.TextColor3=theme.Accent
+    selectCol.BackgroundColor3=theme.Section; controlCol.BackgroundColor3=theme.Section; themeCol.BackgroundColor3=theme.Section
+    for _,col in ipairs({selectCol,controlCol,themeCol}) do
+        for _,obj in ipairs(col:GetChildren()) do if obj:IsA("TextLabel") then obj.TextColor3=theme.Accent end end
+    end
+    for k,b in pairs(selectionButtons) do
+        b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
+        b.TextColor3=theme.KeyText
+    end
+    for _,b in ipairs({all,none,edit,minus,plus,opacityButton,reset,special,hide,randomButton}) do
+        b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText
+    end
+    edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
+    sizeLabel.TextColor3=theme.Accent
+    for _,obj in pairs(keyObjects) do
+        obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText
+        for _,child in ipairs(obj:GetChildren()) do if child:IsA("UIStroke") then child.Color=theme.Border end end
+    end
+    themeScroll.ScrollBarImageColor3=theme.Accent
+    for n,b in pairs(themeButtons) do
+        local sample=themes[n].Accent
+        if n=="WHITE" then sample=rgb(225,229,237) elseif n=="BLACK" then sample=rgb(48,48,48) end
+        b.BackgroundColor3=sample; b.TextColor3=readableText(sample)
+        local outline=themeButtonStrokes[n]
+        if n==name then outline.Color=theme.Border; outline.Thickness=2; outline.Transparency=0 else outline.Transparency=1 end
+    end
+    reopen.BackgroundColor3=theme.MenuButton or theme.Accent
+    reopen.BackgroundTransparency=.20
+    buttonGradient.Color=ColorSequence.new({
+        ColorSequenceKeypoint.new(0,theme.Accent:Lerp(Color3.new(0,0,0),.30)),
+        ColorSequenceKeypoint.new(.50,theme.Accent),
+        ColorSequenceKeypoint.new(1,theme.Accent:Lerp(Color3.new(1,1,1),.24))
+    })
+    reopenStroke.Color=theme.Accent
+    orbitStroke.Color=theme.Accent:Lerp(Color3.new(1,1,1),.28)
+    orbitDotStroke.Color=theme.Accent
+    mobileKeyboard.BackgroundColor3=theme.Panel
+    mobileStroke.Color=theme.Border
+    if picker then picker.BackgroundColor3=theme.Panel end
+    if stylePicker then stylePicker() end
+    mobileTop.BackgroundColor3=theme.Section
+    mobileTitle.TextColor3=theme.Text
+    mobileGrip.BackgroundColor3=theme.Accent
+    mobileGrip.TextColor3=readableText(theme.Accent)
+    refreshWalls()
+    wallButton.BackgroundColor3=theme.Key; wallButton.TextColor3=theme.KeyText
+    for _,b in ipairs(mobileKeyboardButtons) do
+        b.BackgroundColor3=theme.Key
+        b.TextColor3=theme.KeyText
+        for _,child in ipairs(b:GetChildren()) do
+            if child:IsA("UIStroke") then child.Color=theme.Border end
+        end
+    end
+    reopenLetter.TextColor3=theme.MenuButtonText or theme.KeyText or Color3.new(1,1,1)
 end
-for k,b in pairs(selectionButtons) do
-b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
-b.TextColor3=theme.KeyText
-end
-for _,b in ipairs({all,none,edit,minus,plus,opacityButton,reset,special,hide,randomButton}) do
-b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText
-end
-edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
-sizeLabel.TextColor3=theme.Accent
-for _,obj in pairs(keyObjects) do
-obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText
-for _,child in ipairs(obj:GetChildren()) do if child:IsA("UIStroke") then child.Color=theme.Border end end
-end
-themeScroll.ScrollBarImageColor3=theme.Accent
-for n,b in pairs(themeButtons) do
-local sample=themes[n].Accent
-if n=="WHITE" then sample=rgb(225,229,237) elseif n=="BLACK" then sample=rgb(48,48,48) end
-b.BackgroundColor3=sample; b.TextColor3=readableText(sample)
-local outline=themeButtonStrokes[n]
-if n==name then outline.Color=theme.Border; outline.Thickness=2; outline.Transparency=0 else outline.Transparency=1 end
-end
-reopen.BackgroundColor3=theme.MenuButton or theme.Accent
-reopen.BackgroundTransparency=.20
-buttonGradient.Color=ColorSequence.new({
-ColorSequenceKeypoint.new(0,theme.Accent:Lerp(Color3.new(0,0,0),.30)),
-ColorSequenceKeypoint.new(.50,theme.Accent),
-ColorSequenceKeypoint.new(1,theme.Accent:Lerp(Color3.new(1,1,1),.24))
-})
-reopenStroke.Color=theme.Accent
-orbitStroke.Color=theme.Accent:Lerp(Color3.new(1,1,1),.28)
-orbitDotStroke.Color=theme.Accent
-mobileKeyboard.BackgroundColor3=theme.Panel
-mobileStroke.Color=theme.Border
-if picker then picker.BackgroundColor3=theme.Panel end
-if stylePicker then stylePicker() end
-mobileTop.BackgroundColor3=theme.Section
-mobileTitle.TextColor3=theme.Text
-mobileGrip.BackgroundColor3=theme.Accent
-mobileGrip.TextColor3=readableText(theme.Accent)
-refreshWalls()
-wallButton.BackgroundColor3=theme.Key; wallButton.TextColor3=theme.KeyText
-for _,b in ipairs(mobileKeyboardButtons) do
-b.BackgroundColor3=theme.Key
-b.TextColor3=theme.KeyText
-for _,child in ipairs(b:GetChildren()) do
-if child:IsA("UIStroke") then child.Color=theme.Border end
-end
-end
-reopenLetter.TextColor3=theme.MenuButtonText or theme.KeyText or Color3.new(1,1,1)
-end
+
+--==================================================
+-- SPECIAL EDITION: CICLO RGB PELA PALETA DOS 100 TEMAS
+--==================================================
+-- correntes em X com cadeado no botao ANIMATION
 local function setAnimationLock(target,locked)
-local old=target:FindFirstChild("Chains")
-if old then old:Destroy() end
-if not locked then return end
-local z=target.ZIndex+1
-local holder=Instance.new("Frame"); holder.Name="Chains"; holder.Size=UDim2.fromScale(1,1)
-holder.BackgroundTransparency=1; holder.ZIndex=z; holder.Parent=target
-local function piece(x,y,w,h,color,alpha,round,zz)
-local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5)
-f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromOffset(w,h)
-f.BackgroundColor3=color; f.BackgroundTransparency=alpha; f.BorderSizePixel=0
-f.ZIndex=zz; f.Parent=holder; corner(f,round); return f
+    local old=target:FindFirstChild("Chains")
+    if old then old:Destroy() end
+    if not locked then return end
+    local z=target.ZIndex+1
+    local holder=Instance.new("Frame"); holder.Name="Chains"; holder.Size=UDim2.fromScale(1,1)
+    holder.BackgroundTransparency=1; holder.ZIndex=z; holder.Parent=target
+    local function piece(x,y,w,h,color,alpha,round,zz)
+        local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5)
+        f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromOffset(w,h)
+        f.BackgroundColor3=color; f.BackgroundTransparency=alpha; f.BorderSizePixel=0
+        f.ZIndex=zz; f.Parent=holder; corner(f,round); return f
+    end
+    for _,dir in ipairs({1,-1}) do
+        for i=0,8 do
+            local p=i/8
+            local link=piece(.04+p*.92,dir==1 and (.08+p*.84) or (.92-p*.84),12,6,rgb(0,0,0),1,3,z)
+            link.Rotation=17*dir
+            stroke(link,i%2==0 and rgb(220,225,232) or rgb(140,148,160),1.6)
+        end
+    end
+    local shackle=piece(.5,.36,9,11,rgb(0,0,0),1,5,z+1)
+    stroke(shackle,rgb(210,216,226),2)
+    local body=piece(.5,.62,15,12,rgb(196,202,212),0,3,z+2)
+    stroke(body,rgb(105,112,125),1)
+    piece(.5,.62,3,5,rgb(45,50,60),0,2,z+3)
 end
-for _,dir in ipairs({1,-1}) do
-for i=0,8 do
-local p=i/8
-local link=piece(.04+p*.92,dir==1 and (.08+p*.84) or (.92-p*.84),12,6,rgb(0,0,0),1,3,z)
-link.Rotation=17*dir
-stroke(link,i%2==0 and rgb(220,225,232) or rgb(140,148,160),1.6)
-end
-end
-local shackle=piece(.5,.36,9,11,rgb(0,0,0),1,5,z+1)
-stroke(shackle,rgb(210,216,226),2)
-local body=piece(.5,.62,15,12,rgb(196,202,212),0,3,z+2)
-stroke(body,rgb(105,112,125),1)
-piece(.5,.62,3,5,rgb(45,50,60),0,2,z+3)
-end
+
+-- aviso no topo da tela, nas cores do tema MEDAL
 local function showToast(message)
-local old=gui:FindFirstChild("MedalToast")
-if old then old:Destroy() end
-local m=theme
-if specialEnabled and specialMode=="RGB" then
-m={Panel=rgb(14,14,20),Accent=specialColor(0),Border=specialColor(0),Text=Color3.new(1,1,1)}
+    local old=gui:FindFirstChild("MedalToast")
+    if old then old:Destroy() end
+    local m=theme
+    if specialEnabled and specialMode=="RGB" then
+        m={Panel=rgb(14,14,20),Accent=specialColor(0),Border=specialColor(0),Text=Color3.new(1,1,1)}
+    end
+    local toast=Instance.new("Frame"); toast.Name="MedalToast"; toast.AnchorPoint=Vector2.new(.5,0)
+    toast.Size=UDim2.fromOffset(340,76); toast.Position=UDim2.new(.5,0,0,-90)
+    toast.BackgroundColor3=m.Panel; toast.BackgroundTransparency=.04; toast.BorderSizePixel=0
+    toast.ZIndex=200; toast.Parent=gui; corner(toast,14); stroke(toast,m.Border,1.5)
+    local icon=Instance.new("TextLabel"); icon.Size=UDim2.fromOffset(46,46); icon.Position=UDim2.fromOffset(14,13)
+    icon.BackgroundColor3=m.Accent; icon.Text="M"; icon.TextColor3=readableText(m.Accent)
+    icon.Font=Enum.Font.GothamBlack; icon.TextSize=26; icon.ZIndex=201; icon.Parent=toast; corner(icon,10)
+    local function line(text,y,h,size,color,font)
+        local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,-84,0,h); l.Position=UDim2.fromOffset(72,y)
+        l.BackgroundTransparency=1; l.Text=text; l.TextColor3=color; l.Font=font; l.TextSize=size
+        l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
+    end
+    line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
+    line(message or "Você não pode usar esse recurso em special edition.",27,36,13,m.Text,Enum.Font.GothamBold)
+    local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
+    timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
+    tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
+    tween(timeBar,3.5,{Size=UDim2.new(0,0,0,3)},Enum.EasingStyle.Linear)
+    task.delay(3.6,function()
+        if not toast.Parent then return end
+        tween(toast,.3,{Position=UDim2.new(.5,0,0,-90)}).Completed:Wait()
+        toast:Destroy()
+    end)
 end
-local toast=Instance.new("Frame"); toast.Name="MedalToast"; toast.AnchorPoint=Vector2.new(.5,0)
-toast.Size=UDim2.fromOffset(340,76); toast.Position=UDim2.new(.5,0,0,-90)
-toast.BackgroundColor3=m.Panel; toast.BackgroundTransparency=.04; toast.BorderSizePixel=0
-toast.ZIndex=200; toast.Parent=gui; corner(toast,14); stroke(toast,m.Border,1.5)
-local icon=Instance.new("TextLabel"); icon.Size=UDim2.fromOffset(46,46); icon.Position=UDim2.fromOffset(14,13)
-icon.BackgroundColor3=m.Accent; icon.Text="M"; icon.TextColor3=readableText(m.Accent)
-icon.Font=Enum.Font.GothamBlack; icon.TextSize=26; icon.ZIndex=201; icon.Parent=toast; corner(icon,10)
-local function line(text,y,h,size,color,font)
-local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,-84,0,h); l.Position=UDim2.fromOffset(72,y)
-l.BackgroundTransparency=1; l.Text=text; l.TextColor3=color; l.Font=font; l.TextSize=size
-l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
-end
-line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
-line(message or "Você não pode usar esse recurso em special edition.",27,36,13,m.Text,Enum.Font.GothamBold)
-local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
-timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
-tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
-tween(timeBar,3.5,{Size=UDim2.new(0,0,0,3)},Enum.EasingStyle.Linear)
-task.delay(3.6,function()
-if not toast.Parent then return end
-tween(toast,.3,{Position=UDim2.new(.5,0,0,-90)}).Completed:Wait()
-toast:Destroy()
-end)
-end
+
 local specialSaved={}
 local rgbEdges={}
 local function styleCover(bg,accent,light,text)
-specialCover.BackgroundColor3=bg; coverStroke.Color=accent; shackleStroke.Color=light
-lockBody.BackgroundColor3=accent
-local edge=lockBody:FindFirstChildWhichIsA("UIStroke")
-if edge then edge.Color=light end
-lockHole.BackgroundColor3=bg; lockStem.BackgroundColor3=bg
-coverTitle.TextColor3=text; coverSub.TextColor3=accent
+    specialCover.BackgroundColor3=bg; coverStroke.Color=accent; shackleStroke.Color=light
+    lockBody.BackgroundColor3=accent
+    local edge=lockBody:FindFirstChildWhichIsA("UIStroke")
+    if edge then edge.Color=light end
+    lockHole.BackgroundColor3=bg; lockStem.BackgroundColor3=bg
+    coverTitle.TextColor3=text; coverSub.TextColor3=accent
 end
 local function stopSpecial()
-if specialConnection then specialConnection:Disconnect(); specialConnection=nil end
-specialEnabled=false; special.Text="SURPRISE GIFT: OFF"
-specialCover.Visible=false
-setAnimationLock(wallButton,false); setAnimationLock(randomButton,false)
-wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
-for _,e in ipairs(specialSaved) do
-for prop,value in pairs(e.old) do e.object[prop]=value end
-end
-specialSaved={}
-for _,edge in ipairs(rgbEdges) do edge:Destroy() end
-rgbEdges={}
-styleCover(rgb(7,8,13),rgb(115,82,190),rgb(205,185,255),rgb(225,210,255))
-refresh()
-applyTheme(previousTheme)
+    if specialConnection then specialConnection:Disconnect(); specialConnection=nil end
+    specialEnabled=false; special.Text="SURPRISE GIFT: OFF"
+    specialCover.Visible=false
+    setAnimationLock(wallButton,false); setAnimationLock(randomButton,false)
+    wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
+    for _,e in ipairs(specialSaved) do
+        for prop,value in pairs(e.old) do e.object[prop]=value end
+    end
+    specialSaved={}
+    for _,edge in ipairs(rgbEdges) do edge:Destroy() end
+    rgbEdges={}
+    styleCover(rgb(7,8,13),rgb(115,82,190),rgb(205,185,255),rgb(225,210,255))
+    refresh()
+    applyTheme(previousTheme)
 end
 local function buildPalette()
-local colorful,neutral={},{}
-for _,n in ipairs(themeNames) do
-for _,c in ipairs({themes[n].Accent,themes[n].Border}) do
-local h,sat=c:ToHSV()
-local lum=c.R*.299+c.G*.587+c.B*.114
-if lum<.45 then c=c:Lerp(Color3.new(1,1,1),(.45-lum)/(1-lum)) end
-table.insert(sat<.2 and neutral or colorful,{key=sat<.2 and lum or h,color=c})
+    local colorful,neutral={},{}
+    for _,n in ipairs(themeNames) do
+        for _,c in ipairs({themes[n].Accent,themes[n].Border}) do
+            local h,sat=c:ToHSV()
+            local lum=c.R*.299+c.G*.587+c.B*.114
+            if lum<.45 then c=c:Lerp(Color3.new(1,1,1),(.45-lum)/(1-lum)) end
+            table.insert(sat<.2 and neutral or colorful,{key=sat<.2 and lum or h,color=c})
+        end
+    end
+    local function byKey(a,b) return a.key<b.key end
+    table.sort(colorful,byKey); table.sort(neutral,byKey)
+    -- junta cores vizinhas em 24 tons para as transicoes combinarem
+    local palette={}
+    local size=#colorful/24
+    for g=0,23 do
+        local r,gr,b,count=0,0,0,0
+        for i=math.floor(g*size)+1,math.floor((g+1)*size) do
+            local c=colorful[i].color
+            r,gr,b,count=r+c.R,gr+c.G,b+c.B,count+1
+        end
+        if count>0 then
+            local h,sat,val=Color3.new(r/count,gr/count,b/count):ToHSV()
+            table.insert(palette,Color3.fromHSV(h,math.clamp(sat,.55,.75),math.max(val,.92)))
+        end
+    end
+    return palette
 end
-end
-local function byKey(a,b) return a.key<b.key end
-table.sort(colorful,byKey); table.sort(neutral,byKey)
-local palette={}
-local size=#colorful/24
-for g=0,23 do
-local r,gr,b,count=0,0,0,0
-for i=math.floor(g*size)+1,math.floor((g+1)*size) do
-local c=colorful[i].color
-r,gr,b,count=r+c.R,gr+c.G,b+c.B,count+1
-end
-if count>0 then
-local h,sat,val=Color3.new(r/count,gr/count,b/count):ToHSV()
-table.insert(palette,Color3.fromHSV(h,math.clamp(sat,.55,.75),math.max(val,.92)))
-end
-end
-return palette
-end
+-- objetos pintados pelo Special Edition (guarda o original para restaurar)
 local function inside(o,name)
-return o.Name==name or o:FindFirstAncestor(name)~=nil
+    return o.Name==name or o:FindFirstAncestor(name)~=nil
 end
 local function collectSpecial()
-local function skip(o)
-return inside(o,"Wallpaper") or inside(o,"RGBOption") or inside(o,"Roulette") or inside(o,"Profile")
-or inside(o,"SpecialEditionCover") or inside(o,"MedalButton")
-or o.Name:sub(1,4)=="Key_" or (o.Parent and o.Parent.Name:sub(1,4)=="Key_")
+    local function skip(o)
+        return inside(o,"Wallpaper") or inside(o,"RGBOption") or inside(o,"Roulette") or inside(o,"Profile")
+            or inside(o,"SpecialEditionCover") or inside(o,"MedalButton")
+            or o.Name:sub(1,4)=="Key_" or (o.Parent and o.Parent.Name:sub(1,4)=="Key_")
+    end
+    for _,o in ipairs(gui:GetDescendants()) do
+        if o:IsA("TextButton") and o.BackgroundTransparency<1 and not skip(o)
+            and not o:FindFirstChildWhichIsA("UIStroke") then
+            table.insert(rgbEdges,stroke(o,theme.Accent,1.4))
+        end
+    end
+    local objects={}
+    for _,o in ipairs(gui:GetDescendants()) do
+        if not skip(o) then
+            if o:IsA("UIStroke") then table.insert(objects,{object=o,kind="stroke"})
+            elseif o:IsA("TextButton") then table.insert(objects,{object=o,kind="button"})
+            elseif o:IsA("TextLabel") then table.insert(objects,{object=o,kind="label"})
+            elseif o:IsA("Frame") and o.BackgroundTransparency<1 then table.insert(objects,{object=o,kind="panel"}) end
+        end
+    end
+    local props={stroke={"Color","Thickness","Transparency"},button={"BackgroundColor3","TextColor3","BackgroundTransparency","TextStrokeColor3","TextStrokeTransparency"},
+        label={"TextColor3"},panel={"BackgroundColor3"}}
+    for _,e in ipairs(objects) do
+        e.old={}
+        for _,prop in ipairs(props[e.kind]) do e.old[prop]=e.object[prop] end
+    end
+    specialSaved=objects
+    return objects
 end
-for _,o in ipairs(gui:GetDescendants()) do
-if o:IsA("TextButton") and o.BackgroundTransparency<1 and not skip(o)
-and not o:FindFirstChildWhichIsA("UIStroke") then
-table.insert(rgbEdges,stroke(o,theme.Accent,1.4))
-end
-end
-local objects={}
-for _,o in ipairs(gui:GetDescendants()) do
-if not skip(o) then
-if o:IsA("UIStroke") then table.insert(objects,{object=o,kind="stroke"})
-elseif o:IsA("TextButton") then table.insert(objects,{object=o,kind="button"})
-elseif o:IsA("TextLabel") then table.insert(objects,{object=o,kind="label"})
-elseif o:IsA("Frame") and o.BackgroundTransparency<1 then table.insert(objects,{object=o,kind="panel"}) end
-end
-end
-local props={stroke={"Color","Thickness","Transparency"},button={"BackgroundColor3","TextColor3","BackgroundTransparency","TextStrokeColor3","TextStrokeTransparency"},
-label={"TextColor3"},panel={"BackgroundColor3"}}
-for _,e in ipairs(objects) do
-e.old={}
-for _,prop in ipairs(props[e.kind]) do e.old[prop]=e.object[prop] end
-end
-specialSaved=objects
-return objects
-end
+
 local function shadesOf(name)
-local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
-if name=="CUTE" then return {rgb(255,228,240),rgb(255,110,175),rgb(255,190,220),rgb(232,120,214),rgb(255,145,170)} end
-local a=themes[name].Accent
-return {a:Lerp(black,.6),a,a:Lerp(white,.65),a}
+    local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
+    if name=="CUTE" then return {rgb(255,228,240),rgb(255,110,175),rgb(255,190,220),rgb(232,120,214),rgb(255,145,170)} end
+    local a=themes[name].Accent
+    return {a,a:Lerp(white,.45),a:Lerp(black,.25),a:Lerp(white,.7)}
 end
 local function sample(list,pos)
-pos=pos%#list
-local base=math.floor(pos)
-local f=pos-base
-return list[base+1]:Lerp(list[(base+1)%#list+1],f*f*(3-2*f))
+    pos=pos%#list
+    local base=math.floor(pos)
+    local f=pos-base
+    return list[base+1]:Lerp(list[(base+1)%#list+1],f*f*(3-2*f))
 end
+
+-- RGB antigo (V18.3): destaque de cada tema, na ordem da lista
 local function oldPalette()
-local list={}
-for _,n in ipairs(themeNames) do table.insert(list,themes[n].Accent) end
-return list
+    local list={}
+    for _,n in ipairs(themeNames) do table.insert(list,themes[n].Accent) end
+    return list
 end
 local function oldColor(list,pos)
-local total=#list
-local base=math.floor(pos)
-local index=(base%total)+1
-local nextIndex=(index%total)+1
-return list[index]:Lerp(list[nextIndex],pos-base)
+    local total=#list
+    local base=math.floor(pos)
+    local index=(base%total)+1
+    local nextIndex=(index%total)+1
+    return list[index]:Lerp(list[nextIndex],pos-base)
 end
+
 local function startEngine(mode)
-previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
-special.Text="SURPRISE GIFT: ON"; specialCover.Visible=true
-local isRGB=mode=="RGB"
-local palette=isRGB and oldPalette() or shadesOf(mode)
-if isRGB then specialPalette=palette; refreshWalls() else applyTheme(mode) end
-local objects=collectSpecial()
-local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
-local cute,duo=mode=="CUTE",mode=="PINK NIGHT"
-local pink,night=rgb(255,150,202),rgb(10,5,11)
-if duo then
-for _,f in ipairs({main,mobileKeyboard,picker,controlCol,mobileTop}) do
-local g=Instance.new("UIGradient")
-g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,night),ColorSequenceKeypoint.new(.499,night),
-ColorSequenceKeypoint.new(.5,pink),ColorSequenceKeypoint.new(1,pink)})
-g.Parent=f
-table.insert(rgbEdges,g)
+    previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
+    special.Text="SURPRISE GIFT: ON"; specialCover.Visible=true
+    local isRGB=mode=="RGB"
+    local palette=isRGB and oldPalette() or shadesOf(mode)
+    if isRGB then
+        wallsOn=true; wallButton.Text="ANIMATION: ON"
+        specialPalette=palette; refreshWalls()
+    else applyTheme(mode) end
+    local objects=collectSpecial()
+    local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
+    local cute,duo=mode=="CUTE",mode=="PINK NIGHT"
+    local pink,night=rgb(255,150,202),rgb(10,5,11)
+
+    -- PINK NIGHT: fundos divididos ao meio
+    if duo then
+        for _,f in ipairs({main,mobileKeyboard,picker,controlCol,mobileTop}) do
+            local g=Instance.new("UIGradient")
+            g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,night),ColorSequenceKeypoint.new(.499,night),
+                ColorSequenceKeypoint.new(.5,pink),ColorSequenceKeypoint.new(1,pink)})
+            g.Parent=f
+            table.insert(rgbEdges,g)
+        end
+    end
+    local split={[main]=true,[mobileKeyboard]=true,[picker]=true,[controlCol]=true,[mobileTop]=true}
+    local function rightSide(o)
+        local root=(inside(o,"MainPanel") and main) or (inside(o,"MobileVirtualKeyboard") and mobileKeyboard)
+            or (inside(o,"SpecialPicker") and picker)
+        if not root then return false end
+        return o.AbsolutePosition.X+o.AbsoluteSize.X/2>root.AbsolutePosition.X+root.AbsoluteSize.X/2+4
+    end
+
+    setAnimationLock(wallButton,not isRGB); setAnimationLock(randomButton,true)
+    if not isRGB then wallButton.Text="ANIMATION: ON" end
+    local clock=0
+    specialConnection=RunService.RenderStepped:Connect(function(dt)
+        clock=clock+dt
+        if not cute and not duo then
+            local total=#palette
+            local step=(clock*(isRGB and 1.35 or .9))%total
+            if isRGB then specialStep=step end
+            local black=Color3.new(0,0,0)
+            local function glassButton(o,c,dark)
+                o.BackgroundColor3=c:Lerp(black,dark)
+                o.BackgroundTransparency=(not isRGB or wallsOn) and .6 or 0
+                o.TextStrokeColor3=black; o.TextStrokeTransparency=.55
+            end
+            for i,e in ipairs(objects) do
+                local o=e.object
+                if o and o.Parent then
+                    local c=oldColor(palette,step+(i-1)*.12)
+                    if e.kind=="stroke" then o.Color=c; o.Thickness=1.6; o.Transparency=.05
+                    elseif e.kind=="button" then glassButton(o,c,.78); o.TextColor3=c
+                    elseif e.kind=="label" then o.TextColor3=c
+                    else o.BackgroundColor3=c:Lerp(black,isRGB and .9 or .84) end
+                end
+            end
+            for i,k in ipairs(keys) do
+                local o=keyObjects[k]
+                if o and o.Parent then
+                    local c=oldColor(palette,step+(i-1)*.22)
+                    glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
+                    for _,child in ipairs(o:GetChildren()) do
+                        if child:IsA("UIStroke") then child.Color=c; child.Thickness=2; child.Transparency=0 end
+                    end
+                end
+            end
+            for i,o in ipairs(mobileKeyboardButtons) do
+                local c=oldColor(palette,step+(i-1)*.22)
+                glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
+                local edge=o:FindFirstChildWhichIsA("UIStroke")
+                if edge then edge.Color=c end
+            end
+            local c=oldColor(palette,step)
+            themeScroll.ScrollBarImageColor3=c
+            reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
+            styleCover(c:Lerp(black,.9),c,c:Lerp(Color3.new(1,1,1),.4),c)
+            return
+        end
+        local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
+        -- onda lenta da esquerda para a direita, como em PC gamer
+        local base=isRGB and clock*#palette/70 or clock*.55
+        local span=isRGB and #palette*.12 or 1.6
+        if isRGB then specialStep=base%#palette end
+        local function wave(o)
+            local target=o:IsA("UIStroke") and o.Parent or o
+            local x=target:IsA("GuiObject") and target.AbsolutePosition.X/width or 0
+            return sample(palette,base-x*span)
+        end
+        local function styleButton(o)
+            local c=wave(o)
+            o.BackgroundTransparency=.6 -- efeito de vidro
+            o.TextStrokeColor3=cute and Color3.new(1,1,1) or Color3.new(0,0,0)
+            o.TextStrokeTransparency=.55
+            if cute then o.BackgroundColor3=c:Lerp(white,.25); o.TextColor3=rgb(92,22,58)
+            elseif duo then
+                if rightSide(o) then o.BackgroundColor3=c:Lerp(white,.4); o.TextColor3=night
+                else o.BackgroundColor3=night:Lerp(c,.1); o.TextColor3=c:Lerp(white,.25) end
+            else o.BackgroundColor3=rgb(8,8,12):Lerp(c,isRGB and .2 or .62); o.TextColor3=isRGB and c:Lerp(white,.55) or white end
+        end
+        local function edgeColor(o)
+            if cute then return rgb(232,84,148):Lerp(wave(o),.35) end
+            if duo then return rightSide(o.Parent) and night or wave(o) end
+            return wave(o)
+        end
+        for _,e in ipairs(objects) do
+            local o=e.object
+            if o and o.Parent then
+                if e.kind=="stroke" then o.Color=edgeColor(o); o.Thickness=isRGB and 1.6 or 2.4; o.Transparency=0
+                elseif e.kind=="button" then styleButton(o)
+                elseif e.kind=="label" then
+                    if cute then o.TextColor3=rgb(140,30,84)
+                    elseif duo then o.TextColor3=rightSide(o) and night or wave(o):Lerp(white,.2)
+                    else o.TextColor3=wave(o):Lerp(white,.35) end
+                else
+                    local root=o==main or o==mobileKeyboard or o==picker
+                    if duo then o.BackgroundColor3=split[o] and white or (rightSide(o) and pink or night)
+                    elseif cute then o.BackgroundColor3=white:Lerp(wave(o),root and .55 or .3)
+                    else o.BackgroundColor3=wave(o):Lerp(black,isRGB and (root and .65 or .8) or (root and .55 or .45)) end
+                end
+            end
+        end
+        for _,o in pairs(keyObjects) do
+            styleButton(o)
+            local edge=o:FindFirstChildWhichIsA("UIStroke")
+            if edge then edge.Color=edgeColor(edge) end
+        end
+        for _,o in ipairs(mobileKeyboardButtons) do
+            styleButton(o)
+            local edge=o:FindFirstChildWhichIsA("UIStroke")
+            if edge then edge.Color=edgeColor(edge) end
+        end
+        local c=sample(palette,base)
+        themeScroll.ScrollBarImageColor3=c
+        reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
+        if cute then styleCover(rgb(255,228,240),c:Lerp(rgb(220,60,130),.5),c,rgb(150,40,92))
+        else styleCover(c:Lerp(black,.9),c,c:Lerp(white,.4),c:Lerp(white,.6)) end
+    end)
 end
-end
-local split={[main]=true,[mobileKeyboard]=true,[picker]=true,[controlCol]=true,[mobileTop]=true}
-local function rightSide(o)
-local root=(inside(o,"MainPanel") and main) or (inside(o,"MobileVirtualKeyboard") and mobileKeyboard)
-or (inside(o,"SpecialPicker") and picker)
-if not root then return false end
-return o.AbsolutePosition.X+o.AbsoluteSize.X/2>root.AbsolutePosition.X+root.AbsoluteSize.X/2+4
-end
-setAnimationLock(wallButton,not isRGB); setAnimationLock(randomButton,true)
-if not isRGB then wallButton.Text="ANIMATION: ON" end
-local clock=0
-specialConnection=RunService.RenderStepped:Connect(function(dt)
-clock=clock+dt
-if isRGB then
-local total=#palette
-local step=(clock*1.35)%total
-specialStep=step
-local black=Color3.new(0,0,0)
-local function glassButton(o,c,dark)
-o.BackgroundColor3=c:Lerp(black,dark)
-o.BackgroundTransparency=wallsOn and .6 or 0
-o.TextStrokeColor3=black; o.TextStrokeTransparency=.55
-end
-for i,e in ipairs(objects) do
-local o=e.object
-if o and o.Parent then
-local c=oldColor(palette,step+(i-1)*.12)
-if e.kind=="stroke" then o.Color=c; o.Thickness=1.6; o.Transparency=.05
-elseif e.kind=="button" then glassButton(o,c,.78); o.TextColor3=c
-elseif e.kind=="label" then o.TextColor3=c
-else o.BackgroundColor3=c:Lerp(black,.90) end
-end
-end
-for i,k in ipairs(keys) do
-local o=keyObjects[k]
-if o and o.Parent then
-local c=oldColor(palette,step+(i-1)*.22)
-glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
-for _,child in ipairs(o:GetChildren()) do
-if child:IsA("UIStroke") then child.Color=c; child.Thickness=2; child.Transparency=0 end
-end
-end
-end
-for i,o in ipairs(mobileKeyboardButtons) do
-local c=oldColor(palette,step+(i-1)*.22)
-glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
-local edge=o:FindFirstChildWhichIsA("UIStroke")
-if edge then edge.Color=c end
-end
-local c=oldColor(palette,step)
-themeScroll.ScrollBarImageColor3=c
-reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
-styleCover(c:Lerp(black,.9),c,c:Lerp(Color3.new(1,1,1),.4),c)
-return
-end
-local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
-local base=isRGB and clock*#palette/70 or clock*.55
-local span=isRGB and #palette*.12 or 1.6
-if isRGB then specialStep=base%#palette end
-local function wave(o)
-local target=o:IsA("UIStroke") and o.Parent or o
-local x=target:IsA("GuiObject") and target.AbsolutePosition.X/width or 0
-return sample(palette,base-x*span)
-end
-local function styleButton(o)
-local c=wave(o)
-o.BackgroundTransparency=.6 -- efeito de vidro
-o.TextStrokeColor3=cute and Color3.new(1,1,1) or Color3.new(0,0,0)
-o.TextStrokeTransparency=.55
-if cute then o.BackgroundColor3=c:Lerp(white,.25); o.TextColor3=rgb(92,22,58)
-elseif duo then
-if rightSide(o) then o.BackgroundColor3=c:Lerp(white,.4); o.TextColor3=night
-else o.BackgroundColor3=night:Lerp(c,.1); o.TextColor3=c:Lerp(white,.25) end
-else o.BackgroundColor3=rgb(8,8,12):Lerp(c,isRGB and .2 or .62); o.TextColor3=isRGB and c:Lerp(white,.55) or white end
-end
-local function edgeColor(o)
-if cute then return rgb(232,84,148):Lerp(wave(o),.35) end
-if duo then return rightSide(o.Parent) and night or wave(o) end
-return wave(o)
-end
-for _,e in ipairs(objects) do
-local o=e.object
-if o and o.Parent then
-if e.kind=="stroke" then o.Color=edgeColor(o); o.Thickness=isRGB and 1.6 or 2.4; o.Transparency=0
-elseif e.kind=="button" then styleButton(o)
-elseif e.kind=="label" then
-if cute then o.TextColor3=rgb(140,30,84)
-elseif duo then o.TextColor3=rightSide(o) and night or wave(o):Lerp(white,.2)
-else o.TextColor3=wave(o):Lerp(white,.35) end
-else
-local root=o==main or o==mobileKeyboard or o==picker
-if duo then o.BackgroundColor3=split[o] and white or (rightSide(o) and pink or night)
-elseif cute then o.BackgroundColor3=white:Lerp(wave(o),root and .55 or .3)
-else o.BackgroundColor3=wave(o):Lerp(black,isRGB and (root and .65 or .8) or (root and .55 or .45)) end
-end
-end
-end
-for _,o in pairs(keyObjects) do
-styleButton(o)
-local edge=o:FindFirstChildWhichIsA("UIStroke")
-if edge then edge.Color=edgeColor(edge) end
-end
-for _,o in ipairs(mobileKeyboardButtons) do
-styleButton(o)
-local edge=o:FindFirstChildWhichIsA("UIStroke")
-if edge then edge.Color=edgeColor(edge) end
-end
-local c=sample(palette,base)
-themeScroll.ScrollBarImageColor3=c
-reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
-if cute then styleCover(rgb(255,228,240),c:Lerp(rgb(220,60,130),.5),c,rgb(150,40,92))
-else styleCover(c:Lerp(black,.9),c,c:Lerp(white,.4),c:Lerp(white,.6)) end
-end)
-end
+
+--==================================================
+-- TEMAS ESPECIAIS: CUTE + 8, CADA UM COM RGB DE UMA COR E WALLPAPER PROPRIO
+--==================================================
 do
-local dark=makeCustomTheme
-themes.CUTE={Panel=rgb(255,218,234),Section=rgb(255,240,247),Key=rgb(255,250,252),Accent=rgb(214,62,124),SelectedKey=rgb(255,186,214),Active=rgb(255,170,204),Text=rgb(104,30,66),KeyText=rgb(110,34,70),Border=rgb(244,138,186),MenuButton=rgb(255,250,252),MenuButtonText=rgb(214,62,124)}
-themes["GOTHIC CITY"]=dark(rgb(150,110,220))
-themes.VAMPIRE=dark(rgb(205,20,45))
-themes.MATRIX={Panel=rgb(0,3,0),Section=rgb(0,10,2),Key=rgb(0,18,5),Accent=rgb(0,225,65),Text=rgb(170,255,185),KeyText=rgb(140,255,160),Border=rgb(0,110,35)}
-themes["PINK NIGHT"]=dark(rgb(255,95,175))
-themes.SYNTHWAVE=dark(rgb(255,60,200))
-themes.THUNDER=dark(rgb(255,215,50))
-themes.FOREST_NIGHT=dark(rgb(150,225,70))
-themes.ROYAL=dark(rgb(220,175,60))
-paintThemed=function(panel,z,radius,name)
-local t=themes[name]
-local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
-wall.BackgroundColor3=Color3.new(1,1,1); wall.BorderSizePixel=0; wall.ZIndex=z; corner(wall,radius)
-local sky=Instance.new("UIGradient"); sky.Rotation=90; sky.Parent=wall
-sky.Color=name=="CUTE" and ColorSequence.new(rgb(206,228,255),rgb(255,198,224))
-or ColorSequence.new(t.Panel,t.Panel:Lerp(t.Accent,name=="MATRIX" and .08 or .35))
-if name=="PINK NIGHT" then
-sky.Rotation=0
-local black,pink=rgb(9,5,10),rgb(255,150,202)
-sky.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,black),ColorSequenceKeypoint.new(.499,black),
-ColorSequenceKeypoint.new(.5,pink),ColorSequenceKeypoint.new(1,pink)})
+    local dark=makeCustomTheme
+    themes.CUTE={Panel=rgb(255,218,234),Section=rgb(255,240,247),Key=rgb(255,250,252),Accent=rgb(214,62,124),SelectedKey=rgb(255,186,214),Active=rgb(255,170,204),Text=rgb(104,30,66),KeyText=rgb(110,34,70),Border=rgb(244,138,186),MenuButton=rgb(255,250,252),MenuButtonText=rgb(214,62,124)}
+    themes["GOTHIC CITY"]=dark(rgb(150,110,220))
+    themes.VAMPIRE=dark(rgb(205,20,45))
+    themes.MATRIX={Panel=rgb(0,3,0),Section=rgb(0,10,2),Key=rgb(0,18,5),Accent=rgb(0,225,65),Text=rgb(170,255,185),KeyText=rgb(140,255,160),Border=rgb(0,110,35)}
+    themes["PINK NIGHT"]=dark(rgb(255,95,175))
+    themes.SYNTHWAVE=dark(rgb(255,60,200))
+    themes.THUNDER=dark(rgb(255,215,50))
+    themes.FOREST_NIGHT=dark(rgb(150,225,70))
+    themes.ROYAL=dark(rgb(220,175,60))
+
+    paintThemed=function(panel,z,radius,name)
+        local t=themes[name]
+        local wall=Instance.new("Frame"); wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1)
+        wall.BackgroundColor3=Color3.new(1,1,1); wall.BorderSizePixel=0; wall.ZIndex=z; corner(wall,radius)
+        local sky=Instance.new("UIGradient"); sky.Rotation=90; sky.Parent=wall
+        sky.Color=name=="CUTE" and ColorSequence.new(rgb(206,228,255),rgb(255,198,224))
+            or ColorSequence.new(t.Panel,t.Panel:Lerp(t.Accent,name=="MATRIX" and .08 or .35))
+        if name=="PINK NIGHT" then
+            sky.Rotation=0
+            local black,pink=rgb(9,5,10),rgb(255,150,202)
+            sky.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,black),ColorSequenceKeypoint.new(.499,black),
+                ColorSequenceKeypoint.new(.5,pink),ColorSequenceKeypoint.new(1,pink)})
+        end
+        local anims={}
+        local rand=Random.new(#name*977)
+        local white=Color3.new(1,1,1)
+        local function part(parent,x,y,w,h,color,round,alpha)
+            local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(w,h)
+            f.BackgroundColor3=color or white; f.BackgroundTransparency=color and (alpha or 0) or 1
+            f.BorderSizePixel=0; f.ZIndex=z; f.Parent=parent
+            if round then corner(f,round) end
+            return f
+        end
+        local function add(fn) table.insert(anims,fn) end
+        -- particulas que sobem (dir=-1) ou caem (dir=1)
+        local function drift(count,dir,speed,sway,make)
+            for i=1,count do
+                local obj=make(i)
+                local x,off,sp=rand:NextNumber(.02,.95),rand:NextNumber(),rand:NextNumber(.7,1.3)
+                add(function(now)
+                    local p=(off+now*speed*sp)%1
+                    if dir<0 then p=1-p end
+                    obj.Position=UDim2.new(x+math.sin(now*sp+i)*sway,0,p*.93,0)
+                end)
+            end
+        end
+        local function twinkle(count,color)
+            for i=1,count do
+                local size=rand:NextInteger(5,11)
+                local star=part(wall,0,0,size,size)
+                star.Position=UDim2.fromScale(rand:NextNumber(.02,.96),rand:NextNumber(.03,.9))
+                local a=part(star,size*.4,0,size*.2,size,color,2); local b=part(star,0,size*.4,size,size*.2,color,2)
+                add(function(now)
+                    local tr=(math.sin(now*2.5+i*1.9)+1)*.4
+                    a.BackgroundTransparency=tr; b.BackgroundTransparency=tr
+                end)
+            end
+        end
+        local function bats(count,color)
+            for i=1,count do
+                local bat=part(wall,0,0,36,14)
+                part(bat,14,3,8,10,color,4); part(bat,15,0,2,5,color,1); part(bat,19,0,2,5,color,1)
+                local left=part(bat,0,3,15,6,color,3); local right=part(bat,21,3,15,6,color,3)
+                add(function(now)
+                    local flap=math.sin(now*11+i)*5
+                    left.Rotation=flap*4; right.Rotation=-flap*4
+                    bat.Position=UDim2.new((now*.05*(1+i%3*.4)+i*.19)%.93,0,.08+(i%4)*.11+math.sin(now*2+i)*.04,0)
+                end)
+            end
+        end
+
+        if name=="CUTE" then
+            local face,cheek=rgb(110,50,80),rgb(255,140,180)
+            for i,p in ipairs({{.03,.08},{.38,.64},{.72,.14},{.6,.74}}) do
+                local cloud=part(wall,0,0,80,50)
+                part(cloud,0,22,80,28,white,14); part(cloud,10,11,32,32,white,16); part(cloud,32,0,38,38,white,19)
+                part(cloud,28,28,5,7,face,3); part(cloud,50,28,5,7,face,3); part(cloud,37,37,9,4,face,2)
+                part(cloud,17,35,9,5,cheek,3); part(cloud,58,35,9,5,cheek,3)
+                add(function(now) cloud.Position=UDim2.new(p[1]+math.sin(now*.4+i*2)*.04,0,p[2],math.sin(now*1.5+i)*6) end)
+            end
+            drift(12,-1,.07,.02,function(i)
+                local heart=part(wall,0,0,18,18)
+                local c=i%2==0 and white or rgb(248,100,162)
+                part(heart,0,2,10,10,c,5); part(heart,8,2,10,10,c,5)
+                part(heart,4.5,5,9,9,c,1).Rotation=45
+                return heart
+            end)
+            for i,p in ipairs({{.2,.4},{.52,.18},{.88,.55},{.12,.76}}) do
+                local flower=part(wall,0,0,30,30); flower.Position=UDim2.fromScale(p[1],p[2])
+                for k=0,4 do
+                    local a=k*1.2566
+                    part(flower,10+math.cos(a)*9,10+math.sin(a)*9,11,11,rgb(255,170,212),6)
+                end
+                part(flower,10,10,10,10,rgb(255,224,120),5)
+                add(function(now) flower.Rotation=(now*25+i*30)%360 end)
+            end
+            twinkle(14,white)
+        elseif name=="GOTHIC CITY" then
+            part(wall,0,0,54,54,rgb(225,215,255),27,.1).Position=UDim2.fromScale(.78,.07)
+            twinkle(18,rgb(220,205,255))
+            local stone=rgb(12,8,22)
+            for i=0,17 do
+                local h=rand:NextNumber(.18,.55)
+                local tower=part(wall,0,0,10,10,stone)
+                tower.Position=UDim2.fromScale(i*.055,1-h); tower.Size=UDim2.fromScale(.05,h)
+                if i%3==0 then
+                    local spire=part(wall,0,0,4,24,stone,2); spire.Position=UDim2.new(i*.055+.023,0,1-h,-23)
+                end
+                for k=1,3 do
+                    local win=part(tower,0,0,4,6,rgb(255,214,120),1)
+                    win.Position=UDim2.fromScale(k%2==0 and .6 or .22,k*.22)
+                    add(function(now) win.BackgroundTransparency=math.sin(now*1.3+i*k)>.3 and 0 or .75 end)
+                end
+            end
+            bats(5,rgb(20,10,35))
+        elseif name=="VAMPIRE" then
+            local moon=part(wall,0,0,80,80,rgb(190,15,35),40,.15); moon.Position=UDim2.fromScale(.42,.15)
+            add(function(now) moon.BackgroundTransparency=.2+math.sin(now*2)*.15 end)
+            part(wall,0,0,10,8,rgb(150,0,20)).Size=UDim2.new(1,0,0,8)
+            for i=0,19 do
+                local drip=part(wall,0,0,8,10,rgb(160,0,22),4); drip.Position=UDim2.new(.02+i*.05,0,0,0)
+                local len=rand:NextNumber(16,62)
+                add(function(now) drip.Size=UDim2.fromOffset(8,len*(.55+math.sin(now*.9+i)*.45)) end)
+            end
+            drift(9,1,.14,0,function() return part(wall,0,0,5,9,rgb(225,20,45),3) end)
+            bats(6,rgb(8,0,4))
+        elseif name=="MATRIX" then
+            local glyphs={"1","0","7","Z","X","4","=","+","9","K"}
+            for i=0,31 do
+                local text={}
+                for k=1,8 do text[k]=glyphs[rand:NextInteger(1,#glyphs)] end
+                local code=Instance.new("TextLabel"); code.BackgroundTransparency=1; code.Size=UDim2.fromOffset(12,104)
+                code.Text=table.concat(text,"\n"); code.Font=Enum.Font.Code; code.TextSize=11
+                code.TextColor3=rgb(0,225,65); code.ZIndex=z; code.Parent=wall
+                local fade=Instance.new("UIGradient"); fade.Rotation=90; fade.Parent=code
+                fade.Transparency=NumberSequence.new(1,.15)
+                local sp,off=rand:NextNumber(.08,.22),rand:NextNumber()
+                add(function(now) code.Position=UDim2.new(.005+i*.031,0,((now*sp+off)%1)*.63,0) end)
+            end
+        elseif name=="PINK NIGHT" then
+            local dark,pink=rgb(20,8,18),rgb(255,130,190)
+            for i=1,16 do
+                local left=i<=8
+                local c=left and pink or dark
+                local heart=part(wall,0,0,18,18)
+                part(heart,0,2,10,10,c,5); part(heart,8,2,10,10,c,5)
+                part(heart,4.5,5,9,9,c,1).Rotation=45
+                local x=(left and .03 or .53)+rand:NextNumber(0,.4)
+                local off=rand:NextNumber()
+                add(function(now)
+                    local p=(off+now*.05)%1
+                    if left then p=1-p end
+                    heart.Position=UDim2.new(x+math.sin(now+i)*.015,0,p*.92,0)
+                end)
+            end
+            twinkle(16,rgb(255,205,230))
+        elseif name=="SYNTHWAVE" then
+            local sun=part(wall,0,0,110,110,white,55); sun.Position=UDim2.new(.5,-55,.16,0)
+            local g=Instance.new("UIGradient"); g.Rotation=90; g.Color=ColorSequence.new(rgb(255,225,80),rgb(255,40,160)); g.Parent=sun
+            local floor=part(wall,0,0,10,10,rgb(20,4,34))
+            floor.Size=UDim2.fromScale(1,.35); floor.Position=UDim2.fromScale(0,.65)
+            for i=0,6 do
+                local line=part(wall,0,0,10,1,rgb(255,60,200)); line.Size=UDim2.new(1,0,0,2)
+                add(function(now) local p=(i/7+now*.06)%1; line.Position=UDim2.fromScale(0,.65+p*p*.34) end)
+            end
+            for i=0,12 do
+                local line=part(wall,0,0,2,10,rgb(80,220,255),nil,.4)
+                line.Position=UDim2.fromScale(i*.083,.65); line.Size=UDim2.new(0,2,.35,0)
+            end
+            twinkle(14,rgb(255,190,240))
+        elseif name=="THUNDER" then
+            local flash=part(wall,0,0,10,10,rgb(255,245,190),11,1); flash.Size=UDim2.fromScale(1,1)
+            add(function(now) local p=(now%5)/5; flash.BackgroundTransparency=p<.06 and .75+p*4 or 1 end)
+            for i,p in ipairs({{.04,.02},{.42,.05},{.74,.01}}) do
+                local cloud=part(wall,0,0,120,44)
+                part(cloud,0,16,120,28,rgb(62,62,82),14); part(cloud,18,2,48,38,rgb(62,62,82),19); part(cloud,56,8,40,32,rgb(62,62,82),16)
+                add(function(now) cloud.Position=UDim2.new(p[1]+math.sin(now*.25+i)*.04,0,p[2],0) end)
+            end
+            drift(34,1,.45,0,function()
+                local drop=part(wall,0,0,2,12,rgb(150,190,255),1,.4); drop.Rotation=10; return drop
+            end)
+        elseif name=="FOREST_NIGHT" then
+            part(wall,0,0,48,48,rgb(240,250,200),24,.15).Position=UDim2.fromScale(.1,.08)
+            for i=0,10 do
+                local tree=part(wall,0,0,56,90); tree.Position=UDim2.new(i*.092,0,1,-90+(i%3)*14)
+                for k=0,3 do part(tree,22-k*7,k*17,12+k*14,20,rgb(8,38,24),8) end
+                part(tree,24,66,8,28,rgb(35,24,14),1)
+            end
+            for i=1,22 do
+                local d=rand:NextInteger(3,6)
+                local fly=part(wall,0,0,d,d,rgb(215,255,100),d)
+                local x,y=rand:NextNumber(.04,.94),rand:NextNumber(.15,.85)
+                add(function(now)
+                    fly.Position=UDim2.fromScale(x+math.sin(now*.5+i)*.04,y+math.cos(now*.7+i*2)*.08)
+                    fly.BackgroundTransparency=(math.sin(now*1.8+i*3)+1)*.4
+                end)
+            end
+        else -- ROYAL
+            local gold=rgb(235,190,70)
+            local crown=part(wall,0,0,90,56)
+            part(crown,8,34,74,16,gold,3)
+            for i,x in ipairs({8,39,70}) do
+                local h=i==2 and 32 or 24
+                part(crown,x,36-h,12,h,gold,3); part(crown,x,28-h,12,12,rgb(255,230,150),6)
+            end
+            add(function(now) crown.Position=UDim2.new(.5,-45,.3,math.sin(now*1.2)*6) end)
+            drift(26,1,.05,.02,function()
+                local d=rand:NextInteger(3,8); return part(wall,0,0,d,d,gold,2,.15)
+            end)
+            twinkle(14,rgb(255,235,170))
+        end
+        wall.Parent=panel
+        wallAnims[wall]=anims
+    end
+
 end
-local anims={}
-local rand=Random.new(#name*977)
-local white=Color3.new(1,1,1)
-local function part(parent,x,y,w,h,color,round,alpha)
-local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(w,h)
-f.BackgroundColor3=color or white; f.BackgroundTransparency=color and (alpha or 0) or 1
-f.BorderSizePixel=0; f.ZIndex=z; f.Parent=parent
-if round then corner(f,round) end
-return f
-end
-local function add(fn) table.insert(anims,fn) end
-local function drift(count,dir,speed,sway,make)
-for i=1,count do
-local obj=make(i)
-local x,off,sp=rand:NextNumber(.02,.95),rand:NextNumber(),rand:NextNumber(.7,1.3)
-add(function(now)
-local p=(off+now*speed*sp)%1
-if dir<0 then p=1-p end
-obj.Position=UDim2.new(x+math.sin(now*sp+i)*sway,0,p*.93,0)
-end)
-end
-end
-local function twinkle(count,color)
-for i=1,count do
-local size=rand:NextInteger(5,11)
-local star=part(wall,0,0,size,size)
-star.Position=UDim2.fromScale(rand:NextNumber(.02,.96),rand:NextNumber(.03,.9))
-local a=part(star,size*.4,0,size*.2,size,color,2); local b=part(star,0,size*.4,size,size*.2,color,2)
-add(function(now)
-local tr=(math.sin(now*2.5+i*1.9)+1)*.4
-a.BackgroundTransparency=tr; b.BackgroundTransparency=tr
-end)
-end
-end
-local function bats(count,color)
-for i=1,count do
-local bat=part(wall,0,0,36,14)
-part(bat,14,3,8,10,color,4); part(bat,15,0,2,5,color,1); part(bat,19,0,2,5,color,1)
-local left=part(bat,0,3,15,6,color,3); local right=part(bat,21,3,15,6,color,3)
-add(function(now)
-local flap=math.sin(now*11+i)*5
-left.Rotation=flap*4; right.Rotation=-flap*4
-bat.Position=UDim2.new((now*.05*(1+i%3*.4)+i*.19)%.93,0,.08+(i%4)*.11+math.sin(now*2+i)*.04,0)
-end)
-end
-end
-if name=="CUTE" then
-local face,cheek=rgb(110,50,80),rgb(255,140,180)
-for i,p in ipairs({{.03,.08},{.38,.64},{.72,.14},{.6,.74}}) do
-local cloud=part(wall,0,0,80,50)
-part(cloud,0,22,80,28,white,14); part(cloud,10,11,32,32,white,16); part(cloud,32,0,38,38,white,19)
-part(cloud,28,28,5,7,face,3); part(cloud,50,28,5,7,face,3); part(cloud,37,37,9,4,face,2)
-part(cloud,17,35,9,5,cheek,3); part(cloud,58,35,9,5,cheek,3)
-add(function(now) cloud.Position=UDim2.new(p[1]+math.sin(now*.4+i*2)*.04,0,p[2],math.sin(now*1.5+i)*6) end)
-end
-drift(12,-1,.07,.02,function(i)
-local heart=part(wall,0,0,18,18)
-local c=i%2==0 and white or rgb(248,100,162)
-part(heart,0,2,10,10,c,5); part(heart,8,2,10,10,c,5)
-part(heart,4.5,5,9,9,c,1).Rotation=45
-return heart
-end)
-for i,p in ipairs({{.2,.4},{.52,.18},{.88,.55},{.12,.76}}) do
-local flower=part(wall,0,0,30,30); flower.Position=UDim2.fromScale(p[1],p[2])
-for k=0,4 do
-local a=k*1.2566
-part(flower,10+math.cos(a)*9,10+math.sin(a)*9,11,11,rgb(255,170,212),6)
-end
-part(flower,10,10,10,10,rgb(255,224,120),5)
-add(function(now) flower.Rotation=(now*25+i*30)%360 end)
-end
-twinkle(14,white)
-elseif name=="GOTHIC CITY" then
-part(wall,0,0,54,54,rgb(225,215,255),27,.1).Position=UDim2.fromScale(.78,.07)
-twinkle(18,rgb(220,205,255))
-local stone=rgb(12,8,22)
-for i=0,17 do
-local h=rand:NextNumber(.18,.55)
-local tower=part(wall,0,0,10,10,stone)
-tower.Position=UDim2.fromScale(i*.055,1-h); tower.Size=UDim2.fromScale(.05,h)
-if i%3==0 then
-local spire=part(wall,0,0,4,24,stone,2); spire.Position=UDim2.new(i*.055+.023,0,1-h,-23)
-end
-for k=1,3 do
-local win=part(tower,0,0,4,6,rgb(255,214,120),1)
-win.Position=UDim2.fromScale(k%2==0 and .6 or .22,k*.22)
-add(function(now) win.BackgroundTransparency=math.sin(now*1.3+i*k)>.3 and 0 or .75 end)
-end
-end
-bats(5,rgb(20,10,35))
-elseif name=="VAMPIRE" then
-local moon=part(wall,0,0,80,80,rgb(190,15,35),40,.15); moon.Position=UDim2.fromScale(.42,.15)
-add(function(now) moon.BackgroundTransparency=.2+math.sin(now*2)*.15 end)
-part(wall,0,0,10,8,rgb(150,0,20)).Size=UDim2.new(1,0,0,8)
-for i=0,19 do
-local drip=part(wall,0,0,8,10,rgb(160,0,22),4); drip.Position=UDim2.new(.02+i*.05,0,0,0)
-local len=rand:NextNumber(16,62)
-add(function(now) drip.Size=UDim2.fromOffset(8,len*(.55+math.sin(now*.9+i)*.45)) end)
-end
-drift(9,1,.14,0,function() return part(wall,0,0,5,9,rgb(225,20,45),3) end)
-bats(6,rgb(8,0,4))
-elseif name=="MATRIX" then
-local glyphs={"1","0","7","Z","X","4","=","+","9","K"}
-for i=0,31 do
-local text={}
-for k=1,8 do text[k]=glyphs[rand:NextInteger(1,#glyphs)] end
-local code=Instance.new("TextLabel"); code.BackgroundTransparency=1; code.Size=UDim2.fromOffset(12,104)
-code.Text=table.concat(text,"\n"); code.Font=Enum.Font.Code; code.TextSize=11
-code.TextColor3=rgb(0,225,65); code.ZIndex=z; code.Parent=wall
-local fade=Instance.new("UIGradient"); fade.Rotation=90; fade.Parent=code
-fade.Transparency=NumberSequence.new(1,.15)
-local sp,off=rand:NextNumber(.08,.22),rand:NextNumber()
-add(function(now) code.Position=UDim2.new(.005+i*.031,0,((now*sp+off)%1)*.63,0) end)
-end
-elseif name=="PINK NIGHT" then
-local dark,pink=rgb(20,8,18),rgb(255,130,190)
-for i=1,16 do
-local left=i<=8
-local c=left and pink or dark
-local heart=part(wall,0,0,18,18)
-part(heart,0,2,10,10,c,5); part(heart,8,2,10,10,c,5)
-part(heart,4.5,5,9,9,c,1).Rotation=45
-local x=(left and .03 or .53)+rand:NextNumber(0,.4)
-local off=rand:NextNumber()
-add(function(now)
-local p=(off+now*.05)%1
-if left then p=1-p end
-heart.Position=UDim2.new(x+math.sin(now+i)*.015,0,p*.92,0)
-end)
-end
-twinkle(16,rgb(255,205,230))
-elseif name=="SYNTHWAVE" then
-local sun=part(wall,0,0,110,110,white,55); sun.Position=UDim2.new(.5,-55,.16,0)
-local g=Instance.new("UIGradient"); g.Rotation=90; g.Color=ColorSequence.new(rgb(255,225,80),rgb(255,40,160)); g.Parent=sun
-local floor=part(wall,0,0,10,10,rgb(20,4,34))
-floor.Size=UDim2.fromScale(1,.35); floor.Position=UDim2.fromScale(0,.65)
-for i=0,6 do
-local line=part(wall,0,0,10,1,rgb(255,60,200)); line.Size=UDim2.new(1,0,0,2)
-add(function(now) local p=(i/7+now*.06)%1; line.Position=UDim2.fromScale(0,.65+p*p*.34) end)
-end
-for i=0,12 do
-local line=part(wall,0,0,2,10,rgb(80,220,255),nil,.4)
-line.Position=UDim2.fromScale(i*.083,.65); line.Size=UDim2.new(0,2,.35,0)
-end
-twinkle(14,rgb(255,190,240))
-elseif name=="THUNDER" then
-local flash=part(wall,0,0,10,10,rgb(255,245,190),11,1); flash.Size=UDim2.fromScale(1,1)
-add(function(now) local p=(now%5)/5; flash.BackgroundTransparency=p<.06 and .75+p*4 or 1 end)
-for i,p in ipairs({{.04,.02},{.42,.05},{.74,.01}}) do
-local cloud=part(wall,0,0,120,44)
-part(cloud,0,16,120,28,rgb(62,62,82),14); part(cloud,18,2,48,38,rgb(62,62,82),19); part(cloud,56,8,40,32,rgb(62,62,82),16)
-add(function(now) cloud.Position=UDim2.new(p[1]+math.sin(now*.25+i)*.04,0,p[2],0) end)
-end
-drift(34,1,.45,0,function()
-local drop=part(wall,0,0,2,12,rgb(150,190,255),1,.4); drop.Rotation=10; return drop
-end)
-elseif name=="FOREST_NIGHT" then
-part(wall,0,0,48,48,rgb(240,250,200),24,.15).Position=UDim2.fromScale(.1,.08)
-for i=0,10 do
-local tree=part(wall,0,0,56,90); tree.Position=UDim2.new(i*.092,0,1,-90+(i%3)*14)
-for k=0,3 do part(tree,22-k*7,k*17,12+k*14,20,rgb(8,38,24),8) end
-part(tree,24,66,8,28,rgb(35,24,14),1)
-end
-for i=1,22 do
-local d=rand:NextInteger(3,6)
-local fly=part(wall,0,0,d,d,rgb(215,255,100),d)
-local x,y=rand:NextNumber(.04,.94),rand:NextNumber(.15,.85)
-add(function(now)
-fly.Position=UDim2.fromScale(x+math.sin(now*.5+i)*.04,y+math.cos(now*.7+i*2)*.08)
-fly.BackgroundTransparency=(math.sin(now*1.8+i*3)+1)*.4
-end)
-end
-else -- ROYAL
-local gold=rgb(235,190,70)
-local crown=part(wall,0,0,90,56)
-part(crown,8,34,74,16,gold,3)
-for i,x in ipairs({8,39,70}) do
-local h=i==2 and 32 or 24
-part(crown,x,36-h,12,h,gold,3); part(crown,x,28-h,12,12,rgb(255,230,150),6)
-end
-add(function(now) crown.Position=UDim2.new(.5,-45,.3,math.sin(now*1.2)*6) end)
-drift(26,1,.05,.02,function()
-local d=rand:NextInteger(3,8); return part(wall,0,0,d,d,gold,2,.15)
-end)
-twinkle(14,rgb(255,235,170))
-end
-wall.Parent=panel
-wallAnims[wall]=anims
-end
-end
+
+--==================================================
+-- SEGUNDO PAINEL DO SPECIAL EDITION (ATRAS DO PRINCIPAL)
+--==================================================
 picker=Instance.new("Frame"); picker.Name="SpecialPicker"; picker.Size=UDim2.fromOffset(500,136)
 picker.Position=UDim2.new(.5,-250,0,296); picker.BackgroundColor3=themes.MEDAL.Panel
 picker.BorderSizePixel=0; picker.Visible=false; picker.Active=true; picker.ZIndex=6
 picker.Parent=gui; corner(picker,11); stroke(picker,themes.MEDAL.Border,1.8)
 refreshWalls()
 local function pickerButton(text,x,y,w,h,color)
-local b=Instance.new("TextButton"); b.Position=UDim2.fromOffset(x,y); b.Size=UDim2.fromOffset(w,h)
-b.BackgroundColor3=color; b.Text=text; b.TextColor3=readableText(color)
-b.Font=Enum.Font.GothamBold; b.TextSize=12; b.BorderSizePixel=0
-b.ZIndex=7; b.Parent=picker; corner(b,8); return b
+    local b=Instance.new("TextButton"); b.Position=UDim2.fromOffset(x,y); b.Size=UDim2.fromOffset(w,h)
+    b.BackgroundColor3=color; b.Text=text; b.TextColor3=readableText(color)
+    b.Font=Enum.Font.GothamBold; b.TextSize=12; b.BorderSizePixel=0
+    b.ZIndex=7; b.Parent=picker; corner(b,8); return b
 end
 local pickerTop=pickerButton("SPECIAL EDITION",6,6,488,28,rgb(40,30,18))
 local options={
-{"RGB","RGB"},{"Cute","CUTE"},{"Gothic City","GOTHIC CITY"},{"Vampire","VAMPIRE"},{"Matrix","MATRIX"},
-{"Pink Night","PINK NIGHT"},{"Synthwave","SYNTHWAVE"},{"Thunder","THUNDER"},{"Forest","FOREST_NIGHT"},{"Royal","ROYAL"}}
+    {"RGB","RGB"},{"Cute","CUTE"},{"Gothic City","GOTHIC CITY"},{"Vampire","VAMPIRE"},{"Matrix","MATRIX"},
+    {"Pink Night","PINK NIGHT"},{"Synthwave","SYNTHWAVE"},{"Thunder","THUNDER"},{"Forest","FOREST_NIGHT"},{"Royal","ROYAL"}}
 local optionButtons={}
 for i,item in ipairs(options) do
-local b=pickerButton(item[1],6+((i-1)%5)*98,40+math.floor((i-1)/5)*32,94,28,rgb(12,12,18))
-b.Name="RGBOption"; optionButtons[item[2]]=b
+    local b=pickerButton(item[1],6+((i-1)%5)*98,40+math.floor((i-1)/5)*32,94,28,rgb(12,12,18))
+    b.Name="RGBOption"; optionButtons[item[2]]=b
 end
 local customButton=pickerButton("CUSTOM",6,104,488,26,rgb(60,60,70)) -- em breve
+-- o painel inteiro acompanha as cores do tema em uso
 stylePicker=function()
-picker.BackgroundColor3=theme.Panel
-local edge=picker:FindFirstChildWhichIsA("UIStroke")
-if edge then edge.Color=theme.Border end
-pickerTop.BackgroundColor3=theme.Section; pickerTop.TextColor3=theme.Accent
-for _,b in ipairs({customButton}) do
-b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText
-end
+    picker.BackgroundColor3=theme.Panel
+    local edge=picker:FindFirstChildWhichIsA("UIStroke")
+    if edge then edge.Color=theme.Border end
+    pickerTop.BackgroundColor3=theme.Section; pickerTop.TextColor3=theme.Accent
+    for _,b in ipairs({customButton}) do
+        b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText
+    end
 end
 stylePicker()
 customButton.BackgroundTransparency=.45
 track(customButton.MouseButton1Click:Connect(function() showToast("Coming soon! Em breve.") end))
+-- cada botao mostra o RGB do proprio tema
 do
-local list={}
-for mode,b in pairs(optionButtons) do
-table.insert(list,{mode=mode,b=b,edge=stroke(b,rgb(255,255,255),2),
-colors=mode=="RGB" and oldPalette() or shadesOf(mode)})
-end
-track(RunService.RenderStepped:Connect(function()
-if not picker.Visible then return end
-for _,item in ipairs(list) do
-local c=sample(item.colors,os.clock()*(item.mode=="RGB" and 1.35 or .6))
-item.edge.Color=c
-item.b.BackgroundTransparency=specialEnabled and .55 or .35
-local glass=true
-if item.mode=="PINK NIGHT" then
-item.b.BackgroundColor3=rgb(10,5,11); item.b.TextColor3=c:Lerp(Color3.new(1,1,1),.3)
-else
-item.b.BackgroundColor3=c
-if glass then item.b.TextColor3=specialMode=="CUTE" and rgb(92,22,58) or Color3.new(1,1,1)
-else item.b.TextColor3=readableText(c) end
-end
-end
-end))
+    local list={}
+    for mode,b in pairs(optionButtons) do
+        table.insert(list,{mode=mode,b=b,edge=stroke(b,rgb(255,255,255),2),
+            colors=mode=="RGB" and oldPalette() or shadesOf(mode)})
+    end
+    track(RunService.RenderStepped:Connect(function()
+        if not picker.Visible then return end
+        for _,item in ipairs(list) do
+            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and 1.35 or .6))
+            item.edge.Color=c
+            item.b.BackgroundTransparency=specialEnabled and .55 or .35
+            local glass=true
+            if item.mode=="PINK NIGHT" then
+                item.b.BackgroundColor3=rgb(10,5,11); item.b.TextColor3=c:Lerp(Color3.new(1,1,1),.3)
+            else
+                item.b.BackgroundColor3=c
+                if glass then item.b.TextColor3=specialMode=="CUTE" and rgb(92,22,58) or Color3.new(1,1,1)
+                else item.b.TextColor3=readableText(c) end
+            end
+        end
+    end))
 end
 do
-local active,start,origin
-track(pickerTop.InputBegan:Connect(function(input)
-if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then
-active=input; start=input.Position; origin=picker.Position
-end
-end))
-track(UIS.InputChanged:Connect(function(input)
-if active and (input==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement)) then
-local d=input.Position-start
-picker.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
-end
-end))
-track(UIS.InputEnded:Connect(function(input) if input==active then active=nil end end))
+    local active,start,origin
+    track(pickerTop.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.Touch or input.UserInputType==Enum.UserInputType.MouseButton1 then
+            active=input; start=input.Position; origin=picker.Position
+        end
+    end))
+    track(UIS.InputChanged:Connect(function(input)
+        if active and (input==active or (active.UserInputType==Enum.UserInputType.MouseButton1 and input.UserInputType==Enum.UserInputType.MouseMovement)) then
+            local d=input.Position-start
+            picker.Position=UDim2.new(origin.X.Scale,origin.X.Offset+d.X,origin.Y.Scale,origin.Y.Offset+d.Y)
+        end
+    end))
+    local lastTap=0
+    track(UIS.InputEnded:Connect(function(input)
+        if input~=active then return end
+        active=nil
+        if (input.Position-start).Magnitude>8 then picker:SetAttribute("Moved",true); lastTap=0; return end
+        if os.clock()-lastTap<.45 then picker.Visible=false; lastTap=0 else lastTap=os.clock() end
+    end))
 end
 local function choose(mode)
-if specialEnabled then
-stopSpecial()
+    if specialEnabled then
+        stopSpecial()
+    end
+    startEngine(mode)
 end
-startEngine(mode)
-end
+-- animacao propria de cada botao de tema
 local function clickFx(mode,b)
-if b:GetAttribute("Busy") then return end
-b:SetAttribute("Busy",true)
-local size,pos,text=b.Size,b.Position,b.Text
-local w,h=size.X.Offset,size.Y.Offset
-local function grow(k,kh,time)
-tween(b,time,{Size=UDim2.fromOffset(w*k,h*kh),
-Position=UDim2.fromOffset(pos.X.Offset-w*(k-1)/2,pos.Y.Offset-h*(kh-1)/2)})
+    if b:GetAttribute("Busy") then return end
+    b:SetAttribute("Busy",true)
+    local size,pos,text=b.Size,b.Position,b.Text
+    local w,h=size.X.Offset,size.Y.Offset
+    local function grow(k,kh,time)
+        tween(b,time,{Size=UDim2.fromOffset(w*k,h*kh),
+            Position=UDim2.fromOffset(pos.X.Offset-w*(k-1)/2,pos.Y.Offset-h*(kh-1)/2)})
+    end
+    local function piece(x,y,pw,ph,color,round,glyph)
+        local f=Instance.new(glyph and "TextLabel" or "Frame")
+        f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(pw,ph)
+        f.BorderSizePixel=0; f.ZIndex=b.ZIndex+3; f.Parent=b
+        if glyph then
+            f.BackgroundTransparency=1; f.Text=glyph; f.TextColor3=color; f.Font=Enum.Font.GothamBlack; f.TextSize=ph
+        else f.BackgroundColor3=color; corner(f,round or 2) end
+        task.delay(.8,function() f:Destroy() end)
+        return f
+    end
+    local function burst(glyph,color,count,radius)
+        for i=1,count do
+            local a=i/count*math.pi*2
+            local p=piece(w/2,h/2,16,16,color,8,glyph)
+            tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(a)*radius,h/2+math.sin(a)*radius*.6),TextTransparency=1})
+        end
+    end
+    local white=Color3.new(1,1,1)
+    -- base comum: aperto, onda de luz e anel
+    local press=b:FindFirstChild("Pop") or Instance.new("UIScale")
+    press.Name="Pop"; press.Parent=b; press.Scale=.82
+    tween(press,.5,{Scale=1},Enum.EasingStyle.Elastic)
+    local ring=piece(w/2,h/2,w,h,white,8); ring.BackgroundTransparency=1
+    local edge=stroke(ring,white,3)
+    tween(ring,.55,{Size=UDim2.fromOffset(w+34,h+26)}); tween(edge,.55,{Transparency=1})
+    if mode=="RGB" then
+        tween(b,.6,{Rotation=360})
+        for i=1,12 do
+            local p=piece(w/2,h/2,8,8,Color3.fromHSV(i/12,1,1),4)
+            tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(i*.524)*60,h/2+math.sin(i*.524)*34),BackgroundTransparency=1})
+        end
+    elseif mode=="CUTE" then
+        grow(1.25,1.25,.15); task.delay(.16,function() grow(.92,.92,.1) end)
+        burst("♥",rgb(255,105,170),8,56)
+    elseif mode=="GOTHIC CITY" then
+        for i=1,5 do
+            local bat=piece(w/2,h/2,20,14,rgb(190,150,255),7,"^v^")
+            tween(bat,.75,{Position=UDim2.fromOffset(w/2+(i-3)*34,-34-(i%2)*18),TextTransparency=1})
+        end
+    elseif mode=="VAMPIRE" then
+        for i=1,7 do
+            local drop=piece(i*w/8,h-4,6,6,rgb(215,10,35),3)
+            task.delay(i*.04,function() tween(drop,.6,{Size=UDim2.fromOffset(6,30),Position=UDim2.fromOffset(i*w/8,h+18),BackgroundTransparency=.8}) end)
+        end
+    elseif mode=="MATRIX" then
+        task.spawn(function()
+            for _=1,10 do
+                local t=""
+                for _=1,#text do t=t..(math.random(0,1)==0 and "0" or "1") end
+                b.Text=t; task.wait(.06)
+            end
+            b.Text=text
+        end)
+    elseif mode=="PINK NIGHT" then
+        grow(.05,1,.2); task.delay(.22,function() grow(1,1,.2) end)
+        burst("✦",rgb(255,130,190),6,50)
+    elseif mode=="SYNTHWAVE" then
+        for i=0,3 do
+            local line=piece(w/2,0,w,2,i%2==0 and rgb(80,220,255) or rgb(255,60,200),1)
+            task.delay(i*.1,function() tween(line,.4,{Position=UDim2.fromOffset(w/2,h),BackgroundTransparency=.7}) end)
+        end
+    elseif mode=="THUNDER" then
+        local flash=piece(w/2,h/2,w,h,rgb(255,250,190),8); tween(flash,.4,{BackgroundTransparency=1})
+        task.spawn(function()
+            for i=1,8 do b.Rotation=(i%2==0 and 9 or -9); task.wait(.04) end
+            b.Rotation=0
+        end)
+    elseif mode=="FOREST_NIGHT" then
+        for i=1,12 do
+            local fly=piece(math.random(0,w),h,5,5,rgb(215,255,100),3)
+            tween(fly,.75,{Position=UDim2.fromOffset(math.random(-10,w+10),-math.random(8,40)),BackgroundTransparency=1})
+        end
+    else -- ROYAL
+        local shine=piece(0,h/2,10,h,white,3); shine.BackgroundTransparency=.25
+        tween(shine,.45,{Position=UDim2.fromOffset(w,h/2),BackgroundTransparency=.8})
+        burst("★",rgb(255,215,90),7,52)
+    end
+    task.delay(.85,function()
+        b.Rotation=0; b.Size=size; b.Position=pos
+        b:SetAttribute("Busy",nil)
+    end)
 end
-local function piece(x,y,pw,ph,color,round,glyph)
-local f=Instance.new(glyph and "TextLabel" or "Frame")
-f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(pw,ph)
-f.BorderSizePixel=0; f.ZIndex=b.ZIndex+3; f.Parent=b
-if glyph then
-f.BackgroundTransparency=1; f.Text=glyph; f.TextColor3=color; f.Font=Enum.Font.GothamBlack; f.TextSize=ph
-else f.BackgroundColor3=color; corner(f,round or 2) end
-task.delay(.8,function() f:Destroy() end)
-return f
-end
-local function burst(glyph,color,count,radius)
-for i=1,count do
-local a=i/count*math.pi*2
-local p=piece(w/2,h/2,16,16,color,8,glyph)
-tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(a)*radius,h/2+math.sin(a)*radius*.6),TextTransparency=1})
-end
-end
-local white=Color3.new(1,1,1)
-local press=b:FindFirstChild("Pop") or Instance.new("UIScale")
-press.Name="Pop"; press.Parent=b; press.Scale=.82
-tween(press,.5,{Scale=1},Enum.EasingStyle.Elastic)
-local ring=piece(w/2,h/2,w,h,white,8); ring.BackgroundTransparency=1
-local edge=stroke(ring,white,3)
-tween(ring,.55,{Size=UDim2.fromOffset(w+34,h+26)}); tween(edge,.55,{Transparency=1})
-if mode=="RGB" then
-tween(b,.6,{Rotation=360})
-for i=1,12 do
-local p=piece(w/2,h/2,8,8,Color3.fromHSV(i/12,1,1),4)
-tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(i*.524)*60,h/2+math.sin(i*.524)*34),BackgroundTransparency=1})
-end
-elseif mode=="CUTE" then
-grow(1.25,1.25,.15); task.delay(.16,function() grow(.92,.92,.1) end)
-burst("♥",rgb(255,105,170),8,56)
-elseif mode=="GOTHIC CITY" then
-for i=1,5 do
-local bat=piece(w/2,h/2,20,14,rgb(190,150,255),7,"^v^")
-tween(bat,.75,{Position=UDim2.fromOffset(w/2+(i-3)*34,-34-(i%2)*18),TextTransparency=1})
-end
-elseif mode=="VAMPIRE" then
-for i=1,7 do
-local drop=piece(i*w/8,h-4,6,6,rgb(215,10,35),3)
-task.delay(i*.04,function() tween(drop,.6,{Size=UDim2.fromOffset(6,30),Position=UDim2.fromOffset(i*w/8,h+18),BackgroundTransparency=.8}) end)
-end
-elseif mode=="MATRIX" then
-task.spawn(function()
-for _=1,10 do
-local t=""
-for _=1,#text do t=t..(math.random(0,1)==0 and "0" or "1") end
-b.Text=t; task.wait(.06)
-end
-b.Text=text
-end)
-elseif mode=="PINK NIGHT" then
-grow(.05,1,.2); task.delay(.22,function() grow(1,1,.2) end)
-burst("✦",rgb(255,130,190),6,50)
-elseif mode=="SYNTHWAVE" then
-for i=0,3 do
-local line=piece(w/2,0,w,2,i%2==0 and rgb(80,220,255) or rgb(255,60,200),1)
-task.delay(i*.1,function() tween(line,.4,{Position=UDim2.fromOffset(w/2,h),BackgroundTransparency=.7}) end)
-end
-elseif mode=="THUNDER" then
-local flash=piece(w/2,h/2,w,h,rgb(255,250,190),8); tween(flash,.4,{BackgroundTransparency=1})
-task.spawn(function()
-for i=1,8 do b.Rotation=(i%2==0 and 9 or -9); task.wait(.04) end
-b.Rotation=0
-end)
-elseif mode=="FOREST_NIGHT" then
-for i=1,12 do
-local fly=piece(math.random(0,w),h,5,5,rgb(215,255,100),3)
-tween(fly,.75,{Position=UDim2.fromOffset(math.random(-10,w+10),-math.random(8,40)),BackgroundTransparency=1})
-end
-else -- ROYAL
-local shine=piece(0,h/2,10,h,white,3); shine.BackgroundTransparency=.25
-tween(shine,.45,{Position=UDim2.fromOffset(w,h/2),BackgroundTransparency=.8})
-burst("★",rgb(255,215,90),7,52)
-end
-task.delay(.85,function()
-b.Rotation=0; b.Size=size; b.Position=pos
-b:SetAttribute("Busy",nil)
-end)
-end
+
+-- abertura em tela cheia ao escolher um tema especial
 local function playIntro(mode,label)
-local old=gui:FindFirstChild("Intro")
-if old then old:Destroy() end
-local white=Color3.new(1,1,1)
-local accent=mode=="RGB" and rgb(210,220,245) or themes[mode].Accent
-local screen=Instance.new("Frame"); screen.Name="Intro"; screen.Size=UDim2.fromScale(1,1)
-screen.BackgroundColor3=Color3.new(0,0,0); screen.BackgroundTransparency=1; screen.Active=true
-screen.ZIndex=300; screen.Parent=gui
-tween(screen,.3,{BackgroundTransparency=0})
-local function node(class,x,y,w,h,z)
-local o=Instance.new(class); o.AnchorPoint=Vector2.new(.5,.5); o.Position=UDim2.new(x,0,y,0)
-o.Size=UDim2.fromOffset(w,h); o.BackgroundTransparency=1; o.BorderSizePixel=0
-o.ZIndex=z or 302; o.Parent=screen; return o
+    local old=gui:FindFirstChild("Intro")
+    if old then old:Destroy() end
+    local white=Color3.new(1,1,1)
+    local accent=mode=="RGB" and rgb(210,220,245) or themes[mode].Accent
+    local screen=Instance.new("Frame"); screen.Name="Intro"; screen.Size=UDim2.fromScale(1,1)
+    screen.BackgroundColor3=Color3.new(0,0,0); screen.BackgroundTransparency=1; screen.Active=true
+    screen.ZIndex=300; screen.Parent=gui
+    tween(screen,.3,{BackgroundTransparency=0})
+    local scene=Instance.new("Frame"); scene.Size=UDim2.fromScale(1,1); scene.BackgroundTransparency=1
+    scene.ZIndex=300; scene.Visible=false; scene.Parent=screen
+    local veil=Instance.new("Frame"); veil.Size=UDim2.fromScale(1,1); veil.BackgroundColor3=Color3.new(0,0,0)
+    veil.BackgroundTransparency=1; veil.BorderSizePixel=0; veil.ZIndex=301; veil.Parent=screen
+    task.delay(.3,function()
+        if not screen.Parent then return end
+        if mode=="RGB" then paintSpecialWallpaper(scene,300,0) else paintThemed(scene,300,0,mode) end
+        veil.BackgroundTransparency=0; scene.Visible=true
+        tween(veil,.6,{BackgroundTransparency=.28})
+        if mode=="CUTE" then -- nuvens fofas grandes
+            for i,p in ipairs({{.08,.2},{.88,.22},{.16,.82},{.82,.8},{.5,.95}}) do
+                local cloud=Instance.new("Frame"); cloud.AnchorPoint=Vector2.new(.5,.5); cloud.Size=UDim2.fromOffset(160,90)
+                cloud.Position=UDim2.fromScale(p[1]<.5 and -.25 or 1.25,p[2]); cloud.BackgroundTransparency=1
+                cloud.ZIndex=303; cloud.Parent=screen
+                for _,c in ipairs({{0,40,160,48},{18,18,66,66},{62,0,76,76},{108,30,48,48}}) do
+                    local puff=Instance.new("Frame"); puff.Position=UDim2.fromOffset(c[1],c[2]); puff.Size=UDim2.fromOffset(c[3],c[4])
+                    puff.BackgroundColor3=Color3.new(1,1,1); puff.BorderSizePixel=0; puff.ZIndex=303; puff.Parent=cloud
+                    corner(puff,999)
+                end
+                tween(cloud,1.1+i*.1,{Position=UDim2.fromScale(p[1],p[2])},Enum.EasingStyle.Back)
+            end
+        end
+    end)
+    local function node(class,x,y,w,h,z)
+        local o=Instance.new(class); o.AnchorPoint=Vector2.new(.5,.5); o.Position=UDim2.new(x,0,y,0)
+        o.Size=UDim2.fromOffset(w,h); o.BackgroundTransparency=1; o.BorderSizePixel=0
+        o.ZIndex=z or 302; o.Parent=screen; return o
+    end
+    for i=1,3 do
+        task.delay(i*.18,function()
+            if not screen.Parent then return end
+            local ring=node("Frame",.5,.5,20,20); corner(ring,999)
+            local edge=stroke(ring,i==2 and white or accent,3)
+            tween(ring,1.4,{Size=UDim2.fromOffset(520,520)}); tween(edge,1.4,{Transparency=1})
+        end)
+    end
+    local styles={RGB={"◆","burst"},CUTE={"♥","rise"},["GOTHIC CITY"]={"^v^","side"},VAMPIRE={"●","fall"},
+        MATRIX={"1","fall"},["PINK NIGHT"]={"♥","burst"},SYNTHWAVE={"▬","side"},THUNDER={"⚡","fall"},
+        FOREST_NIGHT={"●","rise"},ROYAL={"★","burst"}}
+    local style=styles[mode]
+    for i=1,44 do
+        local x,y=math.random(),math.random()
+        local p=node("TextLabel",x,y,40,40,302)
+        p.Text=mode=="MATRIX" and tostring(math.random(0,1)) or style[1]
+        p.Font=Enum.Font.GothamBlack; p.TextSize=math.random(10,28); p.TextTransparency=.15
+        p.TextColor3=mode=="RGB" and Color3.fromHSV(i/44,.35,1)
+            or (mode=="PINK NIGHT" and i%2==0 and white or accent:Lerp(white,math.random()*.4))
+        local goal
+        if style[2]=="fall" then p.Position=UDim2.new(x,0,-.1-y*.5,0); goal=UDim2.new(x,0,1.15,0)
+        elseif style[2]=="rise" then p.Position=UDim2.new(x,0,1.1+y*.5,0); goal=UDim2.new(x,0,-.15,0)
+        elseif style[2]=="side" then p.Position=UDim2.new(-.1-x*.6,0,y,0); goal=UDim2.new(1.15,0,y,0)
+        else
+            p.Position=UDim2.fromScale(.5,.5)
+            local a=math.random()*math.pi*2
+            goal=UDim2.new(.5+math.cos(a)*(.25+x*.4),0,.5+math.sin(a)*(.3+y*.4),0)
+        end
+        tween(p,1.6+math.random(),{Position=goal,Rotation=math.random(-90,90)})
+    end
+    local small=node("TextLabel",.5,.36,300,20)
+    small.Text="S P E C I A L   E D I T I O N"; small.Font=Enum.Font.GothamBold; small.TextSize=13
+    small.TextColor3=white; small.TextTransparency=1; tween(small,.6,{TextTransparency=.1})
+    local name=node("TextLabel",.5,.5,620,70,304)
+    name.Text=label:upper(); name.Font=Enum.Font.GothamBlack; name.TextSize=52; name.TextColor3=white
+    name.TextTransparency=1
+    local glow=stroke(name,accent,2.5); glow.ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual; glow.Transparency=1
+    local tint=Instance.new("UIGradient"); tint.Color=ColorSequence.new(accent,white); tint.Rotation=90; tint.Parent=name
+    local zoom=Instance.new("UIScale"); zoom.Scale=2.2; zoom.Parent=name
+    task.delay(.3,function()
+        tween(zoom,.7,{Scale=1},Enum.EasingStyle.Back)
+        tween(name,.5,{TextTransparency=0}); tween(glow,.5,{Transparency=.2})
+    end)
+    local line=node("Frame",.5,.6,0,3); line.BackgroundTransparency=0; line.BackgroundColor3=accent
+    task.delay(.5,function() tween(line,.8,{Size=UDim2.fromOffset(340,3)}) end)
+    task.delay(2.5,function()
+        if not screen.Parent then return end
+        tween(veil,.35,{BackgroundTransparency=0})
+        for _,o in ipairs(screen:GetChildren()) do
+            if o:IsA("TextLabel") then
+                tween(o,.35,{TextTransparency=1})
+                for _,e in ipairs(o:GetChildren()) do if e:IsA("UIStroke") then tween(e,.35,{Transparency=1}) end end
+            end
+        end
+        task.wait(.4)
+        for _,o in ipairs(screen:GetChildren()) do o:Destroy() end
+        tween(screen,.5,{BackgroundTransparency=1})
+        task.delay(.55,function() screen:Destroy() end)
+    end)
 end
-for i=1,3 do
-task.delay(i*.18,function()
-if not screen.Parent then return end
-local ring=node("Frame",.5,.5,20,20); corner(ring,999)
-local edge=stroke(ring,i==2 and white or accent,3)
-tween(ring,1.4,{Size=UDim2.fromOffset(520,520)}); tween(edge,1.4,{Transparency=1})
-end)
-end
-local styles={RGB={"◆","burst"},CUTE={"♥","rise"},["GOTHIC CITY"]={"^v^","side"},VAMPIRE={"●","fall"},
-MATRIX={"1","fall"},["PINK NIGHT"]={"♥","burst"},SYNTHWAVE={"▬","side"},THUNDER={"⚡","fall"},
-FOREST_NIGHT={"●","rise"},ROYAL={"★","burst"}}
-local style=styles[mode]
-for i=1,44 do
-local x,y=math.random(),math.random()
-local p=node("TextLabel",x,y,40,40,301)
-p.Text=mode=="MATRIX" and tostring(math.random(0,1)) or style[1]
-p.Font=Enum.Font.GothamBlack; p.TextSize=math.random(10,28); p.TextTransparency=.15
-p.TextColor3=mode=="RGB" and Color3.fromHSV(i/44,.35,1)
-or (mode=="PINK NIGHT" and i%2==0 and white or accent:Lerp(white,math.random()*.4))
-local goal
-if style[2]=="fall" then p.Position=UDim2.new(x,0,-.1-y*.5,0); goal=UDim2.new(x,0,1.15,0)
-elseif style[2]=="rise" then p.Position=UDim2.new(x,0,1.1+y*.5,0); goal=UDim2.new(x,0,-.15,0)
-elseif style[2]=="side" then p.Position=UDim2.new(-.1-x*.6,0,y,0); goal=UDim2.new(1.15,0,y,0)
-else
-p.Position=UDim2.fromScale(.5,.5)
-local a=math.random()*math.pi*2
-goal=UDim2.new(.5+math.cos(a)*(.25+x*.4),0,.5+math.sin(a)*(.3+y*.4),0)
-end
-tween(p,1.6+math.random(),{Position=goal,Rotation=math.random(-90,90)})
-end
-local small=node("TextLabel",.5,.36,300,20)
-small.Text="S P E C I A L   E D I T I O N"; small.Font=Enum.Font.GothamBold; small.TextSize=13
-small.TextColor3=white; small.TextTransparency=1; tween(small,.6,{TextTransparency=.1})
-local name=node("TextLabel",.5,.5,620,70,304)
-name.Text=label:upper(); name.Font=Enum.Font.GothamBlack; name.TextSize=52; name.TextColor3=white
-name.TextTransparency=1
-local glow=stroke(name,accent,2.5); glow.ApplyStrokeMode=Enum.ApplyStrokeMode.Contextual; glow.Transparency=1
-local tint=Instance.new("UIGradient"); tint.Color=ColorSequence.new(accent,white); tint.Rotation=90; tint.Parent=name
-local zoom=Instance.new("UIScale"); zoom.Scale=2.2; zoom.Parent=name
-task.delay(.3,function()
-tween(zoom,.7,{Scale=1},Enum.EasingStyle.Back)
-tween(name,.5,{TextTransparency=0}); tween(glow,.5,{Transparency=.2})
-end)
-local line=node("Frame",.5,.6,0,3); line.BackgroundTransparency=0; line.BackgroundColor3=accent
-task.delay(.5,function() tween(line,.8,{Size=UDim2.fromOffset(340,3)}) end)
-task.delay(2.5,function()
-if not screen.Parent then return end
-for _,o in ipairs(screen:GetDescendants()) do
-if o:IsA("TextLabel") then tween(o,.4,{TextTransparency=1})
-elseif o:IsA("UIStroke") then tween(o,.4,{Transparency=1})
-elseif o:IsA("Frame") then tween(o,.4,{BackgroundTransparency=1}) end
-end
-tween(screen,.5,{BackgroundTransparency=1})
-task.delay(.55,function() screen:Destroy() end)
-end)
-end
+
+-- tocar no tema ja selecionado nao faz nada
 for mode,b in pairs(optionButtons) do
-track(b.MouseButton1Click:Connect(function()
-if not (specialEnabled and specialMode==mode) then choose(mode); clickFx(mode,b)
-local label=mode=="RGB" and "RGB" or b.Text
-for _,item in ipairs(options) do if item[2]==mode then label=item[1] end end
-task.delay(.55,function() if specialMode==mode and specialEnabled then playIntro(mode,label) end end)
+    track(b.MouseButton1Click:Connect(function()
+        if not (specialEnabled and specialMode==mode) then choose(mode); clickFx(mode,b)
+            local label=mode=="RGB" and "RGB" or b.Text
+            for _,item in ipairs(options) do if item[2]==mode then label=item[1] end end
+            task.delay(.55,function() if specialMode==mode and specialEnabled then playIntro(mode,label) end end)
+        end
+    end))
 end
-end))
-end
+
 track(wallButton.MouseButton1Click:Connect(function()
-if specialEnabled and specialMode~="RGB" then showToast(); return end
-wallsOn=not wallsOn
-wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
-refreshWalls()
+    if specialEnabled and specialMode~="RGB" then showToast(); return end
+    wallsOn=not wallsOn
+    wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
+    refreshWalls()
 end))
 track(special.MouseButton1Click:Connect(function()
-if specialEnabled then picker.Visible=false; stopSpecial(); return end
-local cam=Workspace.CurrentCamera
-if not picker.Visible and cam then
-local y=math.min(296,cam.ViewportSize.Y-142)
-local below=y>=12+280*scale.Scale
-local z=below and 6 or 80
-picker.ZIndex=z
-for _,o in ipairs(picker:GetDescendants()) do
-if o:IsA("GuiObject") then o.ZIndex=inside(o,"Wallpaper") and z or z+1 end
-end
-picker.Position=UDim2.new(.5,-250,0,y)
-end
-picker.Visible=not picker.Visible
-if not picker.Visible then return end
-local pop=picker:FindFirstChild("Pop") or Instance.new("UIScale")
-pop.Name="Pop"; pop.Parent=picker; pop.Scale=.55
-tween(pop,.4,{Scale=1},Enum.EasingStyle.Back)
-local n=0
-for _,b in ipairs(picker:GetChildren()) do
-if b:IsA("TextButton") then
-local grow=b:FindFirstChild("Pop") or Instance.new("UIScale")
-grow.Name="Pop"; grow.Parent=b; grow.Scale=0
-n=n+1
-task.delay(n*.04,function() tween(grow,.35,{Scale=1},Enum.EasingStyle.Back) end)
-end
-end
+    -- com o modo ligado, o botao fecha o menu e volta ao tema anterior
+    if specialEnabled then picker.Visible=false; stopSpecial(); return end
+    local cam=Workspace.CurrentCamera
+    if not picker.Visible and cam then
+        local y=math.min(296,cam.ViewportSize.Y-142)
+        local below=y>=12+280*scale.Scale
+        -- atras do menu quando ha espaco; na frente se a tela for pequena, para nao ficar escondido
+        local z=below and 6 or 80
+        picker.ZIndex=z
+        for _,o in ipairs(picker:GetDescendants()) do
+            if o:IsA("GuiObject") then o.ZIndex=inside(o,"Wallpaper") and z or z+1 end
+        end
+        if not picker:GetAttribute("Moved") then picker.Position=UDim2.new(.5,-250,0,y) end
+    end
+    picker.Visible=not picker.Visible
+    if not picker.Visible then return end
+    local pop=picker:FindFirstChild("Pop") or Instance.new("UIScale")
+    pop.Name="Pop"; pop.Parent=picker; pop.Scale=.55
+    tween(pop,.4,{Scale=1},Enum.EasingStyle.Back)
+    local n=0
+    for _,b in ipairs(picker:GetChildren()) do
+        if b:IsA("TextButton") then
+            local grow=b:FindFirstChild("Pop") or Instance.new("UIScale")
+            grow.Name="Pop"; grow.Parent=b; grow.Scale=0
+            n=n+1
+            task.delay(n*.04,function() tween(grow,.35,{Scale=1},Enum.EasingStyle.Back) end)
+        end
+    end
 end))
 for n,b in pairs(themeButtons) do
-track(b.MouseButton1Click:Connect(function() if not specialEnabled then applyTheme(n) end end))
+    track(b.MouseButton1Click:Connect(function() if not specialEnabled then applyTheme(n) end end))
 end
+
+--==================================================
+-- RANDOM: ROLETA COM AS CORES DOS 100 TEMAS NORMAIS
+--==================================================
 do
-local spinConnection
-local function close()
-if spinConnection then spinConnection:Disconnect(); spinConnection=nil end
-local old=gui:FindFirstChild("Roulette")
-if old then old:Destroy() end
+    local spinConnection
+    local function close()
+        if spinConnection then spinConnection:Disconnect(); spinConnection=nil end
+        local old=gui:FindFirstChild("Roulette")
+        if old then old:Destroy() end
+    end
+    local function open()
+        close()
+        local m=theme
+        local box=Instance.new("Frame"); box.Name="Roulette"; box.AnchorPoint=Vector2.new(.5,.5)
+        box.Position=UDim2.fromScale(.5,.5); box.Size=UDim2.fromOffset(300,340); box.Active=true
+        box.BackgroundColor3=m.Panel; box.BorderSizePixel=0; box.ZIndex=150; box.Parent=gui
+        corner(box,14); stroke(box,m.Accent,3)
+        local fit=Instance.new("UIScale"); fit.Parent=box
+        local cam=Workspace.CurrentCamera
+        if cam then fit.Scale=math.min(1,(cam.ViewportSize.Y-20)/340) end
+
+        local count=#themeNames
+        local bars={}
+        for i,n in ipairs(themeNames) do
+            local bar=Instance.new("Frame"); bar.AnchorPoint=Vector2.new(.5,.5)
+            bar.Size=UDim2.fromOffset(8,48); bar.BorderSizePixel=0; bar.ZIndex=151
+            bar.BackgroundColor3=themes[n].Accent; bar.Parent=box; bars[i]=bar
+        end
+        local function place(angle)
+            for i,bar in ipairs(bars) do
+                local a=math.rad((i-1)*360/count+angle)
+                bar.Position=UDim2.fromOffset(150+math.sin(a)*102,145-math.cos(a)*102)
+                bar.Rotation=math.deg(a)
+            end
+        end
+        place(0)
+        local function text(class,label,x,y,w,h,size)
+            local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
+            o.BackgroundColor3=m.Key; o.TextColor3=m.Text; o.Text=label; o.Font=Enum.Font.GothamBlack
+            o.TextSize=size; o.BorderSizePixel=0; o.ZIndex=153; o.Parent=box; corner(o,8); return o
+        end
+        local pointer=text("TextLabel","▼",135,4,30,26,24); pointer.BackgroundTransparency=1
+        local result=text("TextLabel","?",80,125,140,40,15); result.BackgroundTransparency=1; result.TextScaled=false
+        local spin=text("TextButton","Roll",85,296,130,34,14)
+        local angle=0
+        spin.MouseButton1Click:Connect(function()
+            if spinConnection then return end
+            local winner=math.random(1,count)
+            local first=angle%360
+            local goal=360*5+(360-(winner-1)*360/count)%360
+            local t=0
+            spinConnection=RunService.RenderStepped:Connect(function(dt)
+                t=math.min(1,t+dt/5)
+                angle=first+(goal-first)*(1-(1-t)^4)
+                place(angle)
+                local top=math.floor((-angle%360)/(360/count)+.5)%count+1
+                result.Text=themeNames[top]
+                result.TextColor3=themes[themeNames[top]].Accent:Lerp(Color3.new(1,1,1),.3)
+                if t>=1 then
+                    spinConnection:Disconnect(); spinConnection=nil
+                    if specialEnabled then stopSpecial() end
+                    result.Text=themeNames[winner]
+                    applyTheme(themeNames[winner])
+                    task.delay(1,function()
+                        if not box.Parent then return end
+                        close()
+                        if picker then picker.Visible=false end
+                        if showMobileKeyboard then showMobileKeyboard(false) end
+                        main.Visible=true; reopen.Visible=false
+                    end)
+                end
+            end)
+        end)
+    end
+    track(randomButton.MouseButton1Click:Connect(function()
+        if specialEnabled then showToast(); return end
+        if gui:FindFirstChild("Roulette") then close() else open() end
+    end))
+    track(hide.MouseButton1Click:Connect(close))
+
+    -- M balanca como o emblema da tela de carregamento
+    track(RunService.RenderStepped:Connect(function()
+        if reopen.Visible then reopenLetter.Rotation=math.sin(os.clock()*math.pi/1.8)*5 end
+    end))
 end
-local function open()
-close()
-local m=theme
-local box=Instance.new("Frame"); box.Name="Roulette"; box.AnchorPoint=Vector2.new(.5,.5)
-box.Position=UDim2.fromScale(.5,.5); box.Size=UDim2.fromOffset(300,340); box.Active=true
-box.BackgroundColor3=m.Panel; box.BorderSizePixel=0; box.ZIndex=150; box.Parent=gui
-corner(box,14); stroke(box,m.Accent,3)
-local fit=Instance.new("UIScale"); fit.Parent=box
-local cam=Workspace.CurrentCamera
-if cam then fit.Scale=math.min(1,(cam.ViewportSize.Y-20)/340) end
-local count=#themeNames
-local bars={}
-for i,n in ipairs(themeNames) do
-local bar=Instance.new("Frame"); bar.AnchorPoint=Vector2.new(.5,.5)
-bar.Size=UDim2.fromOffset(8,48); bar.BorderSizePixel=0; bar.ZIndex=151
-bar.BackgroundColor3=themes[n].Accent; bar.Parent=box; bars[i]=bar
-end
-local function place(angle)
-for i,bar in ipairs(bars) do
-local a=math.rad((i-1)*360/count+angle)
-bar.Position=UDim2.fromOffset(150+math.sin(a)*102,145-math.cos(a)*102)
-bar.Rotation=math.deg(a)
-end
-end
-place(0)
-local function text(class,label,x,y,w,h,size)
-local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
-o.BackgroundColor3=m.Key; o.TextColor3=m.Text; o.Text=label; o.Font=Enum.Font.GothamBlack
-o.TextSize=size; o.BorderSizePixel=0; o.ZIndex=153; o.Parent=box; corner(o,8); return o
-end
-local pointer=text("TextLabel","▼",135,4,30,26,24); pointer.BackgroundTransparency=1
-local result=text("TextLabel","?",80,125,140,40,15); result.BackgroundTransparency=1; result.TextScaled=false
-local spin=text("TextButton","Roll",85,296,130,34,14)
-local angle=0
-spin.MouseButton1Click:Connect(function()
-if spinConnection then return end
-local winner=math.random(1,count)
-local first=angle%360
-local goal=360*5+(360-(winner-1)*360/count)%360
-local t=0
-spinConnection=RunService.RenderStepped:Connect(function(dt)
-t=math.min(1,t+dt/5)
-angle=first+(goal-first)*(1-(1-t)^4)
-place(angle)
-local top=math.floor((-angle%360)/(360/count)+.5)%count+1
-result.Text=themeNames[top]
-result.TextColor3=themes[themeNames[top]].Accent:Lerp(Color3.new(1,1,1),.3)
-if t>=1 then
-spinConnection:Disconnect(); spinConnection=nil
-if specialEnabled then stopSpecial() end
-result.Text=themeNames[winner]
-applyTheme(themeNames[winner])
-task.delay(1,function()
-if not box.Parent then return end
-close()
-if picker then picker.Visible=false end
-if showMobileKeyboard then showMobileKeyboard(false) end
-main.Visible=true; reopen.Visible=false
-end)
-end
-end)
-end)
-end
-track(randomButton.MouseButton1Click:Connect(function()
-if specialEnabled then showToast(); return end
-if gui:FindFirstChild("Roulette") then close() else open() end
-end))
-track(hide.MouseButton1Click:Connect(close))
-track(RunService.RenderStepped:Connect(function()
-if reopen.Visible then reopenLetter.Rotation=math.sin(os.clock()*math.pi/1.8)*5 end
-end))
-end
+
+--==================================================
+-- PERFIL DO JOGADOR
+--==================================================
 do
-local Players=game:GetService("Players")
-local Market=game:GetService("MarketplaceService")
-local spin
-local function close()
-if spin then spin:Disconnect(); spin=nil end
-local old=gui:FindFirstChild("Profile")
-if old then old:Destroy() end
+    local Players=game:GetService("Players")
+    local Market=game:GetService("MarketplaceService")
+    local spin
+    local function close()
+        if spin then spin:Disconnect(); spin=nil end
+        local old=gui:FindFirstChild("Profile")
+        if old then old:Destroy() end
+    end
+    local open
+    function open()
+        close()
+        local me=Players.LocalPlayer
+        if not me then return end
+        local isRGB=specialEnabled and specialMode=="RGB"
+        local t=isRGB and {Panel=rgb(10,10,15),Section=rgb(17,17,24),Key=rgb(28,28,38),Accent=specialColor(0),
+            Border=specialColor(0),Text=Color3.new(1,1,1)} or theme
+        local shownKey=isRGB and "RGB" or currentThemeName
+        local white,gray,soft=t.Text,t.Key,t.Section
+        local dim=t.Text:Lerp(t.Panel,.3)
+        local function make(class,parent,x,y,w,h,z,color)
+            local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
+            o.BorderSizePixel=0; o.ZIndex=z; o.Parent=parent
+            if color then o.BackgroundColor3=color else o.BackgroundTransparency=1 end
+            return o
+        end
+        local function text(parent,value,x,y,w,h,size,color,z,font)
+            local l=make("TextLabel",parent,x,y,w,h,z)
+            l.Text=value; l.TextSize=size; l.TextColor3=color or white; l.Font=font or Enum.Font.GothamMedium
+            l.TextXAlignment=Enum.TextXAlignment.Left; l.TextTruncate=Enum.TextTruncate.AtEnd
+            return l
+        end
+        local function box(class,parent,x,y,w,h,z,color,r)
+            local o=make(class,parent,x,y,w,h,z,color); corner(o,r or 8)
+            local e=stroke(o,t.Border,1); e.Transparency=.35
+            return o
+        end
+        local function clickable(parent,value,x,y,w,h,z,color)
+            local b=box("TextButton",parent,x,y,w,h,z,color or gray)
+            b.Text=value; b.TextColor3=white; b.Font=Enum.Font.GothamBold; b.TextSize=12
+            return b
+        end
+        local panel=box("Frame",gui,0,0,500,378,160,t.Panel,12)
+        panel.Name="Profile"; panel.AnchorPoint=Vector2.new(.5,.5); panel.Position=UDim2.fromScale(.5,.5)
+        panel.Active=true; panel.BackgroundTransparency=.06
+        panel:FindFirstChildWhichIsA("UIStroke").Color=t.Accent
+        local cam=Workspace.CurrentCamera
+        local fit=Instance.new("UIScale"); fit.Parent=panel
+        local goal=cam and math.min(1,(cam.ViewportSize.Y-16)/378,(cam.ViewportSize.X-16)/500) or 1
+        fit.Scale=goal*.7; tween(fit,.35,{Scale=goal},Enum.EasingStyle.Back)
+
+        local head=make("ImageLabel",panel,12,8,34,34,161,soft); corner(head,17)
+        text(panel,"Perfil do jogador",56,9,300,18,14,white,161,Enum.Font.GothamBold)
+        text(panel,"Você",56,27,300,14,10,dim,161)
+        make("Frame",panel,0,50,500,1,161,soft)
+
+        -- avatar
+        local stage=box("Frame",panel,12,62,200,262,161,t.Section,10)
+        local view=make("ViewportFrame",stage,4,4,192,214,162)
+        view.Ambient=rgb(200,200,210); view.LightColor=white; view.LightDirection=Vector3.new(0,-.5,1)
+        local camera=Instance.new("Camera"); camera.FieldOfView=35; camera.Parent=view; view.CurrentCamera=camera
+        local status=text(stage,"",4,100,192,18,11,dim,163); status.TextXAlignment=Enum.TextXAlignment.Center
+        local now=clickable(stage,"Atual",8,224,92,28,163)
+        local real=clickable(stage,"Real",100,224,92,28,163)
+        local models,mode={},"now"
+        local realImage=make("ImageLabel",stage,4,8,192,206,162)
+        realImage.Image="rbxthumb://type=Avatar&id="..me.UserId.."&w=420&h=420"
+        realImage.ScaleType=Enum.ScaleType.Fit; realImage.Visible=false
+        local function show(which)
+            mode=which
+            now.BackgroundColor3=which=="now" and t.Accent or gray; now.TextColor3=which=="now" and readableText(t.Accent) or white
+            real.BackgroundColor3=which=="real" and t.Accent or gray; real.TextColor3=which=="real" and readableText(t.Accent) or white
+            for _,m in pairs(models) do m.Parent=nil end
+            realImage.Visible=which=="real"; view.Visible=which=="now"
+            if which=="real" then status.Text=""; return end
+            status.Text="Carregando..."
+            task.spawn(function()
+                local model=models[which]
+                if not model then
+                    pcall(function()
+                        local char=me.Character
+                        local was=char.Archivable; char.Archivable=true
+                        model=char:Clone(); char.Archivable=was
+                        for _,o in ipairs(model:GetDescendants()) do
+                            if o:IsA("BaseScript") then o:Destroy()
+                            elseif o:IsA("BasePart") then o.Anchored=true end
+                        end
+                        model:PivotTo(CFrame.new())
+                    end)
+                    models[which]=model
+                end
+                if not panel.Parent or mode~=which then return end
+                if not model then status.Text="Avatar indisponível"; return end
+                status.Text=""
+                model:PivotTo(CFrame.new()); model.Parent=view
+                local middle,size=model:GetBoundingBox()
+                local dist=math.max(size.Y,size.X)*1.75
+                camera.CFrame=CFrame.new(middle.Position+Vector3.new(0,0,-dist),middle.Position)
+            end)
+        end
+        now.MouseButton1Click:Connect(function() show("now") end)
+        real.MouseButton1Click:Connect(function() show("real") end)
+        spin=RunService.RenderStepped:Connect(function()
+            local m=models.now
+            if mode=="now" and m and m.Parent then m:PivotTo(CFrame.Angles(0,os.clock()*1.1,0)) end
+        end)
+
+        -- nome e etiquetas
+        text(panel,me.DisplayName,224,60,264,26,20,white,161,Enum.Font.GothamBlack)
+        local chipX=224
+        for _,v in ipairs({{"@"..me.Name,96},{"ID "..me.UserId,90},{"Medal Keyboard",66}}) do
+            local chip=box("TextLabel",panel,chipX,90,v[2],22,161,gray,7)
+            chip.Text=v[1]; chip.TextColor3=white; chip.Font=Enum.Font.GothamMedium
+            chip.TextScaled=true
+            local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=11; limit.Parent=chip
+            chipX=chipX+v[2]+5
+        end
+
+        local names,serverNames={},{}
+        local listBox
+        local function showList(titleText,list)
+            if listBox then listBox:Destroy(); listBox=nil; return end
+            listBox=box("ScrollingFrame",panel,224,120,264,204,170,t.Section)
+            listBox.ScrollBarThickness=3; listBox.CanvasSize=UDim2.fromOffset(0,28+#list*18)
+            local title=clickable(listBox,titleText.."  (toque para voltar)",4,4,254,20,171)
+            title.TextSize=10
+            title.MouseButton1Click:Connect(function() listBox:Destroy(); listBox=nil end)
+            for i,n in ipairs(list) do text(listBox,n,10,10+i*18,244,18,11,white,171) end
+        end
+        local function card(col,row,caption,value,foot,onTap)
+            local c=clickable(panel,"",224+col*135,120+row*70,129,64,161)
+            c.AutoButtonColor=onTap~=nil
+            text(c,caption,9,6,114,13,10,dim,162)
+            local v=text(c,value,9,21,114,20,15,white,162,Enum.Font.GothamBlack)
+            text(c,foot,9,44,114,13,9,dim,162)
+            if onTap then c.MouseButton1Click:Connect(onTap) end
+            return v
+        end
+        local age=me.AccountAge
+        card(0,0,"Idade da conta",age.." dias","Criada em "..os.date("%d/%m/%Y",os.time()-age*86400))
+        local friends=card(1,0,"Amigos","...","Toque para ver a lista",function() showList("Amigos",names) end)
+        local server=card(0,1,"Amigos no servidor","...","Toque para ver",function() showList("No servidor",serverNames) end)
+        card(1,1,"Amigos em comum","-","É você")
+        local worth=card(0,2,"Valor do avatar","...","Itens que têm preço")
+        local themeValue=card(1,2,"Theme",(shownKey:gsub("_"," ")),"Em uso agora")
+        themeValue.TextColor3=t.Accent
+
+        -- botoes
+        text(panel,"O QUE VOCÊ PODE FAZER",12,328,300,14,10,dim,161,Enum.Font.GothamBold)
+        local copyId=clickable(panel,"Copiar ID",12,344,154,26,161)
+        local copyName=clickable(panel,"Copiar @",173,344,154,26,161)
+        local hideProfile=clickable(panel,"Hide menu",334,344,154,26,161)
+        local function copy(b,value,original)
+            if type(setclipboard)=="function" and pcall(setclipboard,value) then b.Text="Copiado!"
+            else b.Text="Indisponível" end
+            task.delay(1.2,function() if b.Parent then b.Text=original end end)
+        end
+        copyId.MouseButton1Click:Connect(function() copy(copyId,tostring(me.UserId),"Copiar ID") end)
+        copyName.MouseButton1Click:Connect(function() copy(copyName,me.Name,"Copiar @") end)
+        hideProfile.MouseButton1Click:Connect(close)
+        show("now")
+        -- acompanha a troca de tema e o RGB
+        local watch
+        watch=RunService.RenderStepped:Connect(function()
+            if not panel.Parent then watch:Disconnect(); return end
+            local key=(specialEnabled and specialMode=="RGB") and "RGB" or currentThemeName
+            if key~=shownKey then watch:Disconnect(); open(); return end
+            if key=="RGB" and themeValue then
+                local c=specialColor(0)
+                themeValue.TextColor3=c
+                panel:FindFirstChildWhichIsA("UIStroke").Color=c
+            end
+        end)
+
+        -- dados que demoram
+        task.spawn(function()
+            pcall(function()
+                head.Image=Players:GetUserThumbnailAsync(me.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
+            end)
+        end)
+        task.spawn(function()
+            local ok=pcall(function()
+                local pages=Players:GetFriendsAsync(me.UserId)
+                while true do
+                    for _,item in ipairs(pages:GetCurrentPage()) do table.insert(names,item.Username) end
+                    if pages.IsFinished then break end
+                    pages:AdvanceToNextPageAsync()
+                end
+            end)
+            if panel.Parent then friends.Text=ok and tostring(#names) or "-" end
+        end)
+        task.spawn(function()
+            for _,other in ipairs(Players:GetPlayers()) do
+                if other~=me then
+                    local ok,isFriend=pcall(function() return me:IsFriendsWith(other.UserId) end)
+                    if ok and isFriend then table.insert(serverNames,other.Name) end
+                end
+            end
+            if panel.Parent then server.Text=tostring(#serverNames) end
+        end)
+        task.spawn(function()
+            local total=0
+            local ok=pcall(function()
+                local d=Players:GetHumanoidDescriptionFromUserId(me.UserId)
+                local ids={d.Shirt,d.Pants,d.Face,d.Head,d.Torso,d.LeftArm,d.RightArm,d.LeftLeg,d.RightLeg,d.GraphicTShirt}
+                for _,a in ipairs(d:GetAccessories(true)) do table.insert(ids,a.AssetId) end
+                for _,id in ipairs(ids) do
+                    if id and id>0 then
+                        local got,info=pcall(function() return Market:GetProductInfo(id) end)
+                        if got and info.PriceInRobux then total=total+info.PriceInRobux end
+                    end
+                end
+            end)
+            if panel.Parent then worth.Text=ok and ("R$ "..total) or "-" end
+        end)
+    end
+    track(reset.MouseButton1Click:Connect(function()
+        if gui:FindFirstChild("Profile") then close() else open() end
+    end))
+    track(hide.MouseButton1Click:Connect(close))
 end
-local function open()
-close()
-local me=Players.LocalPlayer
-if not me then return end
-local white,gray,soft=Color3.new(1,1,1),rgb(36,37,48),rgb(60,61,74)
-local dim=rgb(190,192,205)
-local function make(class,parent,x,y,w,h,z,color)
-local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
-o.BorderSizePixel=0; o.ZIndex=z; o.Parent=parent
-if color then o.BackgroundColor3=color else o.BackgroundTransparency=1 end
-return o
-end
-local function text(parent,value,x,y,w,h,size,color,z,font)
-local l=make("TextLabel",parent,x,y,w,h,z)
-l.Text=value; l.TextSize=size; l.TextColor3=color or white; l.Font=font or Enum.Font.GothamMedium
-l.TextXAlignment=Enum.TextXAlignment.Left; l.TextTruncate=Enum.TextTruncate.AtEnd
-return l
-end
-local function box(class,parent,x,y,w,h,z,color,r)
-local o=make(class,parent,x,y,w,h,z,color); corner(o,r or 8)
-local e=stroke(o,rgb(120,122,140),1); e.Transparency=.35
-return o
-end
-local function clickable(parent,value,x,y,w,h,z,color)
-local b=box("TextButton",parent,x,y,w,h,z,color or gray)
-b.Text=value; b.TextColor3=white; b.Font=Enum.Font.GothamBold; b.TextSize=12
-return b
-end
-local panel=box("Frame",gui,0,0,500,378,160,rgb(32,33,43),12)
-panel.Name="Profile"; panel.AnchorPoint=Vector2.new(.5,.5); panel.Position=UDim2.fromScale(.5,.5)
-panel.Active=true; panel.BackgroundTransparency=.06
-panel:FindFirstChildWhichIsA("UIStroke").Color=theme.Accent
-local cam=Workspace.CurrentCamera
-local fit=Instance.new("UIScale"); fit.Parent=panel
-local goal=cam and math.min(1,(cam.ViewportSize.Y-16)/378,(cam.ViewportSize.X-16)/500) or 1
-fit.Scale=goal*.7; tween(fit,.35,{Scale=goal},Enum.EasingStyle.Back)
-local head=make("ImageLabel",panel,12,8,34,34,161,soft); corner(head,17)
-text(panel,"Perfil do jogador",56,9,300,18,14,white,161,Enum.Font.GothamBold)
-text(panel,"Você",56,27,300,14,10,dim,161)
-make("Frame",panel,0,50,500,1,161,soft)
-local stage=box("Frame",panel,12,62,200,262,161,rgb(12,12,18),10)
-local view=make("ViewportFrame",stage,4,4,192,214,162)
-view.Ambient=rgb(200,200,210); view.LightColor=white; view.LightDirection=Vector3.new(0,-.5,1)
-local camera=Instance.new("Camera"); camera.FieldOfView=35; camera.Parent=view; view.CurrentCamera=camera
-local status=text(stage,"",4,100,192,18,11,dim,163); status.TextXAlignment=Enum.TextXAlignment.Center
-local now=clickable(stage,"Atual",8,224,92,28,163)
-local real=clickable(stage,"Real",100,224,92,28,163)
-local models,mode={},"now"
-local function show(which)
-mode=which
-now.BackgroundColor3=which=="now" and white or gray; now.TextColor3=which=="now" and gray or white
-real.BackgroundColor3=which=="real" and white or gray; real.TextColor3=which=="real" and gray or white
-for _,m in pairs(models) do m.Parent=nil end
-status.Text="Carregando..."
-task.spawn(function()
-local model=models[which]
-if not model then
-pcall(function()
-if which=="now" then
-local char=me.Character
-local was=char.Archivable; char.Archivable=true
-model=char:Clone(); char.Archivable=was
-else
-local desc=Players:GetHumanoidDescriptionFromUserId(me.UserId)
-model=Players:CreateHumanoidModelFromDescription(desc,Enum.HumanoidRigType.R15)
-end
-for _,o in ipairs(model:GetDescendants()) do
-if o:IsA("BaseScript") then o:Destroy()
-elseif o:IsA("BasePart") then o.Anchored=true end
-end
-model:PivotTo(CFrame.new())
-end)
-models[which]=model
-end
-if not panel.Parent or mode~=which then return end
-if not model then status.Text="Avatar indisponível"; return end
-status.Text=""
-model:PivotTo(CFrame.new()); model.Parent=view
-local middle,size=model:GetBoundingBox()
-local dist=math.max(size.Y,size.X)*1.75
-camera.CFrame=CFrame.new(middle.Position+Vector3.new(0,0,-dist),middle.Position)
-end)
-end
-now.MouseButton1Click:Connect(function() show("now") end)
-real.MouseButton1Click:Connect(function() show("real") end)
-spin=RunService.RenderStepped:Connect(function()
-local m=models.now
-if mode=="now" and m and m.Parent then m:PivotTo(CFrame.Angles(0,os.clock()*1.1,0)) end
-end)
-text(panel,me.DisplayName,224,60,264,26,20,white,161,Enum.Font.GothamBlack)
-local chipX=224
-for _,v in ipairs({{"@"..me.Name,96},{"ID "..me.UserId,90},{"Medal Keyboard",66}}) do
-local chip=box("TextLabel",panel,chipX,90,v[2],22,161,gray,7)
-chip.Text=v[1]; chip.TextColor3=white; chip.Font=Enum.Font.GothamMedium
-chip.TextScaled=true
-local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=11; limit.Parent=chip
-chipX=chipX+v[2]+5
-end
-local names,serverNames={},{}
-local listBox
-local function showList(titleText,list)
-if listBox then listBox:Destroy(); listBox=nil; return end
-listBox=box("ScrollingFrame",panel,224,120,264,204,170,rgb(24,25,34))
-listBox.ScrollBarThickness=3; listBox.CanvasSize=UDim2.fromOffset(0,28+#list*18)
-local title=clickable(listBox,titleText.."  (toque para voltar)",4,4,254,20,171)
-title.TextSize=10
-title.MouseButton1Click:Connect(function() listBox:Destroy(); listBox=nil end)
-for i,n in ipairs(list) do text(listBox,n,10,10+i*18,244,18,11,white,171) end
-end
-local function card(col,row,caption,value,foot,onTap)
-local c=clickable(panel,"",224+col*135,120+row*70,129,64,161)
-c.AutoButtonColor=onTap~=nil
-text(c,caption,9,6,114,13,10,dim,162)
-local v=text(c,value,9,21,114,20,15,white,162,Enum.Font.GothamBlack)
-text(c,foot,9,44,114,13,9,dim,162)
-if onTap then c.MouseButton1Click:Connect(onTap) end
-return v
-end
-local age=me.AccountAge
-card(0,0,"Idade da conta",age.." dias","Criada em "..os.date("%d/%m/%Y",os.time()-age*86400))
-local friends=card(1,0,"Amigos","...","Toque para ver a lista",function() showList("Amigos",names) end)
-local server=card(0,1,"Amigos no servidor","...","Toque para ver",function() showList("No servidor",serverNames) end)
-card(1,1,"Amigos em comum","-","É você")
-local worth=card(0,2,"Valor do avatar","...","Itens que têm preço")
-card(1,2,"Plano","Medal Keyboard","Você")
-text(panel,"O QUE VOCÊ PODE FAZER",12,328,300,14,10,dim,161,Enum.Font.GothamBold)
-local copyId=clickable(panel,"Copiar ID",12,344,154,26,161)
-local copyName=clickable(panel,"Copiar @",173,344,154,26,161)
-local hideProfile=clickable(panel,"Hide menu",334,344,154,26,161)
-local function copy(b,value,original)
-if type(setclipboard)=="function" and pcall(setclipboard,value) then b.Text="Copiado!"
-else b.Text="Indisponível" end
-task.delay(1.2,function() if b.Parent then b.Text=original end end)
-end
-copyId.MouseButton1Click:Connect(function() copy(copyId,tostring(me.UserId),"Copiar ID") end)
-copyName.MouseButton1Click:Connect(function() copy(copyName,me.Name,"Copiar @") end)
-hideProfile.MouseButton1Click:Connect(close)
-show("now")
-task.spawn(function()
-pcall(function()
-head.Image=Players:GetUserThumbnailAsync(me.UserId,Enum.ThumbnailType.HeadShot,Enum.ThumbnailSize.Size100x100)
-end)
-end)
-task.spawn(function()
-local ok=pcall(function()
-local pages=Players:GetFriendsAsync(me.UserId)
-while true do
-for _,item in ipairs(pages:GetCurrentPage()) do table.insert(names,item.Username) end
-if pages.IsFinished then break end
-pages:AdvanceToNextPageAsync()
-end
-end)
-if panel.Parent then friends.Text=ok and tostring(#names) or "-" end
-end)
-task.spawn(function()
-for _,other in ipairs(Players:GetPlayers()) do
-if other~=me then
-local ok,isFriend=pcall(function() return me:IsFriendsWith(other.UserId) end)
-if ok and isFriend then table.insert(serverNames,other.Name) end
-end
-end
-if panel.Parent then server.Text=tostring(#serverNames) end
-end)
-task.spawn(function()
-local total=0
-local ok=pcall(function()
-local d=Players:GetHumanoidDescriptionFromUserId(me.UserId)
-local ids={d.Shirt,d.Pants,d.Face,d.Head,d.Torso,d.LeftArm,d.RightArm,d.LeftLeg,d.RightLeg,d.GraphicTShirt}
-for _,a in ipairs(d:GetAccessories(true)) do table.insert(ids,a.AssetId) end
-for _,id in ipairs(ids) do
-if id and id>0 then
-local got,info=pcall(function() return Market:GetProductInfo(id) end)
-if got and info.PriceInRobux then total=total+info.PriceInRobux end
-end
-end
-end)
-if panel.Parent then worth.Text=ok and ("R$ "..total) or "-" end
-end)
-end
-track(reset.MouseButton1Click:Connect(function()
-if gui:FindFirstChild("Profile") then close() else open() end
-end))
-track(hide.MouseButton1Click:Connect(close))
-end
+
+--==================================================
+-- ESCONDER MENU E ARRASTAR BOTAO M
+--==================================================
 track(hide.MouseButton1Click:Connect(function() main.Visible=false; reopen.Visible=true end))
+
 local draggingM=false
 local movedM=false
 local dragStartM=nil
 local buttonStartM=nil
 local activeInputM=nil
 local DRAG_THRESHOLD=6
+
 track(reopen.InputBegan:Connect(function(input)
-if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
-draggingM=true; movedM=false; activeInputM=input
-dragStartM=input.Position
-buttonStartM=reopen.AbsolutePosition
+    if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+    draggingM=true; movedM=false; activeInputM=input
+    dragStartM=input.Position
+    buttonStartM=reopen.AbsolutePosition
 end))
+
 track(UIS.InputChanged:Connect(function(input)
-if not draggingM then return end
-local mouseMove=input.UserInputType==Enum.UserInputType.MouseMovement
-local touchMove=input==activeInputM
-if not mouseMove and not touchMove then return end
-local delta=input.Position-dragStartM
-if math.abs(delta.X)>DRAG_THRESHOLD or math.abs(delta.Y)>DRAG_THRESHOLD then movedM=true end
-if movedM then
-local x=buttonStartM.X+delta.X
-local y=buttonStartM.Y+delta.Y
-local cam=Workspace.CurrentCamera
-if cam then
-local v=cam.ViewportSize
-x=math.clamp(x,0,math.max(0,v.X-reopen.AbsoluteSize.X))
-y=math.clamp(y,0,math.max(0,v.Y-reopen.AbsoluteSize.Y))
-end
-reopen.Position=UDim2.fromOffset(x,y)
-end
+    if not draggingM then return end
+    local mouseMove=input.UserInputType==Enum.UserInputType.MouseMovement
+    local touchMove=input==activeInputM
+    if not mouseMove and not touchMove then return end
+    local delta=input.Position-dragStartM
+    if math.abs(delta.X)>DRAG_THRESHOLD or math.abs(delta.Y)>DRAG_THRESHOLD then movedM=true end
+    if movedM then
+        local x=buttonStartM.X+delta.X
+        local y=buttonStartM.Y+delta.Y
+        local cam=Workspace.CurrentCamera
+        if cam then
+            local v=cam.ViewportSize
+            x=math.clamp(x,0,math.max(0,v.X-reopen.AbsoluteSize.X))
+            y=math.clamp(y,0,math.max(0,v.Y-reopen.AbsoluteSize.Y))
+        end
+        reopen.Position=UDim2.fromOffset(x,y)
+    end
 end))
+
 track(UIS.InputEnded:Connect(function(input)
-if not draggingM or input~=activeInputM then return end
-draggingM=false; activeInputM=nil
-if not movedM then main.Visible=true; reopen.Visible=false end
+    if not draggingM or input~=activeInputM then return end
+    draggingM=false; activeInputM=nil
+    if not movedM then main.Visible=true; reopen.Visible=false end
 end))
+
+-- O painel principal fica sempre acima do teclado virtual.
 main.ZIndex=20
 for _,obj in ipairs(main:GetDescendants()) do
-if obj:IsA("GuiObject") then obj.ZIndex=obj.ZIndex+20 end
+    if obj:IsA("GuiObject") then obj.ZIndex=obj.ZIndex+20 end
 end
+
+--==================================================
+-- INICIALIZACAO E CARREGAMENTO
+--==================================================
 refresh()
 applyTheme("MEDAL")
 local duration=3.2
 TweenService:Create(bar,TweenInfo.new(duration,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),{Size=UDim2.fromScale(1,1)}):Play()
 local startTime=os.clock()
 while os.clock()-startTime<duration do
-local progress=math.clamp((os.clock()-startTime)/duration,0,1)
-percent.Text=math.floor(progress*100).."%"
-task.wait(.04)
+    local progress=math.clamp((os.clock()-startTime)/duration,0,1)
+    percent.Text=math.floor(progress*100).."%"
+    task.wait(.04)
 end
 percent.Text="100%"; subtitle.Text="PRONTO"; task.wait(.45)
 local fadeInfo=TweenInfo.new(.8,Enum.EasingStyle.Quint,Enum.EasingDirection.Out)
 for _,obj in ipairs(loading:GetDescendants()) do
-if obj:IsA("TextLabel") then TweenService:Create(obj,fadeInfo,{TextTransparency=1}):Play()
-elseif obj:IsA("Frame") then TweenService:Create(obj,fadeInfo,{BackgroundTransparency=1}):Play()
-elseif obj:IsA("UIStroke") then TweenService:Create(obj,fadeInfo,{Transparency=1}):Play() end
+    if obj:IsA("TextLabel") then TweenService:Create(obj,fadeInfo,{TextTransparency=1}):Play()
+    elseif obj:IsA("Frame") then TweenService:Create(obj,fadeInfo,{BackgroundTransparency=1}):Play()
+    elseif obj:IsA("UIStroke") then TweenService:Create(obj,fadeInfo,{Transparency=1}):Play() end
 end
 TweenService:Create(loading,fadeInfo,{BackgroundTransparency=1}):Play()
 task.wait(.85)
 if loading.Parent then loading:Destroy() end
 main.Visible=true
 board.Visible=not mobileKeyboard.Visible
+
 gui.Destroying:Connect(function()
-releaseAll()
-if cameraConnection then cameraConnection:Disconnect() end
-if specialConnection then specialConnection:Disconnect() end
-for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
+    releaseAll()
+    if cameraConnection then cameraConnection:Disconnect() end
+    if specialConnection then specialConnection:Disconnect() end
+    for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
 end)
-print("MEDAL KEYBOARD V29.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
+
+print("MEDAL KEYBOARD V30.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
