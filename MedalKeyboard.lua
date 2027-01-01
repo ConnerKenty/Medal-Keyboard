@@ -1,5 +1,5 @@
 --==================================================
--- MEDAL KEYBOARD V21.0
+-- MEDAL KEYBOARD V21.1
 -- DEVELOPED BY VHS | DELTA EXECUTOR | MOBILE
 -- 17 ORIGINAL THEMES + 83 CUSTOM THEMES = 100
 -- SPECIAL EDITION: PALETA DOS 100 TEMAS
@@ -117,11 +117,6 @@ local theme=themes.MEDAL
 local currentThemeName="MEDAL"
 local previousTheme="MEDAL"
 local specialEnabled=false
-local specialMode="RGB"
--- IMAGEM DO TEMA KITTY: deixe vazio e coloque kitty_wallpaper.png na pasta workspace do Delta,
--- ou preencha com "rbxassetid://NUMERO" ou um link direto https de imagem
-local KITTY_IMAGE=""
-themes.KITTY={Panel=rgb(255,214,228),Section=rgb(255,238,244),Key=rgb(255,247,250),Accent=rgb(214,66,118),SelectedKey=rgb(255,184,208),Active=rgb(255,168,198),Text=rgb(96,34,52),KeyText=rgb(110,40,60),Border=rgb(238,130,170),MenuButton=rgb(255,247,250),MenuButtonText=rgb(214,66,118)}
 local specialConnection=nil
 
 --==================================================
@@ -657,7 +652,7 @@ do
         b.BackgroundColor3=on and (theme.SelectedKey or theme.Accent) or theme.Key
         b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
         b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
-        b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
+        b.BackgroundTransparency=.04
         b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1)
         table.insert(mobileKeyboardButtons,b)
 
@@ -924,53 +919,15 @@ local function paintSpecialWallpaper(panel,z,radius)
     wallAnims[wall]=anims
 end
 
--- tema Kitty: usa a imagem fornecida pelo usuario
-local kittyCache=nil
-local function kittyAsset()
-    if kittyCache then return kittyCache end
-    pcall(function()
-        if KITTY_IMAGE:match("^rbxassetid://") then kittyCache=KITTY_IMAGE; return end
-        if type(getcustomasset)~="function" then return end
-        if KITTY_IMAGE:match("^https://") and type(writefile)=="function" then
-            writefile("kitty_wallpaper.png",game:HttpGet(KITTY_IMAGE))
-        end
-        for _,file in ipairs({"kitty_wallpaper.png","kitty_wallpaper.jpg"}) do
-            if type(isfile)=="function" and isfile(file) then kittyCache=getcustomasset(file); return end
-        end
-    end)
-    return kittyCache
-end
-local function paintKittyWallpaper(panel,z,radius)
-    local asset=kittyAsset()
-    local wall=Instance.new(asset and "ImageLabel" or "Frame")
-    wall.Name="Wallpaper"; wall.Size=UDim2.fromScale(1,1); wall.BorderSizePixel=0
-    wall.BackgroundColor3=themes.KITTY.Panel; wall.ZIndex=z
-    if asset then wall.Image=asset; wall.ScaleType=Enum.ScaleType.Crop end
-    corner(wall,radius); wall.Parent=panel
-end
-
-local picker=nil
--- fundos do menu, do teclado PC MD e do painel do Special Edition
+-- liga/desliga fundos: somente no menu, o teclado PC MD fica sem wallpaper
 local function refreshWalls()
-    local kitty=specialEnabled and specialMode=="KITTY"
-    for _,info in ipairs({{main,11},{mobileKeyboard,10},{picker,11}}) do
-        local panel,radius=info[1],info[2]
-        if panel then
-            local old=panel:FindFirstChild("Wallpaper")
-            if old then old:Destroy() end
-            if kitty then paintKittyWallpaper(panel,panel.ZIndex,radius)
-            elseif wallsOn and panel~=picker then
-                if specialEnabled then paintSpecialWallpaper(panel,panel.ZIndex,radius)
-                else paintWallpaper(panel,currentThemeName,panel.ZIndex,radius) end
-            end
-        end
+    local old=main:FindFirstChild("Wallpaper")
+    if old then old:Destroy() end
+    if wallsOn then
+        if specialEnabled then paintSpecialWallpaper(main,main.ZIndex,11)
+        else paintWallpaper(main,currentThemeName,main.ZIndex,11) end
     end
-    local shown=wallsOn or kitty
-    for _,col in ipairs({selectCol,controlCol,themeCol}) do col.BackgroundTransparency=shown and (kitty and .3 or .22) or 0 end
-    local alpha=shown and (kitty and .22 or .14) or .04
-    mobileKeyboard:SetAttribute("KeyAlpha",alpha)
-    for _,b in ipairs(mobileKeyboardButtons) do b.BackgroundTransparency=alpha end
-    mobileTop.BackgroundTransparency=shown and .15 or 0
+    for _,col in ipairs({selectCol,controlCol,themeCol}) do col.BackgroundTransparency=wallsOn and .22 or 0 end
 end
 
 --==================================================
@@ -1037,72 +994,14 @@ end
 --==================================================
 -- SPECIAL EDITION: CICLO RGB PELA PALETA DOS 100 TEMAS
 --==================================================
+local specialMode="RGB"
+local picker
 local specialSaved={}
--- correntes em X com cadeado no botao ANIMATION
-local function setAnimationLock(locked)
-    local old=wallButton:FindFirstChild("Chains")
-    if old then old:Destroy() end
-    if not locked then return end
-    local z=wallButton.ZIndex+1
-    local holder=Instance.new("Frame"); holder.Name="Chains"; holder.Size=UDim2.fromScale(1,1)
-    holder.BackgroundTransparency=1; holder.ZIndex=z; holder.Parent=wallButton
-    local function piece(x,y,w,h,color,alpha,round,zz)
-        local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5)
-        f.Position=UDim2.fromScale(x,y); f.Size=UDim2.fromOffset(w,h)
-        f.BackgroundColor3=color; f.BackgroundTransparency=alpha; f.BorderSizePixel=0
-        f.ZIndex=zz; f.Parent=holder; corner(f,round); return f
-    end
-    for _,dir in ipairs({1,-1}) do
-        for i=0,8 do
-            local p=i/8
-            local link=piece(.04+p*.92,dir==1 and (.08+p*.84) or (.92-p*.84),12,6,rgb(0,0,0),1,3,z)
-            link.Rotation=17*dir
-            stroke(link,i%2==0 and rgb(220,225,232) or rgb(140,148,160),1.6)
-        end
-    end
-    local shackle=piece(.5,.36,9,11,rgb(0,0,0),1,5,z+1)
-    stroke(shackle,rgb(235,190,65),2)
-    local body=piece(.5,.62,15,12,rgb(244,194,95),0,3,z+2)
-    stroke(body,rgb(120,80,25),1)
-    piece(.5,.62,3,5,rgb(40,25,10),0,2,z+3)
-end
-
--- aviso no topo da tela, nas cores do tema MEDAL
-local function showToast()
-    local old=gui:FindFirstChild("MedalToast")
-    if old then old:Destroy() end
-    local m=themes.MEDAL
-    local toast=Instance.new("Frame"); toast.Name="MedalToast"; toast.AnchorPoint=Vector2.new(.5,0)
-    toast.Size=UDim2.fromOffset(340,76); toast.Position=UDim2.new(.5,0,0,-90)
-    toast.BackgroundColor3=m.Panel; toast.BackgroundTransparency=.04; toast.BorderSizePixel=0
-    toast.ZIndex=200; toast.Parent=gui; corner(toast,14); stroke(toast,m.Border,1.5)
-    local icon=Instance.new("TextLabel"); icon.Size=UDim2.fromOffset(46,46); icon.Position=UDim2.fromOffset(14,13)
-    icon.BackgroundColor3=m.Accent; icon.Text="M"; icon.TextColor3=m.MenuButtonText
-    icon.Font=Enum.Font.GothamBlack; icon.TextSize=26; icon.ZIndex=201; icon.Parent=toast; corner(icon,10)
-    local function line(text,y,h,size,color,font)
-        local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,-84,0,h); l.Position=UDim2.fromOffset(72,y)
-        l.BackgroundTransparency=1; l.Text=text; l.TextColor3=color; l.Font=font; l.TextSize=size
-        l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
-    end
-    line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
-    line("Você não pode usar esse recurso com esse tema em uso.",27,36,13,m.Text,Enum.Font.GothamBold)
-    local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
-    timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
-    tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
-    tween(timeBar,3.5,{Size=UDim2.new(0,0,0,3)},Enum.EasingStyle.Linear)
-    task.delay(3.6,function()
-        if not toast.Parent then return end
-        tween(toast,.3,{Position=UDim2.new(.5,0,0,-90)}).Completed:Wait()
-        toast:Destroy()
-    end)
-end
-
 local rgbEdges={}
 local function stopSpecial()
     if specialConnection then specialConnection:Disconnect(); specialConnection=nil end
     specialEnabled=false; special.Text="SPECIAL EDITION: OFF"
     specialCover.Visible=false
-    setAnimationLock(false)
     for _,e in ipairs(specialSaved) do
         for prop,value in pairs(e.old) do e.object[prop]=value end
     end
@@ -1112,26 +1011,26 @@ local function stopSpecial()
     refresh()
     applyTheme(previousTheme)
 end
-local function startKitty()
-    previousTheme=currentThemeName; specialEnabled=true; specialMode="KITTY"
-    special.Text="SPECIAL EDITION: ON"; specialCover.Visible=true
-    applyTheme("KITTY")
-    setAnimationLock(true)
-    if not kittyAsset() then warn("MEDAL: imagem do tema Kitty nao encontrada (kitty_wallpaper.png)") end
-end
 local function startSpecial()
     previousTheme=currentThemeName; specialEnabled=true; specialMode="RGB"
     special.Text="SPECIAL EDITION: ON"; specialCover.Visible=true
 
-    -- cores de todos os temas, em versao neon e ordenadas por matiz
-    local list={}
+    -- a cor original de cada um dos 100 temas; as escuras sao clareadas para dar contraste
+    local colorful,neutral={},{}
     for _,n in ipairs(themeNames) do
-        local h,sat,val=themes[n].Accent:ToHSV()
-        table.insert(list,{h=h,color=Color3.fromHSV(h,math.max(sat,.72),math.max(val,.95))})
+        local c=themes[n].Accent
+        local h,sat=c:ToHSV()
+        local lum=c.R*.299+c.G*.587+c.B*.114
+        if lum<.45 then c=c:Lerp(Color3.new(1,1,1),(.45-lum)/(1-lum)) end
+        if sat<.2 then table.insert(neutral,{key=lum,color=c})
+        else table.insert(colorful,{key=h,color=c}) end
     end
-    table.sort(list,function(a,b) return a.h<b.h end)
+    local function byKey(a,b) return a.key<b.key end
+    table.sort(colorful,byKey); table.sort(neutral,byKey)
     local palette={}
-    for _,item in ipairs(list) do table.insert(palette,item.color) end
+    for _,list in ipairs({colorful,neutral}) do
+        for _,item in ipairs(list) do table.insert(palette,item.color) end
+    end
     local total=#palette
 
     -- contorno neon nos botoes que nao tem borda
@@ -1165,7 +1064,7 @@ local function startSpecial()
     local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
     local elapsed=0
     specialConnection=RunService.RenderStepped:Connect(function(dt)
-        elapsed=(elapsed+dt*total/12)%total -- volta completa em 12 segundos
+        elapsed=(elapsed+dt*total/22)%total -- volta completa em 22 segundos
         specialStep=elapsed
         local cam=Workspace.CurrentCamera
         local width=cam and cam.ViewportSize.X or 800
@@ -1173,13 +1072,13 @@ local function startSpecial()
         local function wave(o)
             local target=o:IsA("UIStroke") and o.Parent or o
             local x=(target and target:IsA("GuiObject")) and target.AbsolutePosition.X/width or 0
-            local pos=(elapsed-x*total*.6)%total
+            local pos=(elapsed-x*total*.3)%total
             local base=math.floor(pos)
             return palette[base+1]:Lerp(palette[(base+1)%total+1],pos-base)
         end
         local function paintButton(o)
             local c=wave(o)
-            o.BackgroundColor3=rgb(12,12,18):Lerp(c,.16); o.TextColor3=c:Lerp(white,.45)
+            o.BackgroundColor3=rgb(10,10,15):Lerp(c,.12); o.TextColor3=c:Lerp(white,.45)
         end
         for _,e in ipairs(objects) do
             local o=e.object
@@ -1218,8 +1117,7 @@ local function pickerButton(text,x,y,w,h,color)
 end
 local pickerTop=pickerButton("SPECIAL EDITION",6,6,250,28,rgb(40,30,18))
 local pickerClose=pickerButton("X",262,6,32,28,rgb(145,42,52))
-local rgbButton=pickerButton("RGB",6,40,141,30,rgb(115,82,190))
-local kittyButton=pickerButton("Kitty",153,40,141,30,rgb(255,184,208))
+local rgbButton=pickerButton("RGB",6,40,288,30,rgb(115,82,190))
 local offButton=pickerButton("DESLIGAR",6,76,288,30,rgb(60,60,70))
 do
     local active,start,origin
@@ -1241,16 +1139,14 @@ local function choose(mode)
         if specialMode==mode then return end
         stopSpecial()
     end
-    if mode=="RGB" then startSpecial() else startKitty() end
+    startSpecial()
 end
 track(rgbButton.MouseButton1Click:Connect(function() choose("RGB") end))
-track(kittyButton.MouseButton1Click:Connect(function() choose("KITTY") end))
 track(offButton.MouseButton1Click:Connect(function() if specialEnabled then stopSpecial() end end))
 track(pickerClose.MouseButton1Click:Connect(function() picker.Visible=false end))
 track(hide.MouseButton1Click:Connect(function() picker.Visible=false end))
 
 track(wallButton.MouseButton1Click:Connect(function()
-    if specialEnabled and specialMode=="KITTY" then showToast(); return end
     wallsOn=not wallsOn
     wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
     refreshWalls()
@@ -1350,4 +1246,4 @@ gui.Destroying:Connect(function()
     for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
 end)
 
-print("MEDAL KEYBOARD V21.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
+print("MEDAL KEYBOARD V21.1 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
