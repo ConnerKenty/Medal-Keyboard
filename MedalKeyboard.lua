@@ -360,7 +360,7 @@ for _,k in ipairs(keys) do
         b.BackgroundColor3=selected[k] and (theme.SelectedKey or theme.Accent) or theme.Key
     end))
 end
-local all=button(selectCol,"VIRTUAL KYB",91,29); all.Position=UDim2.fromOffset(7,181)
+local all=button(selectCol,"KEYBOARD",91,29); all.Position=UDim2.fromOffset(7,181)
 local none=button(selectCol,"SELECT NONE",91,29); none.Position=UDim2.fromOffset(107,181)
 local function clearSelection()
     selected={}; refresh()
@@ -561,8 +561,10 @@ do
     local render
     -- esticar teclado e chat
     local kbWidth,rowH,rowCount=650,40,5
-    local chatMode,chatText,chatShift,chatCaps=false,"",false,false
-    local chatBar,handles=nil,{}
+    local chatMode,handles=false,{}
+    -- teclado de celular (aparece quando o chat do Roblox é aberto)
+    local phone,chatBox,dismissed=false,nil,false
+    local page,shift,caps,lastShift="ABC",false,false,0
 
     local mobileScale=Instance.new("UIScale"); mobileScale.Parent=mobileKeyboard
     local function fit()
@@ -633,16 +635,10 @@ do
     local wide={Esc=1.05,Del=1.05,Tab=1.15,Enter=1.35,Caps=1.25,Clr=1.15,Shift=1.35,Ctrl=1.15}
 
     local function applySize()
-        local top=chatMode and 77 or 47
         for n,r in ipairs(rows) do
-            r.Size=UDim2.new(1,-12,0,rowH); r.Position=UDim2.fromOffset(6,top+(n-1)*(rowH+3))
+            r.Size=UDim2.new(1,-12,0,rowH); r.Position=UDim2.fromOffset(6,47+(n-1)*(rowH+3))
         end
-        mobileKeyboard.Size=UDim2.fromOffset(kbWidth,top+rowCount*(rowH+3)+3)
-    end
-    local function paintChat()
-        if not chatBar then return end
-        chatBar.Visible=chatMode
-        chatBar.Text=chatText=="" and "Digite e toque em Enter para enviar" or chatText
+        mobileKeyboard.Size=UDim2.fromOffset(kbWidth,47+rowCount*(rowH+3)+3)
     end
     local function sendChat(message)
         task.spawn(function()
@@ -660,25 +656,137 @@ do
             if not ok then showToast("Não foi possível enviar a mensagem no chat.") end
         end)
     end
-    local function typeChat(text)
-        if text=="Clr" or text=="Del" then
-            local last=utf8.offset(chatText,-1)
-            if last then chatText=chatText:sub(1,last-1) end
-        elseif text=="Esc" then chatText=""
-        elseif text=="Enter" then
-            if chatText:match("%S") then sendChat(chatText); chatText="" end
-        elseif text=="Shift" then chatShift=not chatShift; render(); return
-        elseif text=="Caps" then chatCaps=not chatCaps; render(); return
-        else
-            local add=text=="Space" and " " or text
-            local letter=add:match("^%a$")~=nil
-            if letter and chatShift==chatCaps then add=add:lower() end
-            local ignored=names[text] and text~="Space"
-            if ignored or text:match("^F%d+$") then return end
-            if (utf8.len(chatText) or 0)<200 then chatText=chatText..add end
-            if chatShift and letter then chatShift=false; render() end
+    local function write(action)
+        if not chatBox or not chatBox.Parent then return end
+        local value=chatBox.Text
+        if action=="back" then
+            local last=utf8.offset(value,-1)
+            if last then chatBox.Text=value:sub(1,last-1) end
+        elseif action=="enter" then
+            if value:match("%S") then sendChat(value); chatBox.Text="" end
+        elseif (utf8.len(value) or 0)<200 then
+            chatBox.Text=value..action
         end
-        paintChat()
+    end
+    local function phoneTap(text)
+        if text=="?123" then page="SYM1"
+        elseif text=="=\\<" then page="SYM2"
+        elseif text=="ABC" then page="ABC"
+        elseif text=="12\n34" then page="NUM"
+        elseif text=="!?#" then page="SYM1"
+        elseif text=="☺" then page=page=="EMOJI" and "ABC" or "EMOJI"
+        elseif text=="⇧" or text=="⬆" then
+            -- dois toques seguidos travam as maiúsculas
+            local now=os.clock()
+            if caps then caps,shift=false,false
+            elseif shift and now-lastShift<.4 then caps=true
+            else shift=not shift end
+            lastShift=now
+        elseif text=="⌫" then write("back"); return
+        elseif text=="↵" then write("enter"); return
+        else
+            write((text=="space" or text=="␣") and " " or text)
+            if shift and not caps and text:match("^%a$") then shift=false else return end
+        end
+        render()
+    end
+
+    local function phoneKey(row,label,x,w,y,h,special,pill,hint)
+        local b=Instance.new("TextButton")
+        b.Position=UDim2.new(x,2,y,0); b.Size=UDim2.new(w,-4,h,y>0 and -2 or 0)
+        b.BackgroundColor3=special and theme.Key:Lerp(theme.Accent,.25) or theme.Key
+        b.Text=label=="space" and "" or label; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamMedium
+        b.TextSize=(label:match("^%a$") or label:match("^%d$")) and 18 or 14
+        b.BorderSizePixel=0; b.AutoButtonColor=true
+        b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
+        b.ZIndex=4; b.Parent=row; corner(b,pill and 20 or 7)
+        if hint then
+            local l=Instance.new("TextLabel"); l.Size=UDim2.fromOffset(12,12); l.Position=UDim2.new(1,-14,0,2)
+            l.BackgroundTransparency=1; l.Text=hint; l.TextColor3=theme.KeyText; l.Font=Enum.Font.Gotham
+            l.TextSize=9; l.ZIndex=5; l.Parent=b
+        end
+        table.insert(mobileKeyboardButtons,b)
+        track(b.Activated:Connect(function() phoneTap(label) end))
+    end
+
+    local function renderPhone()
+        local function newRow()
+            local row=Instance.new("Frame"); row.BackgroundTransparency=1; row.ZIndex=3; row.Parent=mobileKeyboard
+            table.insert(rows,row); return row
+        end
+        -- linha: lista de {texto, largura, especial, pílula, número pequeno}
+        local function fill(items,margin)
+            local row,total=newRow(),(margin or 0)*2
+            for _,k in ipairs(items) do total=total+(k[2] or 1) end
+            local x=margin or 0
+            for _,k in ipairs(items) do
+                local w=k[2] or 1
+                phoneKey(row,k[1],x/total,w/total,0,1,k[3],k[4],k[5])
+                x=x+w
+            end
+        end
+        local function plain(list)
+            local items={}
+            for _,t in ipairs(list) do table.insert(items,{t}) end
+            return items
+        end
+        local function third(left,list)
+            local items=plain(list)
+            table.insert(items,1,{left,1.4,true}); table.insert(items,{"⌫",1.4,true})
+            fill(items)
+        end
+        rowCount=4
+        if page=="ABC" then
+            local up=shift or caps
+            local function letters(word,numbers)
+                local items={}
+                for i=1,#word do
+                    local c=word:sub(i,i)
+                    table.insert(items,{up and c:upper() or c,1,false,false,numbers and tostring(i%10)})
+                end
+                return items
+            end
+            fill(letters("qwertyuiop",true))
+            fill(letters("asdfghjkl"),.5)
+            local items=letters("zxcvbnm")
+            table.insert(items,1,{up and "⬆" or "⇧",1.5,true}); table.insert(items,{"⌫",1.5,true})
+            fill(items)
+            fill({{"?123",1.5,true,true},{",",1,true},{"☺"},{"space",4},{".",1,true},{"↵",1.5,true,true}})
+        elseif page=="SYM1" then
+            fill(plain({"1","2","3","4","5","6","7","8","9","0"}))
+            fill(plain({"@","#","$","_","&","-","+","(",")","/"}))
+            third("=\\<",{"*",'"',"'",":",";","!","?"})
+            fill({{"ABC",1.5,true,true},{",",1,true},{"12\n34"},{"space",4},{".",1,true},{"↵",1.5,true,true}})
+        elseif page=="SYM2" then
+            fill(plain({"~","`","|","•","√","π","÷","×","§","Δ"}))
+            fill(plain({"£","¢","€","¥","^","°","=","{","}","\\"}))
+            third("?123",{"%","©","®","™","✓","[","]"})
+            fill({{"ABC",1.5,true,true},{"<",1,true},{"12\n34"},{"space",4},{">",1,true},{"↵",1.5,true,true}})
+        elseif page=="EMOJI" then
+            fill(plain({"😀","😂","🤣","😊","😍","😘","😎","🤔"}))
+            fill(plain({"😢","😭","😡","😱","🥺","😴","🙄","😅"}))
+            fill(plain({"👍","👎","👏","🙏","❤","💔","🔥","✨"}))
+            fill({{"ABC",1.5,true,true},{"space",5},{"⌫",1.5,true},{"↵",1.5,true,true}})
+        else
+            -- teclado numérico: coluna de operações ocupa as três primeiras linhas
+            for n,list in ipairs({{"1","2","3","%"},{"4","5","6","␣"},{"7","8","9","⌫"}}) do
+                local row=newRow()
+                for i,t in ipairs(list) do
+                    local w=i<4 and .233 or .15
+                    phoneKey(row,t,.15+(i-1)*.233,w,0,1,i==4)
+                end
+                if n==1 then
+                    for j,t in ipairs({"+","-","*","/"}) do
+                        -- altura em múltiplos da linha (3 linhas divididas em 4)
+                        phoneKey(row,t,0,.15,(j-1)*.76,.76,true)
+                    end
+                end
+            end
+            fill({{"ABC",1.5,true,true},{",",1,true},{"!?#",1.3},{"0",2.4},{"=",1.3},{".",1,true},{"↵",1.5,true,true}})
+        end
+        applySize()
+        mobileTitle.Text="CHAT"
+        fit()
     end
 
     local function send(text)
@@ -702,7 +810,6 @@ do
         b.Size=UDim2.new(weight/total,-4,1,0); b.LayoutOrder=order
         local isMode=text=="Fn" or text=="?123" or text=="ABC" or text=="=\\<"
         local on=(text=="Fn" and fnEnabled) or (isMode and text~="Fn" and mode~="ABC")
-            or (chatMode and ((text=="Shift" and chatShift) or (text=="Caps" and chatCaps)))
         b.BackgroundColor3=on and (theme.SelectedKey or theme.Accent) or theme.Key
         b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
         b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
@@ -727,7 +834,6 @@ do
                     if h.button.Visible and i.Position.X>=p.X and i.Position.X<=p.X+z.X
                         and i.Position.Y>=p.Y and i.Position.Y<=p.Y+z.Y then return end
                 end
-                if chatMode then typeChat(text); return end
                 local key=names[text] or text
                 if mode=="ABC" and keyCodes[key] then
                     -- segura a tecla enquanto o dedo estiver nela
@@ -745,6 +851,7 @@ do
         releaseAll()
         for _,r in ipairs(rows) do r:Destroy() end
         rows={}; table.clear(mobileKeyboardButtons)
+        if phone then renderPhone(); return end
 
         local layout
         if mode=="ABC" then
@@ -774,8 +881,6 @@ do
             }
         end
 
-        -- no chat, a tela de símbolos ganha o ponto final
-        if chatMode and mode~="ABC" then table.insert(layout[#layout],3,".") end
         rowCount=#layout
 
         for n,items in ipairs(layout) do
@@ -793,7 +898,7 @@ do
             for i,t in ipairs(items) do makeKey(row,t,wide[t] or 1,total,i) end
         end
 
-        applySize(); paintChat()
+        applySize()
         local tag=mode
         if mode=="ABC" and fnEnabled then tag="ABC + Fn" end
         mobileTitle.Text="⌨  PC MD ["..tag.."]"
@@ -810,29 +915,17 @@ do
     end
     mobileTitle.Size=UDim2.new(1,-205,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
     local chatButton=toolButton(-193,"")
-    local sideButton=toolButton(-145,"‹ ›")
-    local tallButton=toolButton(-97,"^")
+    local sideButton=toolButton(-145,"< >")
+    local tallButton=toolButton(-97,"^\nv")
+    tallButton.TextSize=12; tallButton.LineHeight=.8
 
-    -- ícone: celular com teclado qwerty deslizante
+    -- ícone: quatro quadrados
     local iconParts={}
-    local function part(x,y,w,h,r,outline)
-        local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(w,h)
-        f.BorderSizePixel=0; f.ZIndex=6; f.Parent=chatButton; corner(f,r)
-        if outline then
-            f.BackgroundTransparency=1
-            table.insert(iconParts,{stroke(f,Color3.new(1,1,1),1.4),"Color"})
-        else table.insert(iconParts,{f,"BackgroundColor3"}) end
+    for _,p in ipairs({{12,5},{22,5},{12,15},{22,15}}) do
+        local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(p[1],p[2]); f.Size=UDim2.fromOffset(8,8)
+        f.BorderSizePixel=0; f.ZIndex=6; f.Parent=chatButton; corner(f,2)
+        table.insert(iconParts,{f,"BackgroundColor3"})
     end
-    part(11,3,20,12,3,true); part(14,6,14,6,1)
-    part(9,18,24,9,2,true)
-    for i=0,4 do part(12+i*4,20,2,2,1) end
-    part(15,24,12,1,0)
-
-    chatBar=Instance.new("TextLabel"); chatBar.Name="KbTool"
-    chatBar.Size=UDim2.new(1,-12,0,27); chatBar.Position=UDim2.fromOffset(6,46)
-    chatBar.Font=Enum.Font.GothamMedium; chatBar.TextSize=13; chatBar.BorderSizePixel=0
-    chatBar.TextTruncate=Enum.TextTruncate.AtEnd; chatBar.ZIndex=4; chatBar.Visible=false
-    chatBar.Parent=mobileKeyboard; corner(chatBar,7)
 
     local function handle(kind,symbol,position,size)
         local b=Instance.new("TextButton"); b.Name="KbTool"
@@ -861,13 +954,16 @@ do
         local o=drag.origin
         if drag.kind=="left" or drag.kind=="right" then
             local sign=drag.kind=="left" and -1 or 1
-            kbWidth=math.floor(math.clamp(drag.width+sign*d.X/scale,420,1000))
+            local widest=math.max(650,Workspace.CurrentCamera.ViewportSize.X/scale)
+            kbWidth=math.floor(math.clamp(drag.width+sign*d.X/scale,260,widest))
             if drag.kind=="left" then
                 mobileKeyboard.Position=UDim2.new(o.X.Scale,o.X.Offset+(drag.width-kbWidth)*scale,o.Y.Scale,o.Y.Offset)
             end
         else
             local sign=drag.kind=="top" and -1 or 1
-            rowH=math.floor(math.clamp(drag.row+sign*d.Y/scale/rowCount,26,80))
+            local view=Workspace.CurrentCamera.ViewportSize
+            local tallest=math.max(60,(view.Y/scale-50)/rowCount-3)
+            rowH=math.floor(math.clamp(drag.row+sign*d.Y/scale/rowCount,14,tallest))
             if drag.kind=="top" then
                 mobileKeyboard.Position=UDim2.new(o.X.Scale,o.X.Offset,o.Y.Scale,o.Y.Offset-(rowH-drag.row)*rowCount*scale)
             end
@@ -885,10 +981,72 @@ do
     end
     track(sideButton.Activated:Connect(function() toggleHandles("left","right") end))
     track(tallButton.Activated:Connect(function() toggleHandles("top","bottom") end))
+    -- troca entre o teclado de PC e o de celular
+    local keyboardWasOpen=false
+    local function setPhone(on)
+        if phone==on then return end
+        phone=on
+        if on then
+            keyboardWasOpen=mobileKeyboard.Visible
+            page,shift,caps="ABC",false,false
+            render(); mobileKeyboard.Visible=true; board.Visible=false
+        else
+            chatBox=nil; render()
+            mobileKeyboard.Visible=keyboardWasOpen; board.Visible=not keyboardWasOpen
+        end
+    end
     track(chatButton.Activated:Connect(function()
-        chatMode=not chatMode; chatShift,chatCaps=false,false
-        render()
-        if chatMode then showToast("Chat keyboard ativo") end
+        chatMode=not chatMode; dismissed=false
+        if chatMode then showToast("Chat keyboard ativo") else setPhone(false) end
+    end))
+
+    -- observa a caixa de digitação do chat do Roblox
+    local boxes={}
+    local function watchBox(box)
+        if not box:IsA("TextBox") then return end
+        boxes[box]=true
+        track(box.Focused:Connect(function()
+            if not chatMode then return end
+            chatBox=box; dismissed=false
+            -- fecha o teclado do próprio celular
+            task.defer(function() box:ReleaseFocus() end)
+            setPhone(true)
+        end))
+    end
+    local function watchRoot(root)
+        if not root then return end
+        for _,o in ipairs(root:GetDescendants()) do watchBox(o) end
+        track(root.DescendantAdded:Connect(watchBox))
+    end
+    task.spawn(function()
+        pcall(function()
+            watchRoot(game:GetService("CoreGui"):WaitForChild("ExperienceChat",10))
+        end)
+    end)
+    task.spawn(function()
+        pcall(function()
+            local playerGui=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui",10)
+            watchRoot(playerGui:WaitForChild("Chat",10))
+        end)
+    end)
+    local function onScreen(o)
+        while o do
+            if o:IsA("GuiObject") and not o.Visible then return false end
+            if o:IsA("LayerCollector") then return o.Enabled end
+            o=o.Parent
+        end
+        return false
+    end
+    -- chat aberto = teclado de celular; chat fechado = teclado de PC
+    track(RunService.Heartbeat:Connect(function()
+        if not chatMode then return end
+        local open
+        for box in pairs(boxes) do
+            if not box.Parent then boxes[box]=nil
+            elseif onScreen(box) then open=box end
+        end
+        if not open then dismissed=false; setPhone(false)
+        elseif not dismissed then chatBox=open; setPhone(true) end
     end))
 
     -- cores acompanham o tema (inclusive o RGB)
@@ -897,15 +1055,20 @@ do
         local accent=(specialEnabled and specialMode=="RGB") and specialColor(0) or theme.Accent
         local function symbolOn(c) return (c.R*.299+c.G*.587+c.B*.114)>.72 and Color3.fromRGB(20,20,25) or Color3.new(1,1,1) end
         for _,b in ipairs({chatButton,sideButton,tallButton}) do
-            local bg=(b==chatButton and chatMode) and accent or theme.Key
+            local active=(b==chatButton and chatMode)
+            for _,h in ipairs(handles) do
+                local side=h.kind=="left" or h.kind=="right"
+                if h.button.Visible and b==(side and sideButton or tallButton) then active=true end
+            end
+            local bg=active and accent or theme.Key
             b.BackgroundColor3=bg; b.TextColor3=symbolOn(bg)
         end
         for _,v in ipairs(iconParts) do v[1][v[2]]=symbolOn(chatButton.BackgroundColor3) end
         for _,h in ipairs(handles) do h.button.BackgroundColor3=accent; h.button.TextColor3=symbolOn(accent) end
-        chatBar.BackgroundColor3=theme.Section; chatBar.TextColor3=theme.Text
     end))
 
     showMobileKeyboard=function(visible)
+        phone,chatBox,dismissed=false,nil,not visible
         releaseAll()
         if visible then render() end
         mobileKeyboard.Visible=visible
