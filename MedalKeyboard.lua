@@ -1,5 +1,5 @@
 --==================================================
--- MEDAL KEYBOARD V26.0
+-- MEDAL KEYBOARD V28.0
 -- DEVELOPED BY VHS | DELTA EXECUTOR | MOBILE
 -- 17 ORIGINAL THEMES + 83 CUSTOM THEMES = 100
 -- SPECIAL EDITION: PALETA DOS 100 TEMAS
@@ -20,7 +20,7 @@ pcall(function()
         "MedalKeyboardV15","MedalKeyboardV16","MedalKeyboardV16_1",
         "MedalKeyboardV17","MedalKeyboardV18","MedalKeyboardV18_3",
         "MedalKeyboardV19", "MedalKeyboardV19_1", "MedalKeyboardV19_2", "MedalKeyboardV19_3",
-        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25","MedalKeyboardV26"
+        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25","MedalKeyboardV26","MedalKeyboardV27","MedalKeyboardV28"
     }) do
         local old = CoreGui:FindFirstChild(name)
         if old then old:Destroy() end
@@ -28,7 +28,7 @@ pcall(function()
 end)
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "MedalKeyboardV26"
+gui.Name = "MedalKeyboardV28"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 999
 gui.IgnoreGuiInset = true
@@ -928,7 +928,7 @@ local function paintSpecialWallpaper(panel,z,radius)
 end
 
 -- fundos do menu, do teclado PC MD e do painel secreto
-local picker
+local picker,stylePicker
 local paintThemed
 local function refreshWalls()
     for _,info in ipairs({{main,11},{mobileKeyboard,10},{picker,11}}) do
@@ -994,6 +994,7 @@ local function applyTheme(name)
     mobileKeyboard.BackgroundColor3=theme.Panel
     mobileStroke.Color=theme.Border
     if picker then picker.BackgroundColor3=theme.Panel end
+    if stylePicker then stylePicker() end
     mobileTop.BackgroundColor3=theme.Section
     mobileTitle.TextColor3=theme.Text
     mobileGrip.BackgroundColor3=theme.Accent
@@ -1174,11 +1175,25 @@ local function sample(list,pos)
     return list[base+1]:Lerp(list[(base+1)%#list+1],f*f*(3-2*f))
 end
 
+-- RGB antigo (V18.3): destaque de cada tema, na ordem da lista
+local function oldPalette()
+    local list={}
+    for _,n in ipairs(themeNames) do table.insert(list,themes[n].Accent) end
+    return list
+end
+local function oldColor(list,pos)
+    local total=#list
+    local base=math.floor(pos)
+    local index=(base%total)+1
+    local nextIndex=(index%total)+1
+    return list[index]:Lerp(list[nextIndex],pos-base)
+end
+
 local function startEngine(mode)
     previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
     special.Text="SURPRISE GIFT: ON"; specialCover.Visible=true
     local isRGB=mode=="RGB"
-    local palette=isRGB and buildPalette() or shadesOf(mode)
+    local palette=isRGB and oldPalette() or shadesOf(mode)
     if isRGB then specialPalette=palette; refreshWalls() else applyTheme(mode) end
     local objects=collectSpecial()
     local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
@@ -1208,6 +1223,48 @@ local function startEngine(mode)
     local clock=0
     specialConnection=RunService.RenderStepped:Connect(function(dt)
         clock=clock+dt
+        if isRGB then
+            local total=#palette
+            local step=(clock*1.35)%total
+            specialStep=step
+            local black=Color3.new(0,0,0)
+            local function glassButton(o,c,dark)
+                o.BackgroundColor3=c:Lerp(black,dark)
+                o.BackgroundTransparency=.6
+                o.TextStrokeColor3=black; o.TextStrokeTransparency=.55
+            end
+            for i,e in ipairs(objects) do
+                local o=e.object
+                if o and o.Parent then
+                    local c=oldColor(palette,step+(i-1)*.12)
+                    if e.kind=="stroke" then o.Color=c; o.Thickness=1.6; o.Transparency=.05
+                    elseif e.kind=="button" then glassButton(o,c,.78); o.TextColor3=c
+                    elseif e.kind=="label" then o.TextColor3=c
+                    else o.BackgroundColor3=c:Lerp(black,.90) end
+                end
+            end
+            for i,k in ipairs(keys) do
+                local o=keyObjects[k]
+                if o and o.Parent then
+                    local c=oldColor(palette,step+(i-1)*.22)
+                    glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
+                    for _,child in ipairs(o:GetChildren()) do
+                        if child:IsA("UIStroke") then child.Color=c; child.Thickness=2; child.Transparency=0 end
+                    end
+                end
+            end
+            for i,o in ipairs(mobileKeyboardButtons) do
+                local c=oldColor(palette,step+(i-1)*.22)
+                glassButton(o,c,.72); o.TextColor3=Color3.new(1,1,1)
+                local edge=o:FindFirstChildWhichIsA("UIStroke")
+                if edge then edge.Color=c end
+            end
+            local c=oldColor(palette,step)
+            themeScroll.ScrollBarImageColor3=c
+            reopenStroke.Color=c; orbitStroke.Color=c; reopen.BackgroundColor3=c:Lerp(black,.35)
+            styleCover(c:Lerp(black,.9),c,c:Lerp(Color3.new(1,1,1),.4),c)
+            return
+        end
         local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
         -- onda lenta da esquerda para a direita, como em PC gamer
         local base=isRGB and clock*#palette/70 or clock*.55
@@ -1506,7 +1563,7 @@ local function pickerButton(text,x,y,w,h,color)
     b.ZIndex=7; b.Parent=picker; corner(b,8); return b
 end
 local pickerTop=pickerButton("SPECIAL EDITION",6,6,450,28,rgb(40,30,18))
-local pickerClose=pickerButton("❌",462,6,32,28,rgb(145,42,52)); pickerClose.Name="RGBOption"
+local pickerClose=pickerButton("❌",462,6,32,28,rgb(145,42,52)); 
 track(pickerClose.MouseButton1Click:Connect(function() picker.Visible=false end))
 local options={
     {"RGB","RGB"},{"Cute","CUTE"},{"Gothic City","GOTHIC CITY"},{"Vampire","VAMPIRE"},{"Matrix","MATRIX"},
@@ -1517,6 +1574,17 @@ for i,item in ipairs(options) do
     b.Name="RGBOption"; optionButtons[item[2]]=b
 end
 local customButton=pickerButton("CUSTOM",6,104,488,26,rgb(60,60,70)) -- em breve
+-- o painel inteiro acompanha as cores do tema em uso
+stylePicker=function()
+    picker.BackgroundColor3=theme.Panel
+    local edge=picker:FindFirstChildWhichIsA("UIStroke")
+    if edge then edge.Color=theme.Border end
+    pickerTop.BackgroundColor3=theme.Section; pickerTop.TextColor3=theme.Accent
+    for _,b in ipairs({pickerClose,customButton}) do
+        b.BackgroundColor3=theme.Key; b.TextColor3=theme.KeyText
+    end
+end
+stylePicker()
 customButton.BackgroundTransparency=.45
 track(customButton.MouseButton1Click:Connect(function() showToast("Coming soon! Em breve.") end))
 -- cada botao mostra o RGB do proprio tema
@@ -1524,12 +1592,12 @@ do
     local list={}
     for mode,b in pairs(optionButtons) do
         table.insert(list,{mode=mode,b=b,edge=stroke(b,rgb(255,255,255),2),
-            colors=mode=="RGB" and buildPalette() or shadesOf(mode)})
+            colors=mode=="RGB" and oldPalette() or shadesOf(mode)})
     end
     track(RunService.RenderStepped:Connect(function()
         if not picker.Visible then return end
         for _,item in ipairs(list) do
-            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and #item.colors/45 or .6))
+            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and 1.35 or .6))
             item.edge.Color=c
             item.b.BackgroundTransparency=specialEnabled and .55 or .35
             local glass=true
@@ -1853,4 +1921,4 @@ gui.Destroying:Connect(function()
     for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
 end)
 
-print("MEDAL KEYBOARD V26.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
+print("MEDAL KEYBOARD V28.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
