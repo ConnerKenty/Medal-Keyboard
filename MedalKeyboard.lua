@@ -1,5 +1,5 @@
 --==================================================
--- MEDAL KEYBOARD V25.0
+-- MEDAL KEYBOARD V26.0
 -- DEVELOPED BY VHS | DELTA EXECUTOR | MOBILE
 -- 17 ORIGINAL THEMES + 83 CUSTOM THEMES = 100
 -- SPECIAL EDITION: PALETA DOS 100 TEMAS
@@ -20,7 +20,7 @@ pcall(function()
         "MedalKeyboardV15","MedalKeyboardV16","MedalKeyboardV16_1",
         "MedalKeyboardV17","MedalKeyboardV18","MedalKeyboardV18_3",
         "MedalKeyboardV19", "MedalKeyboardV19_1", "MedalKeyboardV19_2", "MedalKeyboardV19_3",
-        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25"
+        "MedalKeyboardV19_4","MedalKeyboardV19_5","MedalKeyboardV19_6","MedalKeyboardV19_7","MedalKeyboardV19_8","MedalKeyboardV19_9","MedalKeyboardV20","MedalKeyboardV21","MedalKeyboardV22","MedalKeyboardV23","MedalKeyboardV24","MedalKeyboardV25","MedalKeyboardV26"
     }) do
         local old = CoreGui:FindFirstChild(name)
         if old then old:Destroy() end
@@ -28,7 +28,7 @@ pcall(function()
 end)
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "MedalKeyboardV25"
+gui.Name = "MedalKeyboardV26"
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 999
 gui.IgnoreGuiInset = true
@@ -429,7 +429,7 @@ for i,n in ipairs(themeNames) do
     local outline=stroke(b,rgb(90,90,90),1); outline.Transparency=1; themeButtonStrokes[n]=outline
 end
 local hide=button(controlCol,"HIDE MENU",191,27); hide.Position=UDim2.fromOffset(7,199)
-local special=button(themeCol,"Surprise gift",198,27); special.Position=UDim2.fromOffset(7,190)
+local special=button(themeCol,"SURPRISE GIFT: OFF",198,27); special.Position=UDim2.fromOffset(7,190)
 
 -- Bloqueio visual da lista durante Special Edition
 local specialCover=Instance.new("Frame"); specialCover.Name="SpecialEditionCover"
@@ -1084,7 +1084,7 @@ local function styleCover(bg,accent,light,text)
 end
 local function stopSpecial()
     if specialConnection then specialConnection:Disconnect(); specialConnection=nil end
-    specialEnabled=false; special.Text="Surprise gift"
+    specialEnabled=false; special.Text="SURPRISE GIFT: OFF"
     specialCover.Visible=false
     setAnimationLock(false)
     wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
@@ -1163,9 +1163,9 @@ end
 
 local function shadesOf(name)
     local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
-    if name=="CUTE" then return {rgb(255,214,232),rgb(255,188,218),rgb(255,158,202),rgb(250,180,222),rgb(255,198,212)} end
+    if name=="CUTE" then return {rgb(255,228,240),rgb(255,110,175),rgb(255,190,220),rgb(232,120,214),rgb(255,145,170)} end
     local a=themes[name].Accent
-    return {a:Lerp(black,.18),a,a:Lerp(white,.28),a}
+    return {a:Lerp(black,.6),a,a:Lerp(white,.65),a}
 end
 local function sample(list,pos)
     pos=pos%#list
@@ -1176,7 +1176,7 @@ end
 
 local function startEngine(mode)
     previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
-    special.Text="Surprise gift"; specialCover.Visible=true
+    special.Text="SURPRISE GIFT: ON"; specialCover.Visible=true
     local isRGB=mode=="RGB"
     local palette=isRGB and buildPalette() or shadesOf(mode)
     if isRGB then specialPalette=palette; refreshWalls() else applyTheme(mode) end
@@ -1210,8 +1210,8 @@ local function startEngine(mode)
         clock=clock+dt
         local width=Workspace.CurrentCamera and Workspace.CurrentCamera.ViewportSize.X or 800
         -- onda lenta da esquerda para a direita, como em PC gamer
-        local base=isRGB and clock*#palette/110 or clock*.2
-        local span=isRGB and #palette*.12 or .8
+        local base=isRGB and clock*#palette/70 or clock*.55
+        local span=isRGB and #palette*.12 or 1.6
         if isRGB then specialStep=base%#palette end
         local function wave(o)
             local target=o:IsA("UIStroke") and o.Parent or o
@@ -1227,7 +1227,7 @@ local function startEngine(mode)
             elseif duo then
                 if rightSide(o) then o.BackgroundColor3=c:Lerp(white,.4); o.TextColor3=night
                 else o.BackgroundColor3=night:Lerp(c,.1); o.TextColor3=c:Lerp(white,.25) end
-            else o.BackgroundColor3=rgb(8,8,12):Lerp(c,.18); o.TextColor3=c:Lerp(white,.55) end
+            else o.BackgroundColor3=rgb(8,8,12):Lerp(c,isRGB and .2 or .62); o.TextColor3=isRGB and c:Lerp(white,.55) or white end
         end
         local function edgeColor(o)
             if cute then return rgb(232,84,148):Lerp(wave(o),.35) end
@@ -1237,7 +1237,7 @@ local function startEngine(mode)
         for _,e in ipairs(objects) do
             local o=e.object
             if o and o.Parent then
-                if e.kind=="stroke" then o.Color=edgeColor(o); o.Thickness=1.6; o.Transparency=0
+                if e.kind=="stroke" then o.Color=edgeColor(o); o.Thickness=isRGB and 1.6 or 2.4; o.Transparency=0
                 elseif e.kind=="button" then styleButton(o)
                 elseif e.kind=="label" then
                     if cute then o.TextColor3=rgb(140,30,84)
@@ -1247,7 +1247,7 @@ local function startEngine(mode)
                     local root=o==main or o==mobileKeyboard or o==picker
                     if duo then o.BackgroundColor3=split[o] and white or (rightSide(o) and pink or night)
                     elseif cute then o.BackgroundColor3=white:Lerp(wave(o),root and .55 or .3)
-                    else o.BackgroundColor3=wave(o):Lerp(black,root and (isRGB and .65 or .82) or .8) end
+                    else o.BackgroundColor3=wave(o):Lerp(black,isRGB and (root and .65 or .8) or (root and .55 or .45)) end
                 end
             end
         end
@@ -1505,7 +1505,9 @@ local function pickerButton(text,x,y,w,h,color)
     b.Font=Enum.Font.GothamBold; b.TextSize=12; b.BorderSizePixel=0
     b.ZIndex=7; b.Parent=picker; corner(b,8); return b
 end
-local pickerTop=pickerButton("SPECIAL EDITION",6,6,488,28,rgb(40,30,18))
+local pickerTop=pickerButton("SPECIAL EDITION",6,6,450,28,rgb(40,30,18))
+local pickerClose=pickerButton("❌",462,6,32,28,rgb(145,42,52)); pickerClose.Name="RGBOption"
+track(pickerClose.MouseButton1Click:Connect(function() picker.Visible=false end))
 local options={
     {"RGB","RGB"},{"Cute","CUTE"},{"Gothic City","GOTHIC CITY"},{"Vampire","VAMPIRE"},{"Matrix","MATRIX"},
     {"Pink Night","PINK NIGHT"},{"Synthwave","SYNTHWAVE"},{"Thunder","THUNDER"},{"Forest","FOREST_NIGHT"},{"Royal","ROYAL"}}
@@ -1514,7 +1516,7 @@ for i,item in ipairs(options) do
     local b=pickerButton(item[1],6+((i-1)%5)*98,40+math.floor((i-1)/5)*32,94,28,rgb(12,12,18))
     b.Name="RGBOption"; optionButtons[item[2]]=b
 end
-local customButton=pickerButton("Custom",6,104,488,26,rgb(60,60,70)) -- em breve
+local customButton=pickerButton("CUSTOM",6,104,488,26,rgb(60,60,70)) -- em breve
 customButton.BackgroundTransparency=.45
 track(customButton.MouseButton1Click:Connect(function() showToast("Coming soon! Em breve.") end))
 -- cada botao mostra o RGB do proprio tema
@@ -1527,7 +1529,7 @@ do
     track(RunService.RenderStepped:Connect(function()
         if not picker.Visible then return end
         for _,item in ipairs(list) do
-            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and #item.colors/60 or .25))
+            local c=sample(item.colors,os.clock()*(item.mode=="RGB" and #item.colors/45 or .6))
             item.edge.Color=c
             item.b.BackgroundTransparency=specialEnabled and .55 or .35
             local glass=true
@@ -1562,10 +1564,96 @@ local function choose(mode)
     end
     startEngine(mode)
 end
+-- animacao propria de cada botao de tema
+local function clickFx(mode,b)
+    if b:GetAttribute("Busy") then return end
+    b:SetAttribute("Busy",true)
+    local size,pos,text=b.Size,b.Position,b.Text
+    local w,h=size.X.Offset,size.Y.Offset
+    local function grow(k,kh,time)
+        tween(b,time,{Size=UDim2.fromOffset(w*k,h*kh),
+            Position=UDim2.fromOffset(pos.X.Offset-w*(k-1)/2,pos.Y.Offset-h*(kh-1)/2)})
+    end
+    local function piece(x,y,pw,ph,color,round,glyph)
+        local f=Instance.new(glyph and "TextLabel" or "Frame")
+        f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(pw,ph)
+        f.BorderSizePixel=0; f.ZIndex=b.ZIndex+3; f.Parent=b
+        if glyph then
+            f.BackgroundTransparency=1; f.Text=glyph; f.TextColor3=color; f.Font=Enum.Font.GothamBlack; f.TextSize=ph
+        else f.BackgroundColor3=color; corner(f,round or 2) end
+        task.delay(.8,function() f:Destroy() end)
+        return f
+    end
+    local function burst(glyph,color,count,radius)
+        for i=1,count do
+            local a=i/count*math.pi*2
+            local p=piece(w/2,h/2,16,16,color,8,glyph)
+            tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(a)*radius,h/2+math.sin(a)*radius*.6),TextTransparency=1})
+        end
+    end
+    local white=Color3.new(1,1,1)
+    if mode=="RGB" then
+        tween(b,.6,{Rotation=360})
+        for i=1,12 do
+            local p=piece(w/2,h/2,8,8,Color3.fromHSV(i/12,1,1),4)
+            tween(p,.7,{Position=UDim2.fromOffset(w/2+math.cos(i*.524)*60,h/2+math.sin(i*.524)*34),BackgroundTransparency=1})
+        end
+    elseif mode=="CUTE" then
+        grow(1.25,1.25,.15); task.delay(.16,function() grow(.92,.92,.1) end)
+        burst("♥",rgb(255,105,170),8,56)
+    elseif mode=="GOTHIC CITY" then
+        for i=1,5 do
+            local bat=piece(w/2,h/2,20,14,rgb(190,150,255),7,"^v^")
+            tween(bat,.75,{Position=UDim2.fromOffset(w/2+(i-3)*34,-34-(i%2)*18),TextTransparency=1})
+        end
+    elseif mode=="VAMPIRE" then
+        for i=1,7 do
+            local drop=piece(i*w/8,h-4,6,6,rgb(215,10,35),3)
+            task.delay(i*.04,function() tween(drop,.6,{Size=UDim2.fromOffset(6,30),Position=UDim2.fromOffset(i*w/8,h+18),BackgroundTransparency=.8}) end)
+        end
+    elseif mode=="MATRIX" then
+        task.spawn(function()
+            for _=1,10 do
+                local t=""
+                for _=1,#text do t=t..(math.random(0,1)==0 and "0" or "1") end
+                b.Text=t; task.wait(.06)
+            end
+            b.Text=text
+        end)
+    elseif mode=="PINK NIGHT" then
+        grow(.05,1,.2); task.delay(.22,function() grow(1,1,.2) end)
+        burst("✦",rgb(255,130,190),6,50)
+    elseif mode=="SYNTHWAVE" then
+        for i=0,3 do
+            local line=piece(w/2,0,w,2,i%2==0 and rgb(80,220,255) or rgb(255,60,200),1)
+            task.delay(i*.1,function() tween(line,.4,{Position=UDim2.fromOffset(w/2,h),BackgroundTransparency=.7}) end)
+        end
+    elseif mode=="THUNDER" then
+        local flash=piece(w/2,h/2,w,h,rgb(255,250,190),8); tween(flash,.4,{BackgroundTransparency=1})
+        task.spawn(function()
+            for i=1,8 do b.Rotation=(i%2==0 and 9 or -9); task.wait(.04) end
+            b.Rotation=0
+        end)
+    elseif mode=="FOREST_NIGHT" then
+        for i=1,12 do
+            local fly=piece(math.random(0,w),h,5,5,rgb(215,255,100),3)
+            tween(fly,.75,{Position=UDim2.fromOffset(math.random(-10,w+10),-math.random(8,40)),BackgroundTransparency=1})
+        end
+    else -- ROYAL
+        local shine=piece(0,h/2,10,h,white,3); shine.BackgroundTransparency=.25
+        tween(shine,.45,{Position=UDim2.fromOffset(w,h/2),BackgroundTransparency=.8})
+        burst("★",rgb(255,215,90),7,52)
+    end
+    task.delay(.85,function()
+        b.Rotation=0; b.Size=size; b.Position=pos
+        b:SetAttribute("Busy",nil)
+    end)
+end
+
 -- tocar no tema ja selecionado nao faz nada
 for mode,b in pairs(optionButtons) do
     track(b.MouseButton1Click:Connect(function()
-        if not (specialEnabled and specialMode==mode) then choose(mode) end
+        if not (specialEnabled and specialMode==mode) then choose(mode); clickFx(mode,b) end
     end))
 end
 
@@ -1576,6 +1664,8 @@ track(wallButton.MouseButton1Click:Connect(function()
     refreshWalls()
 end))
 track(special.MouseButton1Click:Connect(function()
+    -- com o modo ligado, o botao fecha o menu e volta ao tema anterior
+    if specialEnabled then picker.Visible=false; stopSpecial(); return end
     local cam=Workspace.CurrentCamera
     if not picker.Visible and cam then
         local y=math.min(296,cam.ViewportSize.Y-142)
@@ -1763,4 +1853,4 @@ gui.Destroying:Connect(function()
     for _,c in ipairs(connections) do pcall(function() c:Disconnect() end) end
 end)
 
-print("MEDAL KEYBOARD V25.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
+print("MEDAL KEYBOARD V26.0 LOADED | "..#themeNames.." THEMES | INPUT API: "..tostring(inputAvailable))
