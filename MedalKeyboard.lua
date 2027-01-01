@@ -2061,7 +2061,27 @@ do
             elseif kind=="people" then bar(3,3,5,5,3); bar(11,3,5,5,3); bar(1,10,8,6,3); bar(10,10,8,6,3)
             elseif kind=="server" then bar(2,2,14,6,2,true); bar(2,11,14,6,2,true); bar(5,4,2,2); bar(5,13,2,2)
             elseif kind=="robux" then glyph(utf8.char(0xE002),17)
-            elseif kind=="theme" then bar(2,2,14,14,7,true); bar(5,5,3,3,2); bar(10,5,3,3,2); bar(7,11,3,3,2)
+            elseif kind=="theme" then
+                -- paleta de pintor: desenhada em 36x36 e reduzida pela metade
+                local art=make("Frame",h,0,0,36,36,z)
+                local half=Instance.new("UIScale"); half.Scale=.5; half.Parent=art
+                local function inside(x,y,cx,cy,r) return (x-cx)^2+(y-cy)^2<=r*r end
+                local cuts={{33.5,17,9},{19.5,7,2.6},{10.5,11,2.6},{8,20,2.6},{14.5,27.5,2.6},{23.5,26.5,3.5}}
+                local function filled(x,y)
+                    if not inside(x,y,18,18,17) then return false end
+                    for _,c in ipairs(cuts) do if inside(x,y,c[1],c[2],c[3]) then return false end end
+                    return true
+                end
+                for y=0,35 do
+                    local first
+                    for x=0,36 do
+                        local on=x<36 and filled(x+.5,y+.5)
+                        if on and not first then first=x
+                        elseif not on and first then
+                            make("Frame",art,first,y,x-first,1,z,color); first=nil
+                        end
+                    end
+                end
             elseif kind=="copy" then bar(3,3,9,11,2,true); bar(7,6,9,11,2,true)
             elseif kind=="at" then glyph("@",15)
             else glyph("×",19) end
@@ -2182,7 +2202,7 @@ do
             local c=clickable(panel,"",224+col*135,120+row*70,129,64,161)
             c.AutoButtonColor=onTap~=nil
             icon(c,kind,8,13,162,t.Accent)
-            text(c,caption,32,6,93,13,10,dim,162)
+            text(c,caption,32,6,95,13,10,dim,162)
             local v=text(c,value,32,21,93,20,15,white,162,Enum.Font.GothamBlack)
             local f=text(c,foot,9,45,116,13,9,dim,162)
             if onTap then c.MouseButton1Click:Connect(onTap) end
@@ -2192,15 +2212,46 @@ do
         card(0,0,"calendar","Idade da conta",age.." dias","Criada em "..os.date("%d/%m/%Y",os.time()-age*86400))
         local friends=card(1,0,"person","Amigos","...","Toque para ver a lista",function() showList("Amigos",names) end)
         local server=card(0,1,"server","No servidor","...","Amigos • toque para ver",function() showList("No servidor",serverNames) end)
-        card(1,1,"people","Em comum","-","Amigos • é você")
+        card(1,1,"people","Amigos em comum","-","É você")
         local worth,worthFoot=card(0,2,"robux","Valor do avatar","...","Itens que têm preço")
         local themeValue=card(1,2,"theme","Theme",(shownKey:gsub("_"," ")),"Em uso agora")
         themeValue.TextColor3=t.Accent
         themeValue.TextScaled=true
         do local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=15; limit.Parent=themeValue end
 
+        worth.TextScaled=true
+        do local limit=Instance.new("UITextSizeConstraint"); limit.MaxTextSize=15; limit.Parent=worth end
+
         -- valor da skin: "now" = a que esta no jogo, "real" = a da conta
         local prices,results={},{}
+        local Http=game:GetService("HttpService")
+        local bundleLists,bundlePrices={},{}
+        -- pacote à venda que contém a peça (nil = não há); o 2º retorno indica falha
+        local function findBundle(assetId,counted)
+            local list=bundleLists[assetId]
+            if not list then
+                local ok,data=pcall(function()
+                    return Http:JSONDecode(game:HttpGet("https://catalog.roblox.com/v1/assets/"..assetId.."/bundles?sortOrder=Asc&limit=10"))
+                end)
+                if not (ok and type(data)=="table" and type(data.data)=="table") then return nil,true end
+                list=data.data; bundleLists[assetId]=list
+            end
+            -- pacote já somado: não cobra duas vezes
+            for _,b in ipairs(list) do if counted[b.id] then return {id=b.id,price=0} end end
+            local best,failed
+            for _,b in ipairs(list) do
+                local info=bundlePrices[b.id]
+                if not info then
+                    local got,data=pcall(function() return Market:GetProductInfo(b.id,Enum.InfoType.Bundle) end)
+                    if got then info=data; bundlePrices[b.id]=data else failed=true end
+                end
+                if info and (info.IsForSale or info.IsPublicDomain) then
+                    local price=info.IsForSale and info.PriceInRobux or 0
+                    if not best or price<best.price then best={id=b.id,price=price} end
+                end
+            end
+            return best,(not best) and failed
+        end
         local function appraise(which)
             local total,offsale,missed=0,false,false
             local ok=pcall(function()
@@ -2209,7 +2260,7 @@ do
                 else d=me.Character:FindFirstChildOfClass("Humanoid"):GetAppliedDescription() end
                 local ids={d.Shirt,d.Pants,d.GraphicTShirt,d.Face,d.Head,d.Torso,d.LeftArm,d.RightArm,d.LeftLeg,d.RightLeg}
                 for _,a in ipairs(d:GetAccessories(true)) do table.insert(ids,a.AssetId) end
-                local seen={}
+                local seen,counted={},{}
                 for _,id in ipairs(ids) do
                     if id and id>0 and not seen[id] then
                         seen[id]=true
@@ -2220,14 +2271,19 @@ do
                         end
                         if not info then missed=true
                         elseif info.IsForSale then total=total+(info.PriceInRobux or 0)
-                        elseif not info.IsPublicDomain then offsale=true end
+                        elseif not info.IsPublicDomain then
+                            local bundle,failed=findBundle(id,counted)
+                            if bundle then total=total+bundle.price; counted[bundle.id]=true
+                            elseif failed then missed=true
+                            else offsale=true end
+                        end
                     end
                 end
             end)
             return {ok=ok,total=total,offsale=offsale,missed=missed}
         end
         local function paintWorth(r)
-            worth.Text=r.ok and ("RBX "..r.total) or "-"
+            worth.Text=r.ok and (r.total.." ROBUX") or "-"
             worthFoot.Text=r.offsale and "inclui itens fora de venda"
                 or (r.missed and "alguns itens não carregaram" or "Itens que têm preço")
         end
@@ -2247,9 +2303,6 @@ do
         local copyId=clickable(panel,"Copiar ID",12,344,154,26,161)
         local copyName=clickable(panel,"Copiar @",173,344,154,26,161)
         local hideProfile=clickable(panel,"Hide perfil",334,344,154,26,161)
-        icon(copyId,"copy",10,4,162,t.Accent)
-        icon(copyName,"at",10,4,162,t.Accent)
-        icon(hideProfile,"close",10,4,162,t.Accent)
         local function copy(b,value,original)
             if type(setclipboard)=="function" and pcall(setclipboard,value) then b.Text="Copiado!"
             else b.Text="Indisponível" end
