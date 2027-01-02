@@ -296,8 +296,11 @@ local function button(parent,txt,w,h)
     b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
 end
 -- brilho rápido em qualquer tecla tocada ou clicada
+local medalOff={}
+local customRemove,customLock=nil,false
 local function pressFx(b)
     b.InputBegan:Connect(function(i)
+        if medalOff.fx then return end
         if i.UserInputType~=Enum.UserInputType.Touch and i.UserInputType~=Enum.UserInputType.MouseButton1 then return end
         local f=Instance.new("Frame"); f.Name="KbTool"; f.Size=UDim2.fromScale(1,1)
         f.BackgroundColor3=Color3.new(1,1,1); f.BackgroundTransparency=.45
@@ -689,8 +692,9 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         if not chatBox or not chatBox.Parent then return end
         local value=chatBox.Text
         if action=="back" then
-            local last=utf8.offset(value,-1)
-            if last then setChatText(value:sub(1,last-1)) end
+            local start=nil
+            for first in utf8.graphemes(value) do start=first end
+            if start then setChatText(value:sub(1,start-1)) end
         elseif action=="enter" then
             if value:match("%S") then sendChat(value); setChatText("") end
         elseif action==" " and os.clock()-lastSpace<.6 and value:match("[^%s%.!%?] $") then
@@ -809,6 +813,12 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
             path({3,4,19,4,11,17,3,4}); ring(7,6,3); ring(12,8,3)
         elseif kind=="tab6" then -- bola
             ring(3,1,16); path({11,5,15,8,13.5,13,8.5,13,7,8,11,5})
+        elseif kind=="tab7" then -- carro
+            path({2,13,2,9,6,9,8,5,15,5,17,9,20,9,20,13,2,13}); ring(4,11,5); ring(13,11,5)
+        elseif kind=="tab8" then -- lâmpada
+            ring(6,1,10); path({8,11,8,15,14,15,14,11}); path({9,17,13,17})
+        elseif kind=="tab9" then -- bandeira
+            path({4,17,4,2,18,2,15,6,18,10,4,10})
         elseif kind=="space" then
             path({3,8,3,12,19,12,19,8})
         elseif kind=="⌫" then
@@ -876,6 +886,17 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         if i==holding then holding=nil end
     end))
 
+    local emojiSets={
+        "☹️ ☺️ 👹 👺 👻 👼 👽 👾 👿 💀 💩 😀 😁 😂 😃 😄 😅 😆 😇 😈 😉 😊 😋 😌 😍 😎 😏 😐 😑 😒 😓 😔 😕 😖 😗 😘 😙 😚 😛 😜 😝 😞 😟 😠 😡 😢 😣 😤 😥 😦 😧 😨 😩 😪 😫 😬 😭 😮 😮‍💨 😯 😰 😱 😲 😳 😴 😵 😵‍💫 😶 😶‍🌫 😷 😸 😹 😺 😻 😼 😽 😾 😿 🙀 🙁 🙂 🙂‍↔ 🙂‍↕ 🙃 🙄 🙈 🙉 🙊 🤐 🤑 🤒 🤓 🤔 🤕 🤖 🤗 🤠 🤡 🤢 🤣 🤤 🤥 🤧 🤨 🤩 🤪 🤫 🤬 🤭 🤮 🤯 🥰 🥱 🥲 🥳 🥴 🥵 🥶 🥷 🥸 🥹 🥺 🫠 🫡 🫢 🫣 🫤 🫥 🫦 🫧 🫨 🫩️",
+        "☝️ ✊ ✋ ✌️ ✍️ 🏂 🏃 🏃‍♀ 🏃‍♀‍➡ 🏃‍♂ 🏃‍♂‍➡ 🏃‍➡ 🏄 🏄‍♀ 🏄‍♂ 🏅 🏆 🏇 🏈 🏉 🏊 🏊‍♀ 🏊‍♂ 🏋️ 🏋‍♀ 🏋‍♂ 🏌️ 🏌‍♀ 🏌‍♂ 👀 👁️ 👁‍🗨 👂 👃 👄 👅 👆 👇 👈 👉 👊 👋 👌 👍 👎 👏 👐 👑 👒 👓 👔 👕 👖 👗 👘 👙 👚 👛 👜 👝 👞 👟 👠 👡 👢 👣 👤 👥 👦 👦‍👦‍👨 👦‍👦‍👨‍👨 👦‍👦‍👩 👦‍👦‍👩‍👨 👦‍👦‍👩‍👩 👦‍👧‍👨 👦‍👧‍👨‍👨 👦‍👧‍👩 👦‍👧‍👩‍👨 👦‍👧‍👩‍👩 👦‍👨 👦‍👨‍👨 👦‍👩 👦‍👩‍👨 👦‍👩‍👩 👧 👧‍👧‍👨 👧‍👧‍👨‍👨 👧‍👧‍👩 👧‍👧‍👩‍👨 👧‍👧‍👩‍👩 👧‍👨 👧‍👨‍👨 👧‍👩 👧‍👩‍👨 👧‍👩‍👩 👨 👨‍⚕ 👨‍⚖ 👨‍✈ 👨‍❤‍👨 👨‍❤‍👩 👨‍❤‍💋‍👨 👨‍🌾 👨‍🍳 👨‍🍼 👨‍🎓 👨‍🎤 👨‍🎨 👨‍🏫 👨‍🏭 👨‍👦 👨‍👦‍👦 👨‍👧 👨‍👧‍👦 👨‍👧‍👧 👨‍👨‍👦 👨‍👨‍👦‍👦 👨‍👨‍👧 👨‍👨‍👧‍👦 👨‍👨‍👧‍👧 👨‍👩‍👦 👨‍👩‍👦‍👦 👨‍👩‍👧 👨‍👩‍👧‍👦 👨‍👩‍👧‍👧 👨‍💋‍❤‍👨 👨‍💋‍❤‍👩 👨‍💻 👨‍💼 👨‍🔧 👨‍🔬 👨‍🚀 👨‍🚒 👨‍🦯 👨‍🦯‍➡ 👨‍🦰 👨‍🦱 👨‍🦲 👨‍🦳 👨‍🦼 👨‍🦼‍➡ 👨‍🦽 👨‍🦽‍➡ 👩 👩‍⚕ 👩‍⚖ 👩‍✈ 👩‍❤‍👨 👩‍❤‍👩 👩‍❤‍💋‍👨 👩‍❤‍💋‍👩 👩‍🌾 👩‍🍳 👩‍🍼 👩‍🎓 👩‍🎤 👩‍🎨 👩‍🏫 👩‍🏭 👩‍👦 👩‍👦‍👦 👩‍👧 👩‍👧‍👦 👩‍👧‍👧 👩‍👩‍👦 👩‍👩‍👦‍👦 👩‍👩‍👧 👩‍👩‍👧‍👦 👩‍👩‍👧‍👧 👩‍💋‍❤‍👩 👩‍💻 👩‍💼 👩‍🔧 👩‍🔬 👩‍🚀 👩‍🚒 👩‍🦯 👩‍🦯‍➡ 👩‍🦰 👩‍🦱 👩‍🦲 👩‍🦳 👩‍🦼 👩‍🦼‍➡ 👩‍🦽 👩‍🦽‍➡ 👪 👫 👬 👭 👮 👮‍♀ 👮‍♂ 👯 👯‍♀ 👯‍♂ 👰 👰‍♀ 👰‍♂ 👱 👱‍♀ 👱‍♂ 👲 👳 👳‍♀ 👳‍♂ 👴 👵 👶 👷 👷‍♀ 👷‍♂ 👸 💁 💁‍♀ 💁‍♂ 💂 💂‍♀ 💂‍♂ 💃 💄 💅 💆 💆‍♀ 💆‍♂ 💇 💇‍♀ 💇‍♂ 🕴️ 🕵️ 🕵‍♀ 🕵‍♂ 🕶️ 🕷️ 🕸️ 🕹️ 🕺 🖐️ 🖕 🖖 🙅 🙅‍♀ 🙅‍♂ 🙆 🙆‍♀ 🙆‍♂ 🙇 🙇‍♀ 🙇‍♂ 🙋 🙋‍♀ 🙋‍♂ 🙌 🙍 🙍‍♀ 🙍‍♂ 🙎 🙎‍♀ 🙎‍♂ 🙏 🚣 🚣‍♀ 🚣‍♂ 🚴 🚴‍♀ 🚴‍♂ 🚵 🚵‍♀ 🚵‍♂ 🚶 🚶‍♀ 🚶‍♀‍➡ 🚶‍♂ 🚶‍♂‍➡ 🚶‍➡ 🤌 🤍 🤎 🤏 🤘 🤙 🤚 🤛 🤜 🤝 🤞 🤟 🤦 🤦‍♀ 🤦‍♂ 🤰 🤱 🤲 🤳 🤴 🤵 🤵‍♀ 🤵‍♂ 🤶 🤷 🤷‍♀ 🤷‍♂ 🤸 🤸‍♀ 🤸‍♂ 🤹 🤹‍♀ 🤹‍♂ 🤺 🤼 🤼‍♀ 🤼‍♂ 🤽 🤽‍♀ 🤽‍♂ 🤾 🤾‍♀ 🤾‍♂ 🦴 🦵 🦶 🦷 🦸 🦸‍♀ 🦸‍♂ 🦹 🦹‍♀ 🦹‍♂ 🦺 🦺‍🐕 🦻 🦼 🦼‍👨 🦼‍👩 🦼‍🧑 🦽 🦽‍👨 🦽‍👩 🦽‍🧑 🦾 🦿 🧀 🧁 🧂 🧃 🧄 🧅 🧆 🧇 🧈 🧉 🧊 🧋 🧌 🧍 🧍‍♀ 🧍‍♂ 🧎 🧎‍♀ 🧎‍♀‍➡ 🧎‍♂ 🧎‍♂‍➡ 🧎‍➡ 🧏 🧏‍♀ 🧏‍♂ 🧐 🧑 🧑‍⚕ 🧑‍⚖ 🧑‍✈ 🧑‍🌾 🧑‍🍳 🧑‍🍼 🧑‍🎄 🧑‍🎓 🧑‍🎤 🧑‍🎨 🧑‍🏫 🧑‍🏭 🧑‍💻 🧑‍💼 🧑‍🔧 🧑‍🔬 🧑‍🚀 🧑‍🚒 🧑‍🤝‍🧑 🧑‍🦯 🧑‍🦯‍➡ 🧑‍🦰 🧑‍🦱 🧑‍🦲 🧑‍🦳 🧑‍🦼 🧑‍🦼‍➡ 🧑‍🦽 🧑‍🦽‍➡ 🧑‍🧑‍🧒 🧑‍🧑‍🧒‍🧒 🧑‍🧒 🧑‍🧒‍🧒 🧒 🧒‍🧑 🧒‍🧑‍🧑 🧒‍🧒‍🧑 🧒‍🧒‍🧑‍🧑 🧓 🧔 🧔‍♀ 🧔‍♂ 🧕 🧖 🧖‍♀ 🧖‍♂ 🧗 🧗‍♀ 🧗‍♂ 🧘 🧘‍♀ 🧘‍♂ 🧙 🧙‍♀ 🧙‍♂ 🧚 🧚‍♀ 🧚‍♂ 🧛 🧛‍♀ 🧛‍♂ 🧜 🧜‍♀ 🧜‍♂ 🧝 🧝‍♀ 🧝‍♂ 🧞 🧞‍♀ 🧞‍♂ 🧟 🧟‍♀ 🧟‍♂ 🫀 🫁 🫂 🫃 🫄 🫅 🫰 🫱 🫲 🫳 🫴 🫵 🫶 🫷 🫸",
+        "ℹ️ ↔️ ↔‍🙂 ↕️ ↕‍🙂 ↖️ ↗️ ↘️ ↙️ ↩️ ↪️ ⌚ ⌛ ⌨️ ⏏️ ⏩ ⏪ ⏫ ⏬ ⏭️ ⏮️ ⏯️ ⏰ ⏱️ ⏲️ ⏳ ⏸️ ⏹️ ⏺️ Ⓜ️ ▪️ ▫️ ▶️ ◀️ ◻️ ◼️ ◽ ◾ ☎️ ☑️ ☔ ☕ ☘️ ☠️ ☠‍🏴 ☢️ ☣️ ☦️ ☪️ ☮️ ☯️ ☸️ ♀️ ♀‍⛹ ♀‍🏃 ♀‍🏄 ♀‍🏊 ♀‍🏋 ♀‍🏌 ♀‍👮 ♀‍👯 ♀‍👰 ♀‍👱 ♀‍👳 ♀‍👷 ♀‍💁 ♀‍💂 ♀‍💆 ♀‍💇 ♀‍🕵 ♀‍🙅 ♀‍🙆 ♀‍🙇 ♀‍🙋 ♀‍🙍 ♀‍🙎 ♀‍🚣 ♀‍🚴 ♀‍🚵 ♀‍🚶 ♀‍🤦 ♀‍🤵 ♀‍🤷 ♀‍🤸 ♀‍🤹 ♀‍🤼 ♀‍🤽 ♀‍🤾 ♀‍🦸 ♀‍🦹 ♀‍🧍 ♀‍🧎 ♀‍🧏 ♀‍🧔 ♀‍🧖 ♀‍🧗 ♀‍🧘 ♀‍🧙 ♀‍🧚 ♀‍🧛 ♀‍🧜 ♀‍🧝 ♀‍🧞 ♀‍🧟 ♂️ ♂‍⛹ ♂‍🏃 ♂‍🏄 ♂‍🏊 ♂‍🏋 ♂‍🏌 ♂‍👮 ♂‍👯 ♂‍👰 ♂‍👱 ♂‍👳 ♂‍👷 ♂‍💁 ♂‍💂 ♂‍💆 ♂‍💇 ♂‍🕵 ♂‍🙅 ♂‍🙆 ♂‍🙇 ♂‍🙋 ♂‍🙍 ♂‍🙎 ♂‍🚣 ♂‍🚴 ♂‍🚵 ♂‍🚶 ♂‍🤦 ♂‍🤵 ♂‍🤷 ♂‍🤸 ♂‍🤹 ♂‍🤼 ♂‍🤽 ♂‍🤾 ♂‍🦸 ♂‍🦹 ♂‍🧍 ♂‍🧎 ♂‍🧏 ♂‍🧔 ♂‍🧖 ♂‍🧗 ♂‍🧘 ♂‍🧙 ♂‍🧚 ♂‍🧛 ♂‍🧜 ♂‍🧝 ♂‍🧞 ♂‍🧟 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ ♟️ ♠️ ♣️ ♥️ ♦️ ♨️ ♻️ ♾️ ♿ ⚒️ ⚓ ⚔️ ⚕️ ⚕‍👨 ⚕‍👩 ⚕‍🧑 ⚖️ ⚖‍👨 ⚖‍👩 ⚖‍🧑 ⚗️ ⚙️ ⚛️ ⚜️ ⚠️ ⚡ ⚧️ ⚧‍🏳 ⚪ ⚫ ⚰️ ⚱️ ⛄ ⛅ ⛈️ ⛎ ⛏️ ⛑️ ⛓️ ⛓‍💥 ⛔ ⛩️ ⛪ ⛽ ✂️ ✅ ✈️ ✈‍👨 ✈‍👩 ✈‍🧑 ✉️ ✏️ ✒️ ✔️ ✖️ ✝️ ✡️ ✨ ✳️ ✴️ ❄️ ❄‍🐻 ❇️ ❌ ❎ ❓ ❔ ❕ ❗ ❣️ ❤️ ❤‍🔥 ❤‍🩹 ➕ ➖ ➗ ➡️ ➡‍♀‍🏃 ➡‍♀‍🚶 ➡‍♀‍🧎 ➡‍♂‍🏃 ➡‍♂‍🚶 ➡‍♂‍🧎 ➡‍🏃 ➡‍🚶 ➡‍🦯‍👨 ➡‍🦯‍👩 ➡‍🦯‍🧑 ➡‍🦼‍👨 ➡‍🦼‍👩 ➡‍🦼‍🧑 ➡‍🦽‍👨 ➡‍🦽‍👩 ➡‍🦽‍🧑 ➡‍🧎 ➰ ➿ ⤴️ ⤵️ ⬅️ ⬆️ ⬇️ ⬛ ⬛‍🐈 ⬛‍🐦 ⬜ ⭐ ⭕ 〰 〽 ㊗ ㊙ 🀄 🃏 🅰️ 🅱️ 🅾️ 🅿️ 🆎 🆑 🆒 🆓 🆔 🆕 🆖 🆗 🆘 🆙 🆚 🈁 🈂 🈚 🈯 🈲 🈳 🈴 🈵 🈶 🈷 🈸 🈹 🈺 🉐 🉑 🏵️ 🏷️ 🏸 🏹 🏺 💓 💔 💕 💖 💗 💘 💙 💚 💛 💜 💝 💞 💟 💠 💢 💤 💥 💥‍⛓ 💦 💧 💨 💨‍😮 💪 💫 💫‍😵 💬 💭 💮 💯 🔀 🔁 🔂 🔃 🔄 🔅 🔆 🔘 🔙 🔚 🔛 🔜 🔝 🔞 🔟 🔠 🔡 🔢 🔣 🔤 🔥 🔥‍❤ 🔥‍🐦 🔯 🔰 🔱 🔲 🔳 🔴 🔵 🔶 🔷 🔸 🔹 🔺 🔻 🔼 🔽 🕉️ 🕊️ 🕋 🕌 🕍 🕎 🕐 🕑 🕒 🕓 🕔 🕕 🕖 🕗 🕘 🕙 🕚 🕛 🕜 🕝 🕞 🕟 🕠 🕡 🕢 🕣 🕤 🕥 🕦 🕧 🟠 🟡 🟢 🟣 🟤 🟥 🟦 🟧 🟨 🟩 🟩‍🍋 🟪 🟫 🟫‍🍄 🟰 🥻 🥼 🥽 🥾 🥿 🦯 🦯‍👨 🦯‍👩 🦯‍🧑 🦰‍👨 🦰‍👩 🦰‍🧑 🦱‍👨 🦱‍👩 🦱‍🧑 🦲‍👨 🦲‍👩 🦲‍🧑 🦳‍👨 🦳‍👩 🦳‍🧑 🪏️ 🫆️ 🫜️ 🫟️",
+        "🌰 🌱 🌲 🌳 🌴 🌵 🌶️ 🌷 🌸 🌹 🌺 🌻 🌼 🌽 🌾 🌾‍👨 🌾‍👩 🌾‍🧑 🌿 🍀 🍁 🍂 🍃 🍄 🍄‍🟫 🐀 🐁 🐂 🐃 🐄 🐅 🐆 🐇 🐈 🐈‍⬛ 🐉 🐊 🐋 🐌 🐍 🐎 🐏 🐐 🐑 🐒 🐓 🐔 🐕 🐕‍🦺 🐖 🐗 🐘 🐙 🐚 🐛 🐜 🐝 🐞 🐟 🐠 🐡 🐢 🐣 🐤 🐥 🐦 🐦‍⬛ 🐦‍🔥 🐧 🐨 🐩 🐪 🐫 🐬 🐭 🐮 🐯 🐰 🐱 🐲 🐳 🐴 🐵 🐶 🐷 🐸 🐹 🐺 🐻 🐻‍❄ 🐼 🐽 🐾 🐿️ 🦀 🦁 🦂 🦃 🦄 🦅 🦆 🦇 🦈 🦉 🦊 🦋 🦌 🦍 🦎 🦏 🦐 🦑 🦒 🦓 🦔 🦕 🦖 🦗 🦘 🦙 🦚 🦛 🦜 🦝 🦞 🦟 🦠 🦡 🦢 🦣 🦤 🦥 🦦 🦧 🦨 🦩 🦪 🦫 🦬 🦭 🦮 🪰 🪱 🪲 🪳 🪴 🪵 🪶 🪷 🪸 🪹 🪺 🪻 🪼 🪽 🪾️ 🪿 🫎 🫏",
+        "🌭 🌮 🌯 🍅 🍆 🍇 🍈 🍉 🍊 🍋 🍋‍🟩 🍌 🍍 🍎 🍏 🍐 🍑 🍒 🍓 🍔 🍕 🍖 🍗 🍘 🍙 🍚 🍛 🍜 🍝 🍞 🍟 🍠 🍡 🍢 🍣 🍤 🍥 🍦 🍧 🍨 🍩 🍪 🍫 🍬 🍭 🍮 🍯 🍰 🍱 🍲 🍳 🍳‍👨 🍳‍👩 🍳‍🧑 🍴 🍵 🍶 🍷 🍸 🍹 🍺 🍻 🍼 🍼‍👨 🍼‍👩 🍼‍🧑 🍽️ 🍾 🍿 🥐 🥑 🥒 🥓 🥔 🥕 🥖 🥗 🥘 🥙 🥚 🥛 🥜 🥝 🥞 🥟 🥠 🥡 🥢 🥣 🥤 🥥 🥦 🥧 🥨 🥩 🥪 🥫 🥬 🥭 🥮 🥯 🫐 🫑 🫒 🫓 🫔 🫕 🫖 🫗 🫘 🫙 🫚 🫛",
+        "⚽ ⚾ 🎀 🎁 🎂 🎃 🎄 🎄‍🧑 🎅 🎆 🎇 🎈 🎉 🎊 🎋 🎍 🎎 🎏 🎐 🎑 🎒 🎓 🎓‍👨 🎓‍👩 🎓‍🧑 🎖️ 🎗️ 🎙️ 🎚️ 🎛️ 🎞️ 🎟️ 🎠 🎡 🎢 🎣 🎤 🎤‍👨 🎤‍👩 🎤‍🧑 🎥 🎦 🎧 🎨 🎨‍👨 🎨‍👩 🎨‍🧑 🎩 🎪 🎫 🎬 🎭 🎮 🎯 🎰 🎱 🎲 🎳 🎴 🎵 🎶 🎷 🎸 🎹 🎺 🎻 🎼 🎽 🎾 🎿 🏀 🏍️ 🏎️ 🏏 🏐 🏑 🏒 🏓 🤿 🥀 🥁 🥂 🥃 🥄 🥅 🥇 🥈 🥉 🥊 🥋 🥌 🥍 🥎 🥏 🪀 🪁 🪂 🪃 🪄 🪅 🪆 🪇 🪈 🪉️",
+        "☀️ ☁️ ☂️ ☃️ ☄️ ⛰️ ⛱️ ⛲ ⛳ ⛴️ ⛵ ⛷️ ⛸️ ⛹️ ⛹‍♀ ⛹‍♂ ⛺ 🌀 🌁 🌂 🌃 🌄 🌅 🌆 🌇 🌈 🌈‍🏳 🌉 🌊 🌋 🌌 🌍 🌎 🌏 🌐 🌑 🌒 🌓 🌔 🌕 🌖 🌗 🌘 🌙 🌚 🌛 🌜 🌝 🌞 🌟 🌠 🌡️ 🌤️ 🌥️ 🌦️ 🌧️ 🌨️ 🌩️ 🌪️ 🌫️ 🌫‍😶 🌬️ 🏔️ 🏕️ 🏖️ 🏗️ 🏘️ 🏙️ 🏚️ 🏛️ 🏜️ 🏝️ 🏞️ 🏟️ 🏠 🏡 🏢 🏣 🏤 🏥 🏦 🏧 🏨 🏩 🏪 🏫 🏫‍👨 🏫‍👩 🏫‍🧑 🏬 🏭 🏭‍👨 🏭‍👩 🏭‍🧑 🏮 🏯 🏰 🚀 🚀‍👨 🚀‍👩 🚀‍🧑 🚁 🚂 🚃 🚄 🚅 🚆 🚇 🚈 🚉 🚊 🚋 🚌 🚍 🚎 🚏 🚐 🚑 🚒 🚒‍👨 🚒‍👩 🚒‍🧑 🚓 🚔 🚕 🚖 🚗 🚘 🚙 🚚 🚛 🚜 🚝 🚞 🚟 🚠 🚡 🚢 🚤 🚥 🚦 🚧 🚨 🚪 🚫 🚬 🚭 🚮 🚯 🚰 🚱 🚲 🚳 🚷 🚸 🚹 🚺 🚻 🚼 🚽 🚾 🚿 🛀 🛁 🛂 🛃 🛄 🛅 🛋️ 🛌 🛍️ 🛎️ 🛏️ 🛐 🛑 🛒 🛕 🛖 🛗 🛜 🛝 🛞 🛟 🛠️ 🛡️ 🛢️ 🛣️ 🛤️ 🛥️ 🛩️ 🛫 🛬 🛰️ 🛳️ 🛴 🛵 🛶 🛷 🛸 🛹 🛺 🛻 🛼",
+        "💈 💉 💊 💋 💌 💍 💎 💏 💐 💑 💒 💡 💣 💰 💱 💲 💳 💴 💵 💶 💷 💸 💹 💺 💻 💻‍👨 💻‍👩 💻‍🧑 💼 💼‍👨 💼‍👩 💼‍🧑 💽 💾 💿 📀 📁 📂 📃 📄 📅 📆 📇 📈 📉 📊 📋 📌 📍 📎 📏 📐 📑 📒 📓 📔 📕 📖 📗 📘 📙 📚 📛 📜 📝 📞 📟 📠 📡 📢 📣 📤 📥 📦 📧 📨 📩 📪 📫 📬 📭 📮 📯 📰 📱 📲 📳 📴 📵 📶 📷 📸 📹 📺 📻 📼 📽️ 📿 🔇 🔈 🔉 🔊 🔋 🔌 🔍 🔎 🔏 🔐 🔑 🔒 🔓 🔔 🔕 🔖 🔗 🔦 🔧 🔧‍👨 🔧‍👩 🔧‍🧑 🔨 🔩 🔪 🔫 🔬 🔬‍👨 🔬‍👩 🔬‍🧑 🔭 🔮 🕯️ 🕰️ 🕳️ 🖇️ 🖊️ 🖋️ 🖌️ 🖍️ 🖤 🖥️ 🖨️ 🖱️ 🖲️ 🖼️ 🗂️ 🗃️ 🗄️ 🗑️ 🗒️ 🗓️ 🗜️ 🗝️ 🗞️ 🗡️ 🗣️ 🗨️ 🗨‍👁 🗯️ 🗳️ 🗺️ 🗻 🗼 🗽 🗾 🗿 🧠 🧡 🧢 🧣 🧤 🧥 🧦 🧧 🧨 🧩 🧪 🧫 🧬 🧭 🧮 🧯 🧰 🧱 🧲 🧳 🧴 🧵 🧶 🧷 🧸 🧹 🧺 🧻 🧼 🧽 🧾 🧿 🩰 🩱 🩲 🩳 🩴 🩵 🩶 🩷 🩸 🩹 🩹‍❤ 🩺 🩻 🩼 🪐 🪑 🪒 🪓 🪔 🪕 🪖 🪗 🪘 🪙 🪚 🪛 🪜 🪝 🪞 🪟 🪠 🪡 🪢 🪣 🪤 🪥 🪦 🪧 🪨 🪩 🪪 🪫 🪬 🪭 🪮 🪯",
+        "🇦🇨 🇦🇩 🇦🇪 🇦🇫 🇦🇬 🇦🇮 🇦🇱 🇦🇲 🇦🇴 🇦🇶 🇦🇷 🇦🇸 🇦🇹 🇦🇺 🇦🇼 🇦🇽 🇦🇿 🇧🇦 🇧🇧 🇧🇩 🇧🇪 🇧🇫 🇧🇬 🇧🇭 🇧🇮 🇧🇯 🇧🇱 🇧🇲 🇧🇳 🇧🇴 🇧🇶 🇧🇷 🇧🇸 🇧🇹 🇧🇻 🇧🇼 🇧🇾 🇧🇿 🇨🇦 🇨🇨 🇨🇩 🇨🇫 🇨🇬 🇨🇭 🇨🇮 🇨🇰 🇨🇱 🇨🇲 🇨🇳 🇨🇴 🇨🇵 🇨🇶 🇨🇷 🇨🇺 🇨🇻 🇨🇼 🇨🇽 🇨🇾 🇨🇿 🇩🇪 🇩🇬 🇩🇯 🇩🇰 🇩🇲 🇩🇴 🇩🇿 🇪🇦 🇪🇨 🇪🇪 🇪🇬 🇪🇭 🇪🇷 🇪🇸 🇪🇹 🇪🇺 🇫🇮 🇫🇯 🇫🇰 🇫🇲 🇫🇴 🇫🇷 🇬🇦 🇬🇧 🇬🇩 🇬🇪 🇬🇫 🇬🇬 🇬🇭 🇬🇮 🇬🇱 🇬🇲 🇬🇳 🇬🇵 🇬🇶 🇬🇷 🇬🇸 🇬🇹 🇬🇺 🇬🇼 🇬🇾 🇭🇰 🇭🇲 🇭🇳 🇭🇷 🇭🇹 🇭🇺 🇮🇨 🇮🇩 🇮🇪 🇮🇱 🇮🇲 🇮🇳 🇮🇴 🇮🇶 🇮🇷 🇮🇸 🇮🇹 🇯🇪 🇯🇲 🇯🇴 🇯🇵 🇰🇪 🇰🇬 🇰🇭 🇰🇮 🇰🇲 🇰🇳 🇰🇵 🇰🇷 🇰🇼 🇰🇾 🇰🇿 🇱🇦 🇱🇧 🇱🇨 🇱🇮 🇱🇰 🇱🇷 🇱🇸 🇱🇹 🇱🇺 🇱🇻 🇱🇾 🇲🇦 🇲🇨 🇲🇩 🇲🇪 🇲🇫 🇲🇬 🇲🇭 🇲🇰 🇲🇱 🇲🇲 🇲🇳 🇲🇴 🇲🇵 🇲🇶 🇲🇷 🇲🇸 🇲🇹 🇲🇺 🇲🇻 🇲🇼 🇲🇽 🇲🇾 🇲🇿 🇳🇦 🇳🇨 🇳🇪 🇳🇫 🇳🇬 🇳🇮 🇳🇱 🇳🇴 🇳🇵 🇳🇷 🇳🇺 🇳🇿 🇴🇲 🇵🇦 🇵🇪 🇵🇫 🇵🇬 🇵🇭 🇵🇰 🇵🇱 🇵🇲 🇵🇳 🇵🇷 🇵🇸 🇵🇹 🇵🇼 🇵🇾 🇶🇦 🇷🇪 🇷🇴 🇷🇸 🇷🇺 🇷🇼 🇸🇦 🇸🇧 🇸🇨 🇸🇩 🇸🇪 🇸🇬 🇸🇭 🇸🇮 🇸🇯 🇸🇰 🇸🇱 🇸🇲 🇸🇳 🇸🇴 🇸🇷 🇸🇸 🇸🇹 🇸🇻 🇸🇽 🇸🇾 🇸🇿 🇹🇦 🇹🇨 🇹🇩 🇹🇫 🇹🇬 🇹🇭 🇹🇯 🇹🇰 🇹🇱 🇹🇲 🇹🇳 🇹🇴 🇹🇷 🇹🇹 🇹🇻 🇹🇼 🇹🇿 🇺🇦 🇺🇬 🇺🇲 🇺🇳 🇺🇸 🇺🇾 🇺🇿 🇻🇦 🇻🇨 🇻🇪 🇻🇬 🇻🇮 🇻🇳 🇻🇺 🇼🇫 🇼🇸 🇽🇰 🇾🇪 🇾🇹 🇿🇦 🇿🇲 🇿🇼 🎌 🏁 🏳️ 🏳‍⚧ 🏳‍🌈 🏴 🏴‍☠ 🏴󠁣󠁡󠁡󠁢󠁿 🏴󠁣󠁡󠁢󠁣󠁿 🏴󠁣󠁡󠁭󠁢󠁿 🏴󠁣󠁡󠁮󠁢󠁿 🏴󠁣󠁡󠁮󠁬󠁿 🏴󠁣󠁡󠁮󠁳󠁿 🏴󠁣󠁡󠁮󠁴󠁿 🏴󠁣󠁡󠁮󠁵󠁿 🏴󠁣󠁡󠁯󠁮󠁿 🏴󠁣󠁡󠁰󠁥󠁿 🏴󠁣󠁡󠁱󠁣󠁿 🏴󠁣󠁡󠁳󠁫󠁿 🏴󠁣󠁡󠁹󠁴󠁿 🏴󠁧󠁢󠁥󠁮󠁧󠁿 🏴󠁧󠁢󠁮󠁩󠁲󠁿 🏴󠁧󠁢󠁳󠁣󠁴󠁿 🏴󠁧󠁢󠁷󠁬󠁳󠁿 🏴󠁭󠁸󠁡󠁧󠁵󠁿 🏴󠁭󠁸󠁢󠁣󠁮󠁿 🏴󠁭󠁸󠁢󠁣󠁳󠁿 🏴󠁭󠁸󠁣󠁡󠁭󠁿 🏴󠁭󠁸󠁣󠁨󠁨󠁿 🏴󠁭󠁸󠁣󠁨󠁰󠁿 🏴󠁭󠁸󠁣󠁭󠁸󠁿 🏴󠁭󠁸󠁣󠁯󠁡󠁿 🏴󠁭󠁸󠁣󠁯󠁬󠁿 🏴󠁭󠁸󠁤󠁵󠁲󠁿 🏴󠁭󠁸󠁧󠁲󠁯󠁿 🏴󠁭󠁸󠁧󠁵󠁡󠁿 🏴󠁭󠁸󠁨󠁩󠁤󠁿 🏴󠁭󠁸󠁪󠁡󠁬󠁿 🏴󠁭󠁸󠁭󠁥󠁸󠁿 🏴󠁭󠁸󠁭󠁩󠁣󠁿 🏴󠁭󠁸󠁭󠁯󠁲󠁿 🏴󠁭󠁸󠁮󠁡󠁹󠁿 🏴󠁭󠁸󠁮󠁬󠁥󠁿 🏴󠁭󠁸󠁯󠁡󠁸󠁿 🏴󠁭󠁸󠁰󠁵󠁥󠁿 🏴󠁭󠁸󠁱󠁵󠁥󠁿 🏴󠁭󠁸󠁲󠁯󠁯󠁿 🏴󠁭󠁸󠁳󠁩󠁮󠁿 🏴󠁭󠁸󠁳󠁬󠁰󠁿 🏴󠁭󠁸󠁳󠁯󠁮󠁿 🏴󠁭󠁸󠁴󠁡󠁢󠁿 🏴󠁭󠁸󠁴󠁡󠁭󠁿 🏴󠁭󠁸󠁴󠁬󠁡󠁿 🏴󠁭󠁸󠁶󠁥󠁲󠁿 🏴󠁭󠁸󠁹󠁵󠁣󠁿 🏴󠁭󠁸󠁺󠁡󠁣󠁿 🏴󠁵󠁳󠁡󠁫󠁿 🏴󠁵󠁳󠁡󠁬󠁿 🏴󠁵󠁳󠁡󠁲󠁿 🏴󠁵󠁳󠁡󠁺󠁿 🏴󠁵󠁳󠁣󠁡󠁿 🏴󠁵󠁳󠁣󠁯󠁿 🏴󠁵󠁳󠁣󠁴󠁿 🏴󠁵󠁳󠁤󠁣󠁿 🏴󠁵󠁳󠁤󠁥󠁿 🏴󠁵󠁳󠁦󠁬󠁿 🏴󠁵󠁳󠁧󠁡󠁿 🏴󠁵󠁳󠁨󠁩󠁿 🏴󠁵󠁳󠁩󠁡󠁿 🏴󠁵󠁳󠁩󠁤󠁿 🏴󠁵󠁳󠁩󠁬󠁿 🏴󠁵󠁳󠁩󠁮󠁿 🏴󠁵󠁳󠁫󠁳󠁿 🏴󠁵󠁳󠁫󠁹󠁿 🏴󠁵󠁳󠁬󠁡󠁿 🏴󠁵󠁳󠁭󠁡󠁿 🏴󠁵󠁳󠁭󠁤󠁿 🏴󠁵󠁳󠁭󠁥󠁿 🏴󠁵󠁳󠁭󠁩󠁿 🏴󠁵󠁳󠁭󠁮󠁿 🏴󠁵󠁳󠁭󠁯󠁿 🏴󠁵󠁳󠁭󠁳󠁿 🏴󠁵󠁳󠁭󠁴󠁿 🏴󠁵󠁳󠁮󠁣󠁿 🏴󠁵󠁳󠁮󠁤󠁿 🏴󠁵󠁳󠁮󠁥󠁿 🏴󠁵󠁳󠁮󠁨󠁿 🏴󠁵󠁳󠁮󠁪󠁿 🏴󠁵󠁳󠁮󠁭󠁿 🏴󠁵󠁳󠁮󠁶󠁿 🏴󠁵󠁳󠁮󠁹󠁿 🏴󠁵󠁳󠁯󠁨󠁿 🏴󠁵󠁳󠁯󠁫󠁿 🏴󠁵󠁳󠁯󠁲󠁿 🏴󠁵󠁳󠁰󠁡󠁿 🏴󠁵󠁳󠁲󠁩󠁿 🏴󠁵󠁳󠁳󠁣󠁿 🏴󠁵󠁳󠁳󠁤󠁿 🏴󠁵󠁳󠁴󠁮󠁿 🏴󠁵󠁳󠁴󠁸󠁿 🏴󠁵󠁳󠁵󠁴󠁿 🏴󠁵󠁳󠁶󠁡󠁿 🏴󠁵󠁳󠁶󠁴󠁿 🏴󠁵󠁳󠁷󠁡󠁿 🏴󠁵󠁳󠁷󠁩󠁿 🏴󠁵󠁳󠁷󠁶󠁿 🏴󠁵󠁳󠁷󠁹󠁿 🏴󠁿 🚩",
+    }
     local function renderPhone()
         closePopup(); table.clear(keyIcons)
         local function newRow()
@@ -931,25 +952,28 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
             third("?123",{"%","©","®","™","✓","[","]"})
             fill({{"ABC",1.5,true,true},{"<",1,true},{"12\n34"},{"space",4},{">",1,true},{"↵",1.5,true,true}})
         elseif page:match("^EMOJI") then
-            local sets={
-                "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 😘 😜 🤔 😐 🙄 😴 😢 😭 😡 😱",
-                "👍 👎 👌 ✌ 🤞 🤟 🤘 👈 👉 👆 👇 ✋ 👋 👏 🙌 🙏 💪 👀 🤝 👊 🤙 🖐 🤲 🙋",
-                "❤ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 💕 💞 💓 💗 💖 💘 💝 💯 🔥 ✨ ⭐ 🌟 💥 💫",
-                "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦄 🐝 🦋 🐢 🐍 🐙",
-                "🍎 🍌 🍉 🍇 🍓 🍒 🍑 🍍 🥑 🌽 🍔 🍟 🍕 🌭 🥪 🌮 🍿 🍩 🍪 🎂 🍫 🍭 🥤 ☕",
-                "⚽ 🏀 🏈 🎾 🏐 🎮 🕹 🎲 🎯 🎸 🎤 🎧 🎬 🎨 🏆 🥇 🎉 🎁 🎈 🚗 🚀 👑 💎 💀",
-            }
             local number=tonumber(page:sub(6)) or 1
-            local list=string.split(sets[number]," ")
-            for r=0,2 do
-                local items={}
-                for c=1,8 do table.insert(items,{list[r*8+c]}) end
-                fill(items)
-            end
-            local items={{"ABC",1.5,true,true}}
-            for n=1,6 do table.insert(items,{"tab"..n,1,n==number}) end
-            table.insert(items,{"space",1.5}); table.insert(items,{"⌫",1.3,true}); table.insert(items,{"↵",1.5,true,true})
+            local items={}
+            for n=1,9 do table.insert(items,{"tab"..n,1,n==number}) end
             fill(items)
+            local holder=newRow()
+            local list=Instance.new("ScrollingFrame"); list.Size=UDim2.new(1,0,2,3); list.BackgroundTransparency=1
+            list.BorderSizePixel=0; list.ScrollBarThickness=4; list.ZIndex=5; list.Active=true
+            list.CanvasSize=UDim2.new(); list.AutomaticCanvasSize=Enum.AutomaticSize.Y; list.Parent=holder
+            local grid=Instance.new("UIGridLayout"); grid.CellSize=UDim2.fromOffset(36,36); grid.CellPadding=UDim2.fromOffset(3,3)
+            grid.HorizontalAlignment=Enum.HorizontalAlignment.Center; grid.SortOrder=Enum.SortOrder.LayoutOrder; grid.Parent=list
+            newRow()
+            task.spawn(function()
+                for i,emoji in ipairs(string.split(emojiSets[number]," ")) do
+                    if not list.Parent then return end
+                    local b=Instance.new("TextButton"); b.BackgroundTransparency=1; b.Text=emoji; b.TextSize=24
+                    b.Font=Enum.Font.GothamMedium; b.TextColor3=theme.KeyText; b.LayoutOrder=i; b.ZIndex=6; b.Parent=list
+                    b.Activated:Connect(function() phoneTap(emoji) end)
+                    if i%60==0 then task.wait() end
+                end
+            end)
+            newRow()
+            fill({{"ABC",1.5,true,true},{"space",5},{"⌫",1.5,true},{"↵",1.5,true,true}})
         else
             -- teclado numérico: coluna de operações ocupa as três primeiras linhas
             for n,list in ipairs({{"1","2","3","%"},{"4","5","6","␣"},{"7","8","9","⌫"}}) do
@@ -1098,7 +1122,7 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         b.BorderSizePixel=0; b.ZIndex=5; b.AutoButtonColor=false; b.Parent=mobileTop; corner(b,7)
         return b
     end
-    mobileTitle.Size=UDim2.new(1,-300,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
+    mobileTitle.Size=UDim2.new(1,-350,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
     local chatButton=toolButton(-337,"")
     local sideButton=toolButton(-289,"< >")
     local tallButton=toolButton(-241,"^\nv")
@@ -1301,15 +1325,20 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         local close=toolButton(-97,"X"); close.TextSize=14
         local clip=toolButton(-289,"")
         gx.buttons={close,clip}
-        local paper=draw(clip,11,6,16,19,2); paper.BackgroundTransparency=1
-        table.insert(iconParts,{stroke(paper,Color3.new(1,1,1),1.6),"Color",clip})
-        draw(clip,15,4,8,5,2)
-        draw(clip,14,12,10,2); draw(clip,14,16,10,2); draw(clip,14,20,7,2)
-
+        -- ícone pequeno e centralizado, no mesmo tamanho dos outros
+        local art=Instance.new("Frame"); art.AnchorPoint=Vector2.new(.5,.5); art.Position=UDim2.fromScale(.5,.5)
+        art.Size=UDim2.fromOffset(12,16); art.BackgroundTransparency=1; art.ZIndex=6; art.Parent=clip
+        local function bit(x,y,w,h)
+            local f=draw(art,x,y,w,h,1); iconParts[#iconParts][3]=clip; return f
+        end
+        bit(0,2,2,14); bit(10,2,2,14); bit(0,14,12,2); bit(0,2,3,2); bit(9,2,3,2); bit(3,0,6,4)
+        bit(3,7,6,1); bit(3,10,6,1)
+        gx.clipButton=clip
         track(close.Activated:Connect(function() showMobileKeyboard(false) end))
 
         local board,history=nil,{}
         local function closeClip() if board then board:Destroy(); board=nil end end
+        gx.clipOpen=function() return board~=nil end
         local function paste(value)
             if not phone or not chatBox or not chatBox.Parent then showToast("Abra o chat para colar."); return end
             local text=(chatBox.Text..value):gsub("[\r\n]+"," ")
@@ -1337,8 +1366,6 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
                 o.ZIndex=15; o.Parent=board; corner(o,7); return o
             end
             item("TextLabel",6,24,"Área de transferência").BackgroundTransparency=1
-            local close=item("TextButton",6,24,"X"); close.Size=UDim2.fromOffset(28,24); close.Position=UDim2.new(1,-34,0,6)
-            close.ZIndex=16; close.Activated:Connect(closeClip)
             for i,value in ipairs(history) do
                 if i<=4 then
                     item("TextButton",4+i*32,28,value).Activated:Connect(function() paste(value) end)
@@ -1354,13 +1381,27 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
             end
         end))
         track(RunService.Heartbeat:Connect(function()
-            if board and not mobileKeyboard.Visible then closeClip() end
+            if board and (not phone or not mobileKeyboard.Visible) then closeClip() end
+        end))
+        -- volta o teclado ao estado de quando foi aberto pela primeira vez
+        local home=mobileKeyboard.Position
+        local reset=toolButton(-337,"↺")
+        table.insert(gx.buttons,reset)
+        track(reset.Activated:Connect(function()
+            closeClip(); closePopup()
+            for _,h in ipairs(handles) do h.button.Visible=false end
+            chatMode=false; dismissed=false; unlockBoxes(); setPhone(false)
+            kbWidth,rowH,userScale=650,40,1
+            mode,fnEnabled,page,shift,caps="ABC",false,"ABC",false,false
+            mobileKeyboard.Position=home
+            mobileKeyboard.Visible=true
+            render(); fit()
         end))
         -- posição dos botões: encolhem quando o teclado fica estreito
         track(RunService.RenderStepped:Connect(function()
             if not mobileKeyboard.Visible then return end
             clip.Visible=phone
-            local list={grip,close,tallButton,sideButton,chatButton}
+            local list={grip,close,tallButton,sideButton,chatButton,reset}
             if phone then table.insert(list,clip) end
             local step=math.min(48,(kbWidth-6)/#list)
             for i,b in ipairs(list) do
@@ -1376,7 +1417,7 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         local accent=(specialEnabled and specialMode=="RGB") and specialColor(0) or theme.Accent
         local function symbolOn(c) return (c.R*.299+c.G*.587+c.B*.114)>.72 and Color3.fromRGB(20,20,25) or Color3.new(1,1,1) end
         for _,b in ipairs({chatButton,sideButton,tallButton,table.unpack(gx.buttons)}) do
-            local active=(b==chatButton and chatMode)
+            local active=(b==chatButton and chatMode) or (b==gx.clipButton and gx.clipOpen())
             for _,h in ipairs(handles) do
                 local side=h.kind=="left" or h.kind=="right"
                 if h.button.Visible and b==(side and sideButton or tallButton) then active=true end
@@ -1876,6 +1917,7 @@ local function oldColor(list,pos)
 end
 
 local function startEngine(mode)
+    if customRemove then customRemove() end
     previousTheme=currentThemeName; specialEnabled=true; specialMode=mode
     special.Text="SURPRISE GIFT: ON"; specialCover.Visible=true
     local isRGB=mode=="RGB"
@@ -2548,7 +2590,7 @@ track(special.MouseButton1Click:Connect(function()
     end
 end))
 for n,b in pairs(themeButtons) do
-    track(b.MouseButton1Click:Connect(function() if not specialEnabled then applyTheme(n) end end))
+    track(b.MouseButton1Click:Connect(function() if not specialEnabled and not customLock then applyTheme(n) end end))
 end
 
 --==================================================
@@ -2627,7 +2669,7 @@ do
         end)
     end
     track(randomButton.MouseButton1Click:Connect(function()
-        if specialEnabled then showToast(); return end
+        if specialEnabled or customLock then showToast(customLock and "Remova o tema custom para usar isso." or nil); return end
         if gui:FindFirstChild("Roulette") then close() else open() end
     end))
     track(hide.MouseButton1Click:Connect(close))
@@ -3755,6 +3797,42 @@ local function setupTags()
         entry.auraData=nil
     end
 
+    -- o script marca o próprio dono com uma animação quase invisível, que os outros scripts enxergam
+    local function markerId(character)
+        local humanoid=character and character:FindFirstChildOfClass("Humanoid")
+        if not humanoid then return end
+        local id=humanoid.RigType==Enum.HumanoidRigType.R15 and "507770818" or "129423131"
+        return humanoid,id
+    end
+    local mine,lastMark=nil,0
+    local function mark()
+        if os.clock()-lastMark<1 then return end
+        lastMark=os.clock()
+        local owner=false
+        for _,entry in ipairs(tags) do if entry.id==me.UserId then owner=true end end
+        local humanoid,id=markerId(me.Character)
+        if not owner or not humanoid or (mine and mine.IsPlaying) then return end
+        local animator=humanoid:FindFirstChildOfClass("Animator")
+        if not animator then return end
+        pcall(function()
+            local animation=Instance.new("Animation"); animation.AnimationId="rbxassetid://"..id
+            mine=animator:LoadAnimation(animation); mine.Looped=true; mine.Priority=Enum.AnimationPriority.Core
+            mine:Play(0,.001,.013)
+        end)
+    end
+    local function running(player)
+        if player==me then return true end
+        local humanoid,id=markerId(player.Character)
+        local animator=humanoid and humanoid:FindFirstChildOfClass("Animator")
+        if not animator then return false end
+        for _,playing in ipairs(animator:GetPlayingAnimationTracks()) do
+            if playing.Animation and playing.Animation.AnimationId:match("%d+$")==id and math.abs(playing.Speed)<.1 then
+                return true
+            end
+        end
+        return false
+    end
+
     local function build(entry,head)
         if entry.board then entry.board:Destroy() end
         local board=Instance.new("BillboardGui"); board.Name="MedalTag"; board.Adornee=head
@@ -3777,16 +3855,17 @@ local function setupTags()
 
     track(RunService.RenderStepped:Connect(function()
         local t=os.clock()
+        mark()
         for _,entry in ipairs(tags) do
             local player=Players:GetPlayerByUserId(entry.id)
-            local character=player and player.Character
+            local character=player and running(player) and player.Character
             local head=character and character:FindFirstChild("Head")
             if not head then
                 if entry.board then entry.board.Enabled=false end
                 dropAura(entry); dropFeet(entry)
             else
                 if not entry.board or not entry.board.Parent or entry.board.Adornee~=head then build(entry,head) end
-                entry.board.Enabled=true
+                entry.board.Enabled=not medalOff.tags
                 entry.board.StudsOffset=Vector3.new(0,3.8+math.sin(t*2)*.18,0)
                 entry.gradient.Color=sequence(entry.colors,t*entry.speed)
                 entry.gradient.Offset=Vector2.new(math.sin(t*2)*.3,0)
@@ -3800,9 +3879,10 @@ local function setupTags()
                 do
                     local a=entry.auraData
                     if a and (a.character~=character or not a.root.Parent) then dropAura(entry); a=nil end
-                    if not a then entry.auraData=buildAura(character,entry.scene==frost); a=entry.auraData end
+                    if not a and not medalOff.auras then entry.auraData=buildAura(character,entry.scene==frost); a=entry.auraData end
                     if a then a.update(t,head) end
-                    if entry.scene==abyss then stepFeet(entry,character,t) end
+                    if entry.scene==abyss and not medalOff.auras then stepFeet(entry,character,t) end
+                    if medalOff.auras then dropAura(entry); dropFeet(entry) end
                 end
             end
         end
@@ -3818,51 +3898,466 @@ local function setupTags()
 end
 setupTags()
 
--- MENU CUSTOM: só o painel com os nomes (sem funções)
+-- MENU CUSTOM: temas predefinidos, personalização e imagens próprias
 local function setupCustom()
-    local window=nil
-    local black,white=Color3.new(0,0,0),Color3.new(1,1,1)
-    local function close()
-        if window then window:Destroy(); window=nil end
+    local Players=game:GetService("Players")
+    local me=Players.LocalPlayer
+    local OWNER=2644412695
+    local white,black=Color3.new(1,1,1),Color3.new(0,0,0)
+    local function copyTheme(t)
+        local c={}
+        for k,v in pairs(t) do c[k]=v end
+        return c
     end
-    local function open()
-        close()
-        local base=theme
-        window=Instance.new("Frame"); window.Name="KbTool"; window.AnchorPoint=Vector2.new(.5,.5)
-        window.Position=UDim2.fromScale(.5,.5); window.Size=UDim2.fromOffset(650,310); window.Active=true
-        window.ZIndex=60; window.BorderSizePixel=0; window.BackgroundColor3=base.Key:Lerp(black,.35)
-        window.Parent=gui; corner(window,12); stroke(window,base.Key:Lerp(white,.4),2)
-        local fit=Instance.new("UIScale"); fit.Parent=window
-        local view=Workspace.CurrentCamera.ViewportSize
-        fit.Scale=math.clamp(math.min((view.X-16)/650,(view.Y-16)/310),.4,1)
-        local function item(class,parent,value,x,y,w,h,z,color)
-            local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
-            o.Text=value; o.Font=Enum.Font.GothamBold; o.TextSize=11; o.TextWrapped=true
-            o.TextColor3=white; o.BorderSizePixel=0; o.ZIndex=z; o.Parent=parent
-            if color then o.BackgroundColor3=color; o.TextColor3=readableText(color); corner(o,7)
-            else o.BackgroundTransparency=1 end
-            return o
-        end
-        item("TextLabel",window,"Custom Keyboard",34,4,582,26,61).TextSize=13
-        local function column(x,w,caption)
-            local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,34); f.Size=UDim2.fromOffset(w,268)
-            f.BackgroundColor3=base.Key:Lerp(black,.15); f.BorderSizePixel=0; f.ZIndex=61; f.Parent=window; corner(f,8)
-            return f,item("TextLabel",f,caption,0,4,w,20,62)
-        end
-        local left=column(7,205,"PREDEFINED THEMES")
-        local middle,heading=column(219,205,"CUSTOMIZATION")
-        local right=column(431,212,"KEYBOARD")
-        local hues={rgb(255,120,190),rgb(110,120,150),rgb(200,20,50),rgb(40,255,100),rgb(255,60,160),
-            rgb(140,80,255),rgb(255,220,60),rgb(60,180,100),rgb(240,190,80)}
-        local points={}
-        for i,c in ipairs(hues) do table.insert(points,ColorSequenceKeypoint.new((i-1)/8,c)) end
-        local rainbowText=Instance.new("UIGradient"); rainbowText.Color=ColorSequence.new(points); rainbowText.Parent=heading
+    local state={active=nil,kb={},clear={panel=.12,buttons=.25,keyboard=.15,keys=.25},mirror=0,images={},imageClear=.45,
+        decor=true,borders=true}
+    local window,popup,saved=nil,nil,nil
 
-        -- só o X, para conseguir fechar o painel
-        item("TextButton",window,"X",620,5,24,24,62,base.Key).Activated:Connect(function()
-            close(); main.Visible=true; reopen.Visible=false
+    -- nome, painel, colunas, botões, destaque, letras, enfeite
+    local presets={
+        {"Coelhinho de Nuvem",rgb(250,244,245),rgb(238,229,229),rgb(255,255,255),rgb(200,160,165),rgb(140,120,115),"🐰"},
+        {"Aurora Boreal",rgb(6,16,34),rgb(12,32,56),rgb(20,60,84),rgb(90,255,190),rgb(225,255,245),"🌌"},
+        {"Oceano Profundo",rgb(3,18,38),rgb(6,36,66),rgb(10,62,102),rgb(70,200,255),rgb(220,245,255),"🐚"},
+        {"Café da Manhã",rgb(60,38,26),rgb(92,62,42),rgb(140,98,66),rgb(255,214,150),rgb(255,244,226),"☕"},
+        {"Galáxia",rgb(12,6,30),rgb(28,16,58),rgb(54,32,98),rgb(190,140,255),rgb(240,232,255),"🪐"},
+        {"Folhas de Outono",rgb(48,20,10),rgb(82,38,16),rgb(130,62,24),rgb(255,160,60),rgb(255,238,215),"🍁"},
+        {"Floresta na Chuva",rgb(10,26,22),rgb(20,46,38),rgb(36,74,60),rgb(130,220,170),rgb(230,250,240),"🌧️"},
+        {"Pôr do Sol",rgb(66,24,58),rgb(112,40,72),rgb(176,70,76),rgb(255,186,100),rgb(255,240,225),"🌇"},
+        {"Cerejeira",rgb(255,232,238),rgb(255,210,222),rgb(255,245,248),rgb(225,90,130),rgb(130,60,80),"🌸"},
+        {"Confeitaria",rgb(232,250,244),rgb(206,240,230),rgb(255,255,255),rgb(80,180,160),rgb(70,100,95),"🧁"},
+    }
+
+    local function themeFrom(p)
+        local accent=p[5]
+        return {Panel=p[2],Section=p[3],Key=p[4],Accent=accent,SelectedKey=p[4]:Lerp(accent,.5),Active=p[4]:Lerp(accent,.65),
+            Text=p[6],KeyText=p[6],Border=p[4]:Lerp(accent,.6),MenuButton=accent,MenuButtonText=readableText(accent)}
+    end
+    local function surfaces()
+        local list={}
+        local function add(o,group) if o then table.insert(list,{o,group}) end end
+        add(main,"panel"); add(picker,"panel"); add(selectCol,"column"); add(controlCol,"column"); add(themeCol,"column")
+        add(mobileKeyboard,"keyboard")
+        for _,o in ipairs(main:GetDescendants()) do
+            if o:IsA("TextButton") and o.Name~="KbTool" and o~=header then add(o,"button") end
+        end
+        for _,o in ipairs(mobileKeyboardButtons) do if o.Parent then add(o,"key") end end
+        for _,o in pairs(keyObjects) do add(o,"float") end
+        add(reopen,"menu")
+        return list
+    end
+    local function strip(o)
+        for _,name in ipairs({"MedalImage","MedalImageText","CustomMirror","CustomDecor"}) do
+            local child=o:FindFirstChild(name); if child then child:Destroy() end
+        end
+    end
+    local function decorate(o,emblem)
+        local d=o:FindFirstChild("CustomDecor")
+        if not state.decor then if d then d:Destroy() end; return end
+        if d then return end
+        d=Instance.new("Frame"); d.Name="CustomDecor"; d.BackgroundTransparency=1; d.Size=UDim2.fromScale(1,1)
+        d.ZIndex=0; d.Parent=o
+        for i=0,11 do
+            local l=Instance.new("TextLabel"); l.BackgroundTransparency=1; l.Text=emblem; l.TextSize=i%3==0 and 26 or 16
+            l.Size=UDim2.fromOffset(30,30); l.Position=UDim2.new((i%6)/6+.04,0,(i<6 and .12 or .6)+(i%2)*.16,0)
+            l.TextTransparency=.65; l.ZIndex=0; l.Parent=d
+        end
+    end
+    local function image(o,id,group)
+        local img=o:FindFirstChild("MedalImage")
+        if not id then
+            if img then img:Destroy() end
+            local t=o:FindFirstChild("MedalImageText"); if t then t:Destroy() end
+            return
+        end
+        if not img then
+            img=Instance.new("ImageLabel"); img.Name="MedalImage"; img.BackgroundTransparency=1
+            img.Size=UDim2.fromScale(1,1); img.ScaleType=Enum.ScaleType.Crop; img.ZIndex=0; img.Parent=o
+            corner(img,8)
+        end
+        img.Image="rbxthumb://type=Asset&id="..id.."&w=420&h=420"
+        img.ImageTransparency=state.imageClear
+        -- em botões a imagem cobre a letra: repete a letra por cima
+        if o:IsA("TextButton") then
+            local t=o:FindFirstChild("MedalImageText")
+            if not t then
+                t=Instance.new("TextLabel"); t.Name="MedalImageText"; t.BackgroundTransparency=1
+                t.Size=UDim2.fromScale(1,1); t.ZIndex=o.ZIndex; t.Parent=o
+            end
+            t.Text=o.Text; t.TextColor3=o.TextColor3; t.Font=o.Font; t.TextSize=o.TextSize
+        end
+    end
+    local function gloss(o)
+        local g=o:FindFirstChild("CustomMirror")
+        if state.mirror<=0 then if g then g:Destroy() end; return end
+        if not g then g=Instance.new("UIGradient"); g.Name="CustomMirror"; g.Rotation=35; g.Parent=o end
+        local m=state.mirror/100
+        local function tone(v) return white:Lerp(Color3.new(v,v,v),m) end
+        g.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,tone(.45)),ColorSequenceKeypoint.new(.22,tone(1)),
+            ColorSequenceKeypoint.new(.38,tone(.35)),ColorSequenceKeypoint.new(.55,tone(.85)),
+            ColorSequenceKeypoint.new(.68,tone(1)),ColorSequenceKeypoint.new(1,tone(.4))})
+    end
+
+    local dirty=false
+    local function paint()
+        if not state.active and not next(state.images) then return end
+        local preset=state.active and presets[state.active.index]
+        for _,entry in ipairs(surfaces()) do
+            local o,group=entry[1],entry[2]
+            image(o,state.images[group],group)
+            if state.active then
+                local alpha=(group=="panel" and state.clear.panel) or (group=="column" and state.clear.panel+.1)
+                    or (group=="button" and state.clear.buttons) or (group=="keyboard" and state.clear.keyboard)
+                    or (group=="menu" and .15) or state.clear.keys
+                if o~=reopen or alpha then o.BackgroundTransparency=alpha end
+                if group=="keyboard" then
+                    if state.kb.panel then o.BackgroundColor3=state.kb.panel end
+                    gloss(o)
+                elseif group=="key" or group=="float" then
+                    if state.kb.key then o.BackgroundColor3=state.kb.key end
+                    if state.kb.text then o.TextColor3=state.kb.text end
+                elseif group=="panel" then gloss(o) end
+                for _,child in ipairs(o:GetChildren()) do
+                    if child:IsA("UIStroke") then child.Enabled=state.borders end
+                end
+                if preset and (group=="panel" or group=="keyboard") then decorate(o,preset[7]) end
+            end
+        end
+    end
+    local last=0
+    track(RunService.Heartbeat:Connect(function()
+        if os.clock()-last>.15 then last=os.clock(); paint() end
+    end))
+
+    local function lock(on)
+        customLock=on
+        specialCover.Visible=on
+        setAnimationLock(wallButton,on); setAnimationLock(randomButton,on)
+    end
+    local function remove()
+        if not state.active then return end
+        local old=saved
+        for _,entry in ipairs(surfaces()) do
+            local o=entry[1]
+            local child=o:FindFirstChild("CustomMirror"); if child then child:Destroy() end
+            child=o:FindFirstChild("CustomDecor"); if child then child:Destroy() end
+            for _,edge in ipairs(o:GetChildren()) do if edge:IsA("UIStroke") then edge.Enabled=true end end
+        end
+        state.active=nil; state.kb={}
+        lock(false)
+        styleCover(rgb(7,8,13),rgb(115,82,190),rgb(205,185,255),rgb(225,210,255))
+        for _,item in ipairs(old.transparency) do if item[1].Parent then item[1].BackgroundTransparency=item[2] end end
+        wallsOn=old.walls
+        themes.CUSTOM=nil
+        applyTheme(old.theme)
+        for _,o in ipairs(mobileKeyboardButtons) do o.BackgroundTransparency=.04 end
+        for _,o in pairs(keyObjects) do o.BackgroundTransparency=opacity end
+        saved=nil
+    end
+    customRemove=remove
+    local function apply()
+        themes.CUSTOM=state.active.theme
+        applyTheme("CUSTOM")
+        styleCover(themes.CUSTOM.Panel,themes.CUSTOM.Accent,themes.CUSTOM.Text,themes.CUSTOM.Text)
+        paint()
+    end
+    -- liga o modo custom (index = tema pronto; nil = personalizar o tema atual)
+    local function start(index)
+        if specialEnabled then stopSpecial() end
+        if not state.active then
+            saved={theme=currentThemeName,walls=wallsOn,transparency={}}
+            for _,entry in ipairs(surfaces()) do
+                table.insert(saved.transparency,{entry[1],entry[1].BackgroundTransparency})
+            end
+            wallsOn=false
+        end
+        for _,entry in ipairs(surfaces()) do
+            local child=entry[1]:FindFirstChild("CustomDecor"); if child then child:Destroy() end
+        end
+        state.active={index=index,theme=index and themeFrom(presets[index]) or copyTheme(theme)}
+        if index then state.kb={} end
+        lock(true)
+        apply()
+    end
+    for _,b in pairs(optionButtons) do
+        track(b.MouseButton1Click:Connect(remove))
+    end
+
+    -- peças da janela
+    local function make(class,parent,x,y,w,h,z,color)
+        local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
+        o.BorderSizePixel=0; o.ZIndex=z; o.Parent=parent
+        if color then o.BackgroundColor3=color; corner(o,7) end
+        return o
+    end
+    local function words(parent,value,x,y,w,h,z,size,color)
+        local l=make("TextLabel",parent,x,y,w,h,z); l.BackgroundTransparency=1; l.Text=value; l.TextWrapped=true
+        l.Font=Enum.Font.GothamBold; l.TextSize=size or 11; l.TextColor3=color or white
+        return l
+    end
+    local function press(parent,value,x,y,w,h,z,color)
+        color=color or rgb(60,60,70)
+        local b=make("TextButton",parent,x,y,w,h,z,color); b.Name="KbTool"
+        b.Text=value; b.Font=Enum.Font.GothamBold; b.TextSize=10; b.TextWrapped=true; b.TextColor3=readableText(color)
+        return b
+    end
+    local function dialog(w,h,z,caption)
+        local f=Instance.new("Frame"); f.Name="KbTool"; f.AnchorPoint=Vector2.new(.5,.5)
+        f.Position=UDim2.fromScale(.5,.5); f.Size=UDim2.fromOffset(w,h); f.Active=true; f.ZIndex=z
+        f.BackgroundColor3=rgb(38,38,48); f.BorderSizePixel=0; f.Parent=gui; corner(f,12); stroke(f,rgb(150,150,175),2)
+        local fit=Instance.new("UIScale"); fit.Parent=f
+        local view=Workspace.CurrentCamera.ViewportSize
+        fit.Scale=math.clamp(math.min((view.X-16)/w,(view.Y-16)/h),.4,1)
+        words(f,caption,34,4,w-68,26,z+1,13)
+        return f
+    end
+    local function closePopup() if popup then popup:Destroy(); popup=nil end end
+    local function closeButton(f,z,action)
+        press(f,"X",f.Size.X.Offset-30,5,24,24,z).Activated:Connect(action)
+    end
+
+    -- créditos do primeiro tema
+    local function names()
+        local display,user="?","?"
+        pcall(function()
+            local data=game:GetService("UserService"):GetUserInfosByUserIdsAsync({OWNER})[1]
+            display,user=data.DisplayName,data.Username
+        end)
+        return display,user
+    end
+    local function copy(value)
+        if type(setclipboard)=="function" then setclipboard(value); showToast("Copiado.")
+        else showToast("Não foi possível copiar.") end
+    end
+    local function openProfile(display,user)
+        closePopup()
+        popup=dialog(440,280,90,"Perfil da criação"); closeButton(popup,93,closePopup)
+        local art=make("ImageLabel",popup,12,36,130,180,91,rgb(55,55,68))
+        art.Image="rbxthumb://type=Avatar&id="..OWNER.."&w=420&h=420"; art.ScaleType=Enum.ScaleType.Fit
+        local player=Players:GetPlayerByUserId(OWNER)
+        local friend=me.UserId==OWNER and "É você" or "Não"
+        pcall(function() if me.UserId~=OWNER and me:IsFriendsWith(OWNER) then friend="Sim" end end)
+        local info=words(popup,"Nome: "..display.."\n\nUsuário: @"..user.."\n\nID: "..OWNER
+            .."\n\nNo servidor: "..(player and "Sim" or "Não")
+            .."\n\nIdade da conta: "..(player and player.AccountAge.." dias" or "só com o player no servidor")
+            .."\n\nAmigos: "..friend.."\n\nCriação: tema Coelhinho de Nuvem",154,36,274,180,91,12)
+        info.TextXAlignment=Enum.TextXAlignment.Left
+        press(popup,"Copiar ID",60,236,100,30,92).Activated:Connect(function() copy(tostring(OWNER)) end)
+        press(popup,"Copiar @",170,236,100,30,92).Activated:Connect(function() copy(user) end)
+        press(popup,"Copiar link",280,236,100,30,92).Activated:Connect(function()
+            copy("https://www.roblox.com/users/"..OWNER.."/profile")
         end)
     end
+    local function showCredit()
+        task.spawn(function()
+            local display,user=names()
+            closePopup()
+            popup=dialog(320,132,85,"MEDAL • AVISO"); closeButton(popup,88,closePopup)
+            words(popup,"Este tema foi criado por "..display.." (@"..user..")",14,34,292,46,86,12)
+            press(popup,"More",110,90,100,30,87).Activated:Connect(function() openProfile(display,user) end)
+        end)
+    end
+
+    -- roda de cores + três campos RGB
+    local function openWheel(caption,current,use)
+        closePopup()
+        popup=dialog(380,262,95,caption); closeButton(popup,99,closePopup)
+        local h,s,v=Color3.toHSV(current)
+        local cells,size,radius=27,6,81
+        local disc=make("TextButton",popup,14,36,162,162,96); disc.Text=""; disc.BackgroundTransparency=1
+        local tiles={}
+        for x=0,cells-1 do
+            for y=0,cells-1 do
+                local dx,dy=(x+.5)*size-radius,(y+.5)*size-radius
+                local r=math.sqrt(dx*dx+dy*dy)
+                if r<=radius+1 then
+                    local tile=make("Frame",disc,x*size,y*size,size,size,96)
+                    table.insert(tiles,{tile,(math.atan2(dy,dx)/(math.pi*2))%1,math.min(1,r/radius)})
+                end
+            end
+        end
+        local cursor=make("Frame",disc,0,0,14,14,98); cursor.AnchorPoint=Vector2.new(.5,.5)
+        cursor.BackgroundTransparency=1; corner(cursor,7); stroke(cursor,white,2)
+        local bar=make("TextButton",popup,14,210,162,20,96,white); bar.Text=""; bar.AutoButtonColor=false
+        local shade=Instance.new("UIGradient"); shade.Parent=bar
+        local knob=make("Frame",bar,0,-2,6,24,97,white); stroke(knob,black,1)
+        words(popup,"Brilho",14,232,162,16,96,10)
+        local preview=make("Frame",popup,194,36,170,34,96,current)
+        local fields={}
+        for i,name in ipairs({"R","G","B"}) do
+            words(popup,name,194,44+i*38,20,30,96,13)
+            local box=make("TextBox",popup,218,44+i*38,146,30,96,rgb(60,60,74))
+            box.Font=Enum.Font.Code; box.TextSize=15; box.TextColor3=white; box.ClearTextOnFocus=false
+            fields[i]=box
+        end
+        local function refreshColor()
+            local color=Color3.fromHSV(h,s,v)
+            preview.BackgroundColor3=color
+            fields[1].Text=tostring(math.floor(color.R*255+.5)); fields[2].Text=tostring(math.floor(color.G*255+.5))
+            fields[3].Text=tostring(math.floor(color.B*255+.5))
+            cursor.Position=UDim2.fromOffset(radius+math.cos(h*math.pi*2)*s*radius,radius+math.sin(h*math.pi*2)*s*radius)
+            knob.Position=UDim2.new(v,-3,0,-2)
+            shade.Color=ColorSequence.new(black,Color3.fromHSV(h,s,1))
+        end
+        local function repaintDisc()
+            for _,t in ipairs(tiles) do t[1].BackgroundColor3=Color3.fromHSV(t[2],t[3],math.max(v,.25)) end
+        end
+        for _,box in ipairs(fields) do
+            box.FocusLost:Connect(function()
+                local c={}
+                for i=1,3 do c[i]=math.clamp(tonumber(fields[i].Text) or 0,0,255) end
+                local color=rgb(c[1],c[2],c[3]); h,s,v=Color3.toHSV(color)
+                repaintDisc(); refreshColor(); use(color)
+            end)
+        end
+        local drag,mode=nil,nil
+        local function move(position)
+            if mode=="disc" then
+                local scaleBy=disc.AbsoluteSize.X/162
+                local dx=(position.X-disc.AbsolutePosition.X)/scaleBy-radius
+                local dy=(position.Y-disc.AbsolutePosition.Y)/scaleBy-radius
+                h=(math.atan2(dy,dx)/(math.pi*2))%1; s=math.min(1,math.sqrt(dx*dx+dy*dy)/radius)
+                if v<.05 then v=1; repaintDisc() end
+            else
+                v=math.clamp((position.X-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,0,1)
+            end
+            refreshColor(); use(Color3.fromHSV(h,s,v))
+        end
+        for name,object in pairs({disc=disc,bar=bar}) do
+            object.InputBegan:Connect(function(i)
+                if i.UserInputType==Enum.UserInputType.Touch or i.UserInputType==Enum.UserInputType.MouseButton1 then
+                    drag,mode=i,name; move(i.Position)
+                end
+            end)
+        end
+        local connections={
+            UIS.InputChanged:Connect(function(i)
+                if drag and (i==drag or (drag.UserInputType==Enum.UserInputType.MouseButton1 and i.UserInputType==Enum.UserInputType.MouseMovement)) then
+                    move(i.Position)
+                end
+            end),
+            UIS.InputEnded:Connect(function(i) if i==drag then drag=nil; repaintDisc() end end)}
+        popup.Destroying:Connect(function() for _,c in ipairs(connections) do c:Disconnect() end end)
+        repaintDisc(); refreshColor()
+    end
+
+    -- janela Custom Keyboard
+    local function close()
+        closePopup()
+        if window then window:Destroy(); window=nil end
+    end
+    local open
+    open=function(scroll)
+        close()
+        window=dialog(660,330,60,"Custom Keyboard")
+        closeButton(window,66,function() close(); main.Visible=true; reopen.Visible=false end)
+        local function column(x,caption)
+            local f=make("Frame",window,x,34,210,288,61,rgb(48,48,60))
+            local title=words(f,caption,0,3,210,20,62,11)
+            local list=make("ScrollingFrame",f,4,26,202,258,62); list.BackgroundTransparency=1
+            list.ScrollBarThickness=4; list.CanvasSize=UDim2.new(); list.AutomaticCanvasSize=Enum.AutomaticSize.Y
+            return list,title
+        end
+        local left=column(7,"THEMES PREDEFINED")
+        local middle,heading=column(225,"CUSTOMIZATION")
+        local right=column(443,"MY KEYBOARD")
+        local points={}
+        for i,c in ipairs({rgb(255,120,190),rgb(110,120,150),rgb(200,20,50),rgb(40,255,100),rgb(255,60,160),
+            rgb(140,80,255),rgb(255,220,60),rgb(60,180,100),rgb(240,190,80)}) do
+            table.insert(points,ColorSequenceKeypoint.new((i-1)/8,c))
+        end
+        local rainbow=Instance.new("UIGradient"); rainbow.Color=ColorSequence.new(points); rainbow.Parent=heading
+
+        for i,p in ipairs(presets) do
+            local on=state.active and state.active.index==i
+            local b=press(left,p[7].."  "..p[1],0,(i-1)*36,on and 162 or 196,32,63,p[4])
+            b.TextColor3=p[6]; stroke(b,p[5],on and 2.5 or 1)
+            b.Activated:Connect(function()
+                start(i); open()
+                if i==1 then showCredit() end
+            end)
+            if on then
+                press(left,"X",166,(i-1)*36,30,32,63,rgb(150,40,55)).Activated:Connect(function() remove(); open() end)
+            end
+        end
+
+        local row=0
+        local function line(parent,y,text,action,color)
+            local b=press(parent,text,0,y,196,27,63,color)
+            b.Activated:Connect(function() action(b) end)
+            return b
+        end
+        local function nextRow() row=row+1; return (row-1)*31 end
+        local function ensure() if not state.active then start(nil) end end
+        for _,item in ipairs({{"Cor do painel","Panel"},{"Cor das colunas","Section"},{"Cor dos botões (Key Selection)","Key"},
+            {"Cor das letras","KeyText"},{"Cor dos títulos","Accent"},{"Cor dos textos","Text"},{"Cor das bordas","Border"},
+            {"Cor da tecla selecionada","SelectedKey"},{"Cor do botão M","MenuButton"}}) do
+            local now=state.active and state.active.theme[item[2]] or theme[item[2]] or theme.Accent
+            line(middle,nextRow(),item[1],function()
+                openWheel(item[1],now,function(color)
+                    ensure(); state.active.theme[item[2]]=color; apply()
+                end)
+            end,now)
+        end
+        for _,item in ipairs({{"Fundo do teclado virtual","panel"},{"Teclas do teclado","key"},{"Letras do teclado","text"}}) do
+            local now=state.kb[item[2]] or (item[2]=="panel" and theme.Panel) or (item[2]=="key" and theme.Key) or theme.KeyText
+            line(middle,nextRow(),item[1],function()
+                openWheel(item[1],now,function(color) ensure(); state.kb[item[2]]=color; paint() end)
+            end,now)
+        end
+        local function percent(parent,y,text,value,change)
+            words(parent,text..": "..math.floor(value*100+.5).."%",34,y,128,27,63,10)
+            for _,side in ipairs({{"-",0,-.1},{"+",166,.1}}) do
+                press(parent,side[1],side[2],y,30,27,63).Activated:Connect(function()
+                    change(math.clamp(value+side[3],0,1)); open({left.CanvasPosition,middle.CanvasPosition,right.CanvasPosition})
+                end)
+            end
+        end
+        for _,item in ipairs({{"Transp. painel","panel"},{"Transp. botões","buttons"},{"Transp. teclado","keyboard"},{"Transp. teclas","keys"}}) do
+            percent(middle,nextRow(),item[1],state.clear[item[2]],function(v) ensure(); state.clear[item[2]]=math.min(v,.9); paint() end)
+        end
+        percent(middle,nextRow(),"Efeito espelhado",state.mirror/100,function(v) ensure(); state.mirror=math.floor(v*100+.5); paint() end)
+        local function switch(text,on,action)
+            line(middle,nextRow(),text..": "..(on and "ON" or "OFF"),function()
+                action(); open({left.CanvasPosition,middle.CanvasPosition,right.CanvasPosition})
+            end)
+        end
+        switch("Enfeites do tema",state.decor,function() state.decor=not state.decor; paint() end)
+        switch("Bordas",state.borders,function() ensure(); state.borders=not state.borders; paint() end)
+        switch("Efeito ao tocar",not medalOff.fx,function() medalOff.fx=not medalOff.fx end)
+        switch("Tags dos players",not medalOff.tags,function() medalOff.tags=not medalOff.tags end)
+        switch("Auras",not medalOff.auras,function() medalOff.auras=not medalOff.auras end)
+        line(middle,nextRow(),"RESTAURAR TUDO",function()
+            remove(); medalOff.fx,medalOff.tags,medalOff.auras=false,false,false
+            state.clear={panel=.12,buttons=.25,keyboard=.15,keys=.25}; state.mirror=0; state.decor,state.borders=true,true
+            open()
+        end,rgb(150,40,55))
+
+        -- My Keyboard: imagens próprias por ID
+        for i,item in ipairs({{"Painel principal","panel"},{"Colunas do painel","column"},{"Botões do painel","button"},
+            {"Teclado virtual","keyboard"},{"Teclas do teclado","key"},{"Teclas soltas","float"},{"Botão M","menu"}}) do
+            local y=(i-1)*62
+            words(right,item[1],0,y,196,16,63,10)
+            local box=make("TextBox",right,0,y+18,118,28,63,rgb(60,60,74))
+            box.Font=Enum.Font.Gotham; box.TextSize=11; box.TextColor3=white; box.ClearTextOnFocus=false
+            box.PlaceholderText="ID da imagem"; box.Text=state.images[item[2]] or ""
+            press(right,"Usar",122,y+18,40,28,63).Activated:Connect(function()
+                local id=box.Text:match("%d+")
+                if not id then showToast("Digite o ID da imagem (somente números)."); return end
+                state.images[item[2]]=id; paint()
+            end)
+            press(right,"Tirar",164,y+18,32,28,63,rgb(150,40,55)).Activated:Connect(function()
+                state.images[item[2]]=nil; box.Text=""
+                for _,entry in ipairs(surfaces()) do if entry[2]==item[2] then image(entry[1],nil) end end
+            end)
+        end
+        percent(right,7*62,"Transp. imagens",state.imageClear,function(v) state.imageClear=v; paint() end)
+        if scroll then
+            task.defer(function()
+                left.CanvasPosition,middle.CanvasPosition,right.CanvasPosition=scroll[1],scroll[2],scroll[3]
+            end)
+        end
+    end
+
     track(customButton.MouseButton1Click:Connect(function()
         main.Visible=false; picker.Visible=false; reopen.Visible=true; open()
     end))
