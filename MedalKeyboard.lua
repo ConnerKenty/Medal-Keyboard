@@ -1325,17 +1325,6 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
             local box=chatBox
             if not phone or not box or not box.Parent then showToast("Abra o chat primeiro."); return end
             closePopup()
-            if type(getclipboard)=="function" then
-                local ok,copied=pcall(getclipboard)
-                if ok and type(copied)=="string" and copied~="" then
-                    copied=copied:gsub("[\r\n]+"," ")
-                    local cut=utf8.offset(copied,201)
-                    if cut then copied=copied:sub(1,cut-1) end
-                    chatBox=box; setChatText(box.Text..copied)
-                    showToast("Colado! Toque em enviar.")
-                    return
-                end
-            end
             gx.native=box; started=os.clock()
             mobileKeyboard.Visible=false
             box.TextEditable=true
@@ -1352,7 +1341,7 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         track(RunService.RenderStepped:Connect(function()
             if not mobileKeyboard.Visible then return end
             clip.Visible=phone
-            local list={grip,tallButton,sideButton,chatButton,close}
+            local list={grip,close,tallButton,sideButton,chatButton}
             if phone then table.insert(list,clip) end
             local step=math.min(48,(kbWidth-6)/#list)
             for i,b in ipairs(list) do
@@ -3240,7 +3229,7 @@ do
 end
 
 -- TAGS CUSTOMIZADAS: IMPERATRIZ e DEUS IMPERADOR
-do
+local function setupTags()
     local Players=game:GetService("Players")
     local me=Players.LocalPlayer
     local royal=pcall(function() return Enum.Font.GrenzeGotisch end) and Enum.Font.GrenzeGotisch or Enum.Font.Antique
@@ -3299,32 +3288,27 @@ do
     end
     local sin,exp,tau=math.sin,math.exp,math.pi*2
     local function voidSound(t)
-        -- tambores de guerra, espada caindo, impacto e fanfarra imperial
+        -- coração, canto gregoriano, órgão de catedral e golpes de ferro
         local v=0
-        for _,at in ipairs({0,.5,.95,1.25}) do
+        for _,at in ipairs({0,.28,.9,1.18}) do
             local d=t-at
-            if d>=0 and d<.5 then v=v+sin(tau*(70-d*50)*d)*exp(-d*9)*.8+(math.random()-.5)*exp(-d*40)*.4 end
+            if d>=0 and d<.3 then v=v+sin(tau*52*d)*exp(-d*16)*.75 end
         end
-        if t>1.25 and t<1.8 then
-            local p=(t-1.25)/.55
-            v=v+(math.random()-.5)*p*p*.7+sin(tau*(900-600*p)*t)*p*.08
+        local chant=math.clamp((t-1.2)/1.2,0,1)
+        local note=t<2.6 and 87.3 or (t<3.6 and 98 or 73.4)
+        for h,level in ipairs({.5,.35,.5,.28,.12,.16,.08}) do
+            v=v+sin(tau*note*h*t+sin(tau*5*t)*h*.12)*level*.2*chant
         end
-        local d=t-1.8
-        if d>=0 then
-            v=v+sin(tau*38*d)*exp(-d*2.2)*.9+(math.random()-.5)*exp(-d*11)*.8
-            for i,f in ipairs({392,911,1433,2217}) do v=v+sin(tau*f*d)*exp(-d*(2.5+i))*.14 end
-        end
-        for _,note in ipairs({{2.3,146.8},{2.75,146.8},{3.05,220},{3.75,293.7}}) do
-            local e=t-note[1]
-            local long=note[2]>290 and 1.7 or .6
-            if e>=0 and e<long then
-                local env=math.min(1,e*18)*math.min(1,(long-e)*3)
-                for h=1,7 do v=v+sin(tau*note[2]*h*t)/h*.17*env end
+        local organ=math.clamp((t-2.2)*2,0,1)
+        for _,f in ipairs({146.8,174.6,220,293.7,440}) do v=v+(sin(tau*f*t)+sin(tau*f*2*t)*.4)*.04*organ end
+        for _,at in ipairs({1.55,2.6,3.6}) do
+            local d=t-at
+            if d>=0 then
+                for i,f in ipairs({311,523,829,1187,1760}) do v=v+sin(tau*f*d)*exp(-d*(4+i))*.13 end
+                v=v+(math.random()-.5)*exp(-d*22)*.5
             end
         end
-        local choir=math.clamp((t-3.5)*1.2,0,1)
-        for _,f in ipairs({293.7,370,440,587.3}) do v=v+sin(tau*f*t+sin(tau*5.5*t)*1.4)*.07*choir end
-        return v*.85
+        return v*.9
     end
     local wind=0
     local function iceSound(t)
@@ -3339,7 +3323,7 @@ do
         return v
     end
     task.spawn(function()
-        wave("medal_julgamento.wav",5.5,voidSound)
+        wave("medal_trono.wav",5,voidSound)
         wave("medal_gelo.wav",3.6,iceSound)
     end)
     local function play(name)
@@ -3447,118 +3431,98 @@ do
     -- DEUS IMPERADOR: o vazio
     local voids={rgb(70,40,120),rgb(190,180,205),rgb(30,12,55),rgb(120,80,170),rgb(45,20,80)}
     local function abyss(screen)
-        local gold,white=rgb(255,200,90),rgb(255,245,215)
         local shade=shape(screen,rgb(0,0,0),1,0,0,1); shade.Size=UDim2.fromScale(1,1)
-        move(shade,.3,{BackgroundTransparency=0})
-        -- tudo dentro de "world" para a tela poder tremer
-        local world=shape(screen,rgb(0,0,0),1,0,0,2); world.Size=UDim2.fromScale(1,1)
-        -- sol negro com coroa dourada subindo
-        local sun=shape(world,rgb(0,0,0),1,0,0,3); sun.Position=UDim2.fromScale(.5,1.4)
-        local rays={}
-        for i=1,14 do
-            local ray=shape(sun,gold,0,760,i%2==0 and 2 or 5,3); ray.Position=UDim2.fromScale(.5,.5)
-            local g=Instance.new("UIGradient"); g.Parent=ray
-            g.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,.35),NumberSequenceKeypoint.new(1,1)})
-            rays[i]=ray
+        move(shade,.35,{BackgroundTransparency=0})
+        local function crack(x1,y1,x2,y2,width)
+            local dx,dy=x2-x1,y2-y1
+            local line=shape(screen,rgb(225,215,245),0,0,width,3)
+            line.Position=UDim2.new(.5,(x1+x2)/2,.5,(y1+y2)/2); line.Rotation=math.deg(math.atan2(dy,dx))
+            move(line,.18,{Size=UDim2.fromOffset(math.sqrt(dx*dx+dy*dy)+2,width)})
+            return line
         end
-        local disc=shape(sun,rgb(2,0,4),0,190,190,4); disc.Position=UDim2.fromScale(.5,.5); corner(disc,100)
-        local rim=stroke(disc,gold,7)
-        move(sun,1.3,{Position=UDim2.fromScale(.5,.36)},Enum.EasingStyle.Quart)
-        -- brasas
-        local embers={}
-        for i=1,30 do
-            local size=math.random(2,6)
-            local e=shape(world,i%3==0 and white or gold,.25,size,size,5)
-            embers[i]={e,math.random(),math.random(),.12+math.random()*.25}
-        end
-        -- espada colossal
-        local sword=shape(world,rgb(0,0,0),1,0,0,6); sword.Position=UDim2.fromScale(.5,-.8)
-        local function piece(x,y,w,h,color,rot)
-            local f=shape(sword,color,0,w,h,7); f.Position=UDim2.fromOffset(x,y); f.Rotation=rot or 0
-            return f
-        end
-        stroke(piece(0,0,26,230,rgb(12,8,18)),gold,2)
-        piece(0,0,3,210,white)
-        stroke(piece(0,115,19,19,rgb(12,8,18),45),gold,2)
-        piece(0,-122,120,14,gold); piece(0,-150,12,44,rgb(30,18,40)); piece(0,-178,22,22,gold,45)
-        task.delay(1.35,function()
-            move(sword,.45,{Position=UDim2.fromScale(.5,.48)},Enum.EasingStyle.Quart,Enum.EasingDirection.In)
+        -- rachaduras no véu
+        local cracks={}
+        task.delay(.5,function()
+            for branch=1,11 do
+                task.spawn(function()
+                    local x,y,angle=0,0,branch/11*math.pi*2+math.random()*.4
+                    for step=1,7 do
+                        if not screen.Parent then return end
+                        angle=angle+(math.random()-.5)*.9
+                        local nx,ny=x+math.cos(angle)*90,y+math.sin(angle)*90
+                        table.insert(cracks,crack(x,y,nx,ny,math.max(1,8-step)))
+                        x,y=nx,ny; task.wait(.07)
+                    end
+                end)
+            end
         end)
-        local hitAt
-        task.delay(1.8,function()
+        -- o véu estilhaça
+        task.delay(1.55,function()
             if not screen.Parent then return end
-            hitAt=os.clock()
-            local flash=shape(screen,white,0,0,0,20); flash.Size=UDim2.fromScale(1,1)
-            move(flash,.55,{BackgroundTransparency=1})
-            for i=1,3 do
-                local ring=shape(world,gold,1,10,10,5); ring.Position=UDim2.fromScale(.5,.68); corner(ring,999)
-                local edge=stroke(ring,i==2 and white or gold,6-i)
-                move(ring,.7+i*.25,{Size=UDim2.fromOffset(700+i*200,150+i*70)})
-                move(edge,.7+i*.25,{Transparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-            end
-            local ground=shape(world,gold,0,0,3,6); ground.Position=UDim2.fromScale(.5,.68)
-            move(ground,.35,{Size=UDim2.new(1,0,0,3)})
-            for i=1,36 do
-                local rock=shape(world,i%4==0 and gold or rgb(28,20,36),0,math.random(5,18),math.random(5,18),8)
-                rock.Position=UDim2.fromScale(.5,.68); rock.Rotation=math.random(0,90)
-                move(rock,.8+math.random()*.6,{Position=UDim2.new(.5+(math.random()-.5)*1.1,0,.68-math.random()*.55,0),
-                    Rotation=math.random(-300,300),BackgroundTransparency=1})
+            for _,c in ipairs(cracks) do move(c,.5,{BackgroundTransparency=1}) end
+            local flash=shape(screen,rgb(190,160,235),0,0,0,15); flash.Size=UDim2.fromScale(1,1)
+            move(flash,.5,{BackgroundTransparency=1})
+            for i=1,40 do
+                local a=math.random()*math.pi*2
+                local shard=shape(screen,rgb(40,20,70),.1,math.random(20,90),math.random(8,30),4)
+                shard.Rotation=math.random(0,180); stroke(shard,rgb(170,150,210),1)
+                move(shard,1.4,{Position=UDim2.new(.5,math.cos(a)*800,.5,math.sin(a)*800),
+                    Rotation=math.random(-400,400),BackgroundTransparency=1})
             end
         end)
-        -- pilares de obsidiana com estandartes
-        for i,x in ipairs({.07,.18,.82,.93}) do
-            local pillar=shape(world,rgb(9,6,14),0,54,0,6); pillar.AnchorPoint=Vector2.new(.5,1)
-            pillar.Position=UDim2.fromScale(x,1.02); stroke(pillar,gold,2)
-            local banner=shape(pillar,rgb(42,8,60),0,34,0,7); banner.AnchorPoint=Vector2.new(.5,0); banner.Position=UDim2.fromScale(.5,.08)
-            local mark=shape(banner,gold,0,14,14,8); mark.Position=UDim2.fromScale(.5,.5); mark.Rotation=45
-            task.delay(1.9+(i%2)*.15,function()
-                move(pillar,.8,{Size=UDim2.new(0,54,(i==1 or i==4) and .55 or .75,0)},Enum.EasingStyle.Back)
-                move(banner,1.1,{Size=UDim2.new(0,34,.5,0)})
+        -- janelas de catedral sobem dos dois lados
+        for i,x in ipairs({.08,.2,.8,.92}) do
+            local window=shape(screen,rgb(14,7,28),0,90,0,5); window.AnchorPoint=Vector2.new(.5,1)
+            window.Position=UDim2.fromScale(x,1.02); corner(window,45)
+            local edge=stroke(window,rgb(105,75,165),3)
+            shape(window,rgb(105,75,165),.2,4,0,6).Size=UDim2.new(0,4,1,0)
+            for k=1,3 do
+                local bar=shape(window,rgb(105,75,165),.2,0,4,6); bar.Size=UDim2.new(1,0,0,4); bar.Position=UDim2.fromScale(.5,k*.24)
+            end
+            task.delay(1.7+(i%2)*.2,function()
+                move(window,1.1,{Size=UDim2.new(0,90,(i==1 or i==4) and .6 or .82,0)},Enum.EasingStyle.Back)
             end)
         end
-        -- o nome e forjado letra por letra
-        local gradients={}
-        local function forge(word,y,start)
-            local count=#word
-            for i=1,count do
-                local ch=word:sub(i,i)
-                if ch~=" " then
-                    local x=.5+(i-(count+1)/2)*.052
-                    local letter=text(screen,ch,UDim2.fromScale(.16,.3),UDim2.fromScale(x,y-.12),11,rgb(70,35,5))
-                    letter.TextTransparency=1
-                    local g=Instance.new("UIGradient"); g.Rotation=90; g.Parent=letter; table.insert(gradients,g)
-                    task.delay(start+i*.065,function()
-                        move(letter,.28,{Size=UDim2.fromScale(.062,.13),Position=UDim2.fromScale(x,y),TextTransparency=0},
-                            Enum.EasingStyle.Back)
-                    end)
-                end
-            end
-        end
-        forge("DEUS IMPERADOR",.79,2.35)
-        local owner=text(screen,"M E D A L   O W N E R",UDim2.fromScale(.5,.055),UDim2.fromScale(.5,.9),12,rgb(70,35,5))
-        owner.TextTransparency=1; owner.TextColor3=white
-        local line=shape(screen,gold,0,0,2,12); line.Position=UDim2.fromScale(.5,.855)
-        task.delay(3.8,function()
-            move(line,.6,{Size=UDim2.new(.6,0,0,2)}); move(owner,.7,{TextTransparency=0})
+        -- o olho divino se abre
+        local eye=shape(screen,rgb(225,218,240),0,430,0,7); eye.Position=UDim2.fromScale(.5,.3); corner(eye,300)
+        eye.ClipsDescendants=true; eye.Visible=false
+        local lid=stroke(eye,rgb(110,70,180),6)
+        local iris=shape(eye,rgb(60,25,115),0,130,130,8); corner(iris,70); stroke(iris,rgb(150,100,230),5)
+        local pupil=shape(iris,rgb(0,0,0),0,22,92,9); corner(pupil,12)
+        task.delay(2.2,function() eye.Visible=true; move(eye,.5,{Size=UDim2.fromOffset(430,160)},Enum.EasingStyle.Back) end)
+        -- título gravado no escuro
+        local title=text(screen,"Deus Imperador",UDim2.fromScale(1.5,.5),UDim2.fromScale(.5,.62),11,rgb(35,12,65))
+        title.TextTransparency=1
+        local gradient=Instance.new("UIGradient"); gradient.Parent=title
+        task.delay(2.6,function()
+            move(title,.22,{Size=UDim2.fromScale(.8,.18),TextTransparency=0},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+        end)
+        -- "Medal Owner": abre a partir do centro entre duas lâminas de luz
+        local owner=text(screen,"M E D A L   O W N E R",UDim2.fromScale(.6,.075),UDim2.fromScale(.5,.77),12,rgb(60,25,115))
+        owner.TextTransparency=1
+        local shine=Instance.new("UIGradient"); shine.Parent=owner
+        shine.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(110,80,160)),ColorSequenceKeypoint.new(.5,rgb(255,255,255)),
+            ColorSequenceKeypoint.new(1,rgb(110,80,160))})
+        local blades={shape(screen,rgb(200,185,235),0,0,2,12),shape(screen,rgb(200,185,235),0,0,2,12)}
+        blades[1].Position=UDim2.fromScale(.5,.725); blades[2].Position=UDim2.fromScale(.5,.815)
+        task.delay(3.6,function()
+            for _,b in ipairs(blades) do move(b,.5,{Size=UDim2.new(.55,0,0,2)}) end
+            move(owner,.8,{TextTransparency=0})
         end)
         return function(t)
-            for i,ray in ipairs(rays) do ray.Rotation=i*180/14+t*14 end
-            rim.Thickness=7+math.sin(t*6)*2
-            for _,item in ipairs(embers) do
-                item[1].Position=UDim2.fromScale((item[2]+math.sin(t+item[3]*9)*.02)%1,(item[3]-t*item[4])%1)
-            end
-            for _,g in ipairs(gradients) do
-                g.Color=sequence({rgb(255,250,225),rgb(255,196,80),rgb(150,95,30),rgb(255,215,120)},t*1.2)
-            end
-            local shake=hitAt and math.max(0,1-(os.clock()-hitAt)/.6) or 0
-            world.Position=UDim2.new(.5,math.random(-14,14)*shake,.5,math.random(-14,14)*shake)
+            gradient.Color=sequence({rgb(230,222,245),rgb(125,90,180),rgb(180,170,205)},t*.9)
+            shine.Offset=Vector2.new((t*.9)%2-1,0)
+            lid.Thickness=5+math.sin(t*5)*2
+            iris.Position=UDim2.new(.5,math.sin(t*1.7)*70,.5,0)
+            -- piscada lenta
+            if t>3.9 and t<4.15 then eye.Size=UDim2.fromOffset(430,160*math.abs(t-4.025)/.125) end
         end
     end
 
     local tags={
         {id=2644412695,name="Imperatriz",colors=blues,outline=rgb(0,25,90),speed=1.8,scene=frost,sound="medal_gelo.wav"},
         {id=5515104124,name="Deus Imperador",colors={rgb(215,205,225),rgb(110,75,165),rgb(160,140,105),rgb(75,45,125)},
-            outline=rgb(8,2,16),speed=.8,scene=abyss,sound="medal_julgamento.wav",duration=5.5},
+            outline=rgb(8,2,16),speed=.8,scene=abyss,sound="medal_trono.wav",duration=5},
     }
 
     -- aura do vazio (partes locais em volta do personagem)
@@ -3618,80 +3582,64 @@ do
         b.CastShadow=false; b.Size=size; b.Color=color; b.Material=material; b.Transparency=alpha
         return b
     end
-    -- mancha pixelada; flocos (gelo) ou estrelas e chamas negras (vazio)
-    local function patch(icy,at,radius,cell,flakes,stretch,yaw,flames)
+    local function patch(icy,at,radius,count,flakes)
         local list={}
-        local turnCF=CFrame.Angles(0,yaw,0)
-        local function put(part,offset,alpha,kind,extra)
-            part.CFrame=CFrame.new(at+offset)*turnCF; part.Parent=trail
-            local o={part=part,alpha=alpha,offset=offset,turn=yaw,kind=kind,extra=extra,phase=math.random()*6}
-            table.insert(list,o); return o
+        local function put(part,offset,turn,alpha)
+            local spin=CFrame.Angles(0,turn,0)
+            if part.Shape==Enum.PartType.Cylinder then spin=spin*CFrame.Angles(0,0,math.pi/2) end
+            part.CFrame=CFrame.new(at+offset)*spin; part.Parent=trail
+            table.insert(list,{part=part,alpha=alpha,offset=offset,spin=spin})
         end
-        local steps=math.ceil(radius*1.4/cell)
-        for x=-steps,steps do
-            for z=-steps,steps do
-                local d=math.sqrt((x*cell)^2+(z*cell/stretch)^2)/radius+(math.random()-.5)*.38
-                if d<1 then
-                    local color,material,alpha
-                    if icy then
-                        color=rgb(245,253,255):Lerp(rgb(80,175,255),math.clamp(d+(math.random()-.5)*.4,0,1))
-                        material=Enum.Material.Neon; alpha=math.clamp(d*.55,.08,.6)
-                    elseif d>.72 then
-                        color=rgb(95,30,190):Lerp(rgb(180,110,255),math.random()*.6); material=Enum.Material.Neon; alpha=.2+math.random()*.3
-                    else
-                        color=rgb(0,0,0):Lerp(rgb(22,6,40),math.random()^2); material=Enum.Material.SmoothPlastic; alpha=math.random()*.12
-                    end
-                    local offset=turnCF:VectorToWorldSpace(Vector3.new(x*cell,math.random()*.04,z*cell))
-                    put(flat(Vector3.new(cell*1.15,.05,cell*1.15),color,material,alpha),offset,alpha,"tile")
-                end
-            end
+        local function disc(diameter,color,alpha,offset)
+            local b=flat(Vector3.new(.05,diameter,diameter),color,Enum.Material.Neon,alpha)
+            b.Shape=Enum.PartType.Cylinder
+            put(b,offset,0,alpha)
         end
+        local function around(distance,height)
+            local a=math.random()*math.pi*2
+            return Vector3.new(math.cos(a)*distance,height,math.sin(a)*distance)
+        end
+        local core=icy and rgb(235,251,255) or rgb(0,0,0)
+        local body=icy and rgb(70,190,255) or rgb(8,0,18)
+        local glow=icy and rgb(40,130,255) or rgb(85,30,160)
+        -- brilho suave em volta
+        disc(radius*2.7,glow,.82,Vector3.new(0,0,0))
+        disc(radius*2.3,glow,.7,Vector3.new(0,.01,0))
+        -- miolo denso de círculos sobrepostos
+        for i=1,count do
+            disc(radius*(.45+math.random()*.35),body:Lerp(core,math.random()),math.random()*.15,
+                around(math.sqrt(math.random())*radius*.7,.03+math.random()*.09))
+        end
+        -- borda irregular, cheia de bolhas como no vídeo
+        for i=1,math.ceil(count*.8) do
+            local a=i/math.ceil(count*.8)*math.pi*2
+            local r=radius*(.75+math.random()*.3)
+            disc(radius*(.22+math.random()*.2),body:Lerp(core,math.random()*.6),.05,
+                Vector3.new(math.cos(a)*r,.02+math.random()*.05,math.sin(a)*r))
+        end
+        -- pequenas chamas subindo perto dos pés
+        for i=1,math.floor(count/3) do
+            local size=radius*(.1+math.random()*.12)
+            local b=flat(Vector3.new(size,size,size),body:Lerp(core,math.random()),Enum.Material.Neon,.2)
+            b.Shape=Enum.PartType.Ball
+            put(b,around(math.random()*radius*.85,.15+math.random()*radius*.2),0,.2)
+        end
+        -- poucos flocos (gelo) ou riscos (vazio)
         for i=1,flakes do
-            local a,r=math.random()*math.pi*2,radius*(.2+math.random())
-            local size=.35+math.random()*.45
-            local holder=flat(Vector3.new(.1,.1,.1),Color3.new(),Enum.Material.SmoothPlastic,1)
-            local board=Instance.new("BillboardGui"); board.Size=UDim2.fromScale(size,size); board.Adornee=holder
-            board.LightInfluence=0; board.MaxDistance=100; board.Parent=holder
-            local frames={}
-            local color=icy and rgb(255,255,255) or rgb(185,120,255)
-            local function bar(px,py,w,h,rot)
-                local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromScale(px,py)
-                f.Size=UDim2.fromScale(w,h); f.Rotation=rot; f.BorderSizePixel=0; f.BackgroundColor3=color
-                f.Parent=board; table.insert(frames,f)
+            local size=.25+math.random()*.3
+            local offset=around(radius*(.5+math.random()*.7),.16)
+            for k=0,icy and 2 or 1 do
+                put(flat(Vector3.new(size,.04,size*.1),icy and rgb(255,255,255) or rgb(140,80,220),Enum.Material.Neon,0),
+                    offset,k*math.pi/(icy and 3 or 2),0)
             end
-            if icy then -- floco de seis pontas com ramos
-                for k=0,2 do bar(.5,.5,.96,.09,k*60) end
-                for k=0,5 do
-                    local angle=k*math.pi/3
-                    bar(.5+math.cos(angle)*.3,.5+math.sin(angle)*.3,.06,.24,k*60)
-                end
-            else -- estrela de quatro pontas
-                bar(.5,.5,.08,1,0); bar(.5,.5,.6,.08,0); bar(.5,.5,.28,.28,45)
-            end
-            put(holder,Vector3.new(math.cos(a)*r,.25+math.random()*.9,math.sin(a)*r),0,"flake",
-                {board=board,frames=frames})
-        end
-        for i=1,flames or 0 do
-            local a=i/flames*math.pi*2+math.random()*.3
-            local shard=flat(Vector3.new(.14,.9,.14),i%3==0 and rgb(120,55,220) or rgb(4,0,9),
-                i%3==0 and Enum.Material.Neon or Enum.Material.SmoothPlastic,.15)
-            put(shard,Vector3.new(math.cos(a)*radius*.95,.45,math.sin(a)*radius*.95),.15,"flame",.5+math.random()*.8)
         end
         return list
     end
     local function fadePatch(list,time)
-        local info=TweenInfo.new(time,Enum.EasingStyle.Quad,Enum.EasingDirection.In)
         for _,o in ipairs(list) do
-            local goal={Transparency=1}
-            if o.kind=="flake" then
-                goal.Position=o.part.Position+Vector3.new(0,1,0)
-                for _,f in ipairs(o.extra.frames) do TweenService:Create(f,info,{BackgroundTransparency=1}):Play() end
-            elseif o.kind=="flame" then
-                goal.Size=Vector3.new(.02,.05,.02)
-            else
-                goal.Size=o.part.Size*Vector3.new(.3,1,.3)
-            end
-            local t=TweenService:Create(o.part,info,goal)
+            local t=TweenService:Create(o.part,TweenInfo.new(time,Enum.EasingStyle.Quad,Enum.EasingDirection.In),
+                {Transparency=1,
+                    Size=o.part.Size*(o.part.Shape==Enum.PartType.Cylinder and Vector3.new(1,.2,.2) or Vector3.new(.2,.2,.2))})
             t.Completed:Connect(function() o.part:Destroy() end); t:Play()
         end
     end
@@ -3708,45 +3656,29 @@ do
             if player.Character then table.insert(ignore,player.Character) end
         end
         local params=RaycastParams.new(); params.FilterType=Enum.RaycastFilterType.Exclude
-        params.FilterDescendantsInstances=ignore; params.RespectCanCollide=true
+        params.FilterDescendantsInstances=ignore
         local hit=Workspace:Raycast(root.Position,Vector3.new(0,-8,0),params)
         local icy=entry.scene==frost
         local feet=entry.feet
         if not feet or feet.character~=character then
             dropFeet(entry)
-            feet={character=character,pool=patch(icy,Vector3.new(),2.1,.34,icy and 14 or 7,1,0,not icy and 12 or 0),
-                last=root.Position,side=1}
+            feet={character=character,pool=patch(icy,Vector3.new(),1.8,24,icy and 7 or 5),last=root.Position,side=1}
             entry.feet=feet
         end
         local velocity=root.AssemblyLinearVelocity
         local walking=Vector3.new(velocity.X,0,velocity.Z).Magnitude>2
         local show=hit~=nil and not walking
-        local ground=hit and hit.Position+Vector3.new(0,.06,0)
-        for _,o in ipairs(feet.pool) do
-            if o.kind=="flake" then
-                o.extra.board.Enabled=show
-                if show then
-                    o.part.CFrame=CFrame.new(ground+o.offset+Vector3.new(0,math.sin(t*1.8+o.phase)*.25,0))
-                    for _,f in ipairs(o.extra.frames) do f.BackgroundTransparency=(math.sin(t*3+o.phase)+1)*.25 end
-                end
-            elseif o.kind=="flame" then
-                o.part.Transparency=show and o.alpha or 1
-                if show then
-                    local height=o.extra*(.65+math.sin(t*7+o.phase)*.35)
-                    o.part.Size=Vector3.new(.14,height,.14)
-                    o.part.CFrame=CFrame.new(ground+Vector3.new(o.offset.X,height/2,o.offset.Z))*CFrame.Angles(0,t+o.phase,.12)
-                end
-            else
-                o.part.Transparency=show and math.clamp(o.alpha+math.sin(t*3+o.phase)*.1,0,1) or 1
-                if show then o.part.CFrame=CFrame.new(ground+o.offset)*CFrame.Angles(0,o.turn,0) end
-            end
+        local pulse=(math.sin(t*3)+1)*.04
+        for i,o in ipairs(feet.pool) do
+            o.part.Transparency=show and math.min(1,o.alpha+pulse) or 1
+            -- tremula como fogo
+            local flicker=Vector3.new(math.sin(t*7+i)*.05,math.max(0,math.sin(t*9+i*1.7))*.05,math.cos(t*6+i)*.05)
+            if show then o.part.CFrame=CFrame.new(hit.Position+Vector3.new(0,.05,0)+o.offset+flicker)*o.spin end
         end
-        if hit and walking and (root.Position-feet.last).Magnitude>2.2 then
+        if hit and walking and (root.Position-feet.last).Magnitude>1.8 then
             feet.last=root.Position; feet.side=-feet.side
-            local sideways=root.CFrame.RightVector*feet.side*.6
-            local look=root.CFrame.LookVector
-            fadePatch(patch(icy,ground+Vector3.new(sideways.X,0,sideways.Z),.5,.28,1,1.7,
-                math.atan2(look.X,look.Z),not icy and 2 or 0),2.6)
+            local sideways=root.CFrame.RightVector*feet.side*.55
+            fadePatch(patch(icy,hit.Position+Vector3.new(sideways.X,.05,sideways.Z),.7,7,1),2.2)
         end
     end
 
@@ -3829,6 +3761,7 @@ do
         if show then show:Destroy(); show=nil end
     end)
 end
+setupTags()
 
 -- O painel principal fica sempre acima do teclado virtual.
 main.ZIndex=20
