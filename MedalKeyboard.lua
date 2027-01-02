@@ -96,7 +96,7 @@ BERRY=rgb(155,35,90),WINE=rgb(105,20,45),BURGUNDY=rgb(115,25,45),GRAPHITE=rgb(65
 SLATE=rgb(90,105,120),ASH=rgb(125,130,135),SMOKE=rgb(100,105,110),SILVER=rgb(175,185,195),CHROME=rgb(205,215,225),
 PLATINUM=rgb(195,195,185),PEARL=rgb(235,225,210),IVORY=rgb(245,238,215),SNOW=rgb(245,250,255),FROST=rgb(190,225,245),
 GLACIER=rgb(135,200,225),ARCTIC=rgb(170,225,245),ICEBERG=rgb(155,210,235),STORM=rgb(75,90,115),MIDNIGHT=rgb(15,20,45),
-SHADOW=rgb(40,35,55),ONYX=rgb(20,20,25),ABYSS=rgb(8,18,35),COSMIC=rgb(65,35,120),GALAXY=rgb(95,35,150),
+SHADOW=rgb(40,35,55),ONYX=rgb(80,80,100),ABYSS=rgb(35,70,125),COSMIC=rgb(65,35,120),GALAXY=rgb(95,35,150),
 AURORA=rgb(65,220,170),NEBULA=rgb(125,55,185),TWILIGHT=rgb(70,65,135),DUSK=rgb(105,65,90),DAWN=rgb(255,170,145),
 ELECTRIC=rgb(40,110,255),NEON=rgb(80,255,70),LAVA=rgb(235,65,20),VOLCANIC=rgb(125,35,25),IRIDESCENT=rgb(170,110,210),
 ULTRAMARINE=rgb(45,55,190),PERIWINKLE=rgb(135,145,235),CERISE=rgb(220,55,120)
@@ -295,6 +295,17 @@ local function button(parent,txt,w,h)
     b.Text=txt; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=10
     b.BorderSizePixel=0; b.Parent=parent; corner(b,6); return b
 end
+-- brilho rápido em qualquer tecla tocada ou clicada
+local function pressFx(b)
+    b.InputBegan:Connect(function(i)
+        if i.UserInputType~=Enum.UserInputType.Touch and i.UserInputType~=Enum.UserInputType.MouseButton1 then return end
+        local f=Instance.new("Frame"); f.Name="KbTool"; f.Size=UDim2.fromScale(1,1)
+        f.BackgroundColor3=Color3.new(1,1,1); f.BackgroundTransparency=.45
+        f.BorderSizePixel=0; f.ZIndex=b.ZIndex+2; f.Parent=b; corner(f,7)
+        local fade=TweenService:Create(f,TweenInfo.new(.3),{BackgroundTransparency=1})
+        fade.Completed:Connect(function() f:Destroy() end); fade:Play()
+    end)
+end
 local function label(parent,txt)
     local l=Instance.new("TextLabel"); l.Size=UDim2.new(1,0,0,23); l.BackgroundTransparency=1
     l.Text=txt; l.TextColor3=theme.Accent; l.Font=Enum.Font.GothamBold; l.TextSize=10; l.Parent=parent; return l
@@ -309,7 +320,7 @@ local function createKey(key)
     local b=Instance.new("TextButton"); b.Name="Key_"..key; b.Size=UDim2.fromOffset(keySize,keySize)
     b.Position=positions[key]; b.BackgroundColor3=theme.Key; b.BackgroundTransparency=opacity
     b.Text=key; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold; b.TextSize=13
-    b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5)
+    b.BorderSizePixel=0; b.Parent=board; corner(b,7); stroke(b,theme.Border,1.5); pressFx(b)
     track(b.InputBegan:Connect(function(input)
         if input.UserInputType~=Enum.UserInputType.Touch and input.UserInputType~=Enum.UserInputType.MouseButton1 then return end
         if editing then dragData[key]={input=input,start=input.Position,origin=positions[key]}; return end
@@ -659,7 +670,7 @@ do
     end
     local lastSpace,popup,holding,keyIcons=0,nil,nil,{}
     local boxes,mirrors,openBoxes={},{},{}
-    local function onPhoneDevice() return UIS.TouchEnabled and not UIS.KeyboardEnabled end
+    local function onPhoneDevice() return UIS.TouchEnabled end
     local function setChatText(value)
         chatBox.Text=value
         for _,box in ipairs(openBoxes) do pcall(function() box.Text=value end) end
@@ -762,7 +773,7 @@ do
             local o=Instance.new("TextButton"); o.Size=UDim2.fromOffset(34,36)
             o.Position=UDim2.fromOffset(5+((n-1)%per)*36,4+math.floor((n-1)/per)*38)
             o.BackgroundColor3=theme.Key; o.Text=value; o.TextColor3=theme.KeyText
-            o.Font=Enum.Font.GothamMedium; o.TextSize=16; o.BorderSizePixel=0; o.ZIndex=13; o.Parent=popup; corner(o,6)
+            o.Font=Enum.Font.GothamMedium; o.TextSize=16; o.BorderSizePixel=0; o.ZIndex=13; o.Parent=popup; corner(o,6); pressFx(o)
             o.Activated:Connect(function() closePopup(); write(value); refreshShift() end)
         end
         return true
@@ -829,7 +840,7 @@ do
         b.TextSize=(label:match("^%a$") or label:match("^%d$") or label:byte(1)>=240) and 18 or 14
         b.BorderSizePixel=0; b.AutoButtonColor=true
         b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
-        b.ZIndex=4; b.Parent=row; corner(b,pill and 20 or 7)
+        b.ZIndex=4; b.Parent=row; corner(b,pill and 20 or 7); pressFx(b)
         if hint then
             local l=Instance.new("TextLabel"); l.Size=UDim2.fromOffset(12,12); l.Position=UDim2.new(1,-14,0,2)
             l.BackgroundTransparency=1; l.Text=hint; l.TextColor3=theme.KeyText; l.Font=Enum.Font.Gotham
@@ -987,7 +998,7 @@ do
         b.Text=text; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamBold
         b.TextSize=13; b.BorderSizePixel=0; b.AutoButtonColor=false
         b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
-        b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1)
+        b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1); pressFx(b)
         table.insert(mobileKeyboardButtons,b)
         b:SetAttribute("Key",text)
 
@@ -1170,6 +1181,9 @@ do
             mobileKeyboard.Visible=keyboardWasOpen; board.Visible=not keyboardWasOpen
         end
     end
+    track(UIS.TextBoxFocused:Connect(function(box)
+        if chatMode and onPhoneDevice() and boxes[box] then box:ReleaseFocus() end
+    end))
     local function unlockBoxes()
         for box in pairs(boxes) do
             if onPhoneDevice() then pcall(function() box.TextEditable=true end) end
@@ -1199,6 +1213,10 @@ do
         pcall(function()
             if not box:IsA("TextBox") or boxes[box] or box:IsDescendantOf(gui) or not isChatBox(box) then return end
             boxes[box]=true
+            -- o chat pode religar a caixa sozinho (ao enviar várias vezes): bloqueia de novo
+            track(box:GetPropertyChangedSignal("TextEditable"):Connect(function()
+                if chatMode and onPhoneDevice() and box.TextEditable then box.TextEditable=false end
+            end))
             track(box.Focused:Connect(function()
                 if not chatMode then return end
                 chatBox=box; dismissed=false
@@ -1527,7 +1545,7 @@ local function refreshWalls()
         end
     end
     for _,col in ipairs({selectCol,controlCol,themeCol}) do col.BackgroundTransparency=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .65 or (wallsOn and .3 or 0) end
-    local alpha=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .6 or (wallsOn and .16 or .04)
+    local alpha=(specialEnabled and (specialMode~="RGB" or wallsOn)) and .6 or (wallsOn and .16 or 0)
     mobileKeyboard:SetAttribute("KeyAlpha",alpha)
     for _,b in ipairs(mobileKeyboardButtons) do b.BackgroundTransparency=alpha end
 end
@@ -1554,7 +1572,7 @@ local function applyTheme(name)
     edit.BackgroundColor3=editing and (theme.Active or theme.Accent) or theme.Key
     sizeLabel.TextColor3=theme.Accent
     for _,obj in pairs(keyObjects) do
-        obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText
+        obj.BackgroundColor3=theme.Key; obj.TextColor3=theme.KeyText; obj.BackgroundTransparency=opacity
         for _,child in ipairs(obj:GetChildren()) do if child:IsA("UIStroke") then child.Color=theme.Border end end
     end
     themeScroll.ScrollBarImageColor3=theme.Accent
@@ -1859,7 +1877,7 @@ local function startEngine(mode)
             if o and o.Parent then
                 local c=oldColor(palette,step+(i-1)*.22)
                 glassButton(o,c,.72,false)
-                if not cute then o.TextColor3=white end
+                if not cute then o.TextColor3=c:Lerp(white,.2) end
                 for _,child in ipairs(o:GetChildren()) do
                     if child:IsA("UIStroke") then child.Color=edgeColor(c); child.Thickness=2; child.Transparency=0 end
                 end
@@ -2416,6 +2434,9 @@ track(wallButton.MouseButton1Click:Connect(function()
     if specialEnabled and specialMode~="RGB" then showToast(); return end
     wallsOn=not wallsOn
     wallButton.Text=wallsOn and "ANIMATION: ON" or "ANIMATION: OFF"
+    opacity=wallsOn and .15 or 0
+    opacityButton.Text="OPACITY: "..math.floor((1-opacity)*100+.5).."%"
+    for _,o in pairs(keyObjects) do o.BackgroundTransparency=opacity end
     refreshWalls()
 end))
 track(special.MouseButton1Click:Connect(function()
@@ -2554,22 +2575,33 @@ do
     local instant,originals,promptConns=false,{},{}
     local function quick(prompt)
         if not prompt:IsA("ProximityPrompt") then return end
-        if originals[prompt]==nil then originals[prompt]=prompt.HoldDuration end
+        if originals[prompt]==nil then
+            originals[prompt]=prompt.HoldDuration
+            -- alguns jogos devolvem o tempo de segurar: zera de novo
+            table.insert(promptConns,prompt:GetPropertyChangedSignal("HoldDuration"):Connect(function()
+                if instant and prompt.HoldDuration>0 then
+                    originals[prompt]=prompt.HoldDuration; prompt.HoldDuration=0
+                end
+            end))
+        end
         prompt.HoldDuration=0
     end
     local function setInstant(on)
         instant=on
         for _,c in ipairs(promptConns) do c:Disconnect() end
         promptConns={}
+        local saved=originals
+        originals={}
+        for prompt,value in pairs(saved) do
+            if prompt.Parent then prompt.HoldDuration=value end
+        end
         if on then
             for _,o in ipairs(Workspace:GetDescendants()) do quick(o) end
             table.insert(promptConns,Workspace.DescendantAdded:Connect(quick))
             table.insert(promptConns,PromptService.PromptShown:Connect(quick))
-        else
-            for prompt,value in pairs(originals) do
-                if prompt.Parent then prompt.HoldDuration=value end
-            end
-            originals={}
+            table.insert(promptConns,PromptService.PromptButtonHoldBegan:Connect(function(prompt)
+                if type(fireproximityprompt)=="function" then pcall(fireproximityprompt,prompt) end
+            end))
         end
     end
     gui.Destroying:Connect(function() setInstant(false) end)
@@ -3045,6 +3077,12 @@ do
         stopCapture()
         if popup then popup:Destroy(); popup,keyButton=nil,nil end
     end
+    local function isPC() return UIS.KeyboardEnabled and UIS.MouseEnabled and not UIS.TouchEnabled end
+    local function closeMenu()
+        closePopup(); main.Visible=false; reopen.Visible=true
+        if picker then picker.Visible=false end
+    end
+    local closeOnRelease=false
     local function openPopup()
         if popup then return end
         popup=Instance.new("Frame"); popup.Name="KbTool"; popup.Size=UDim2.fromOffset(310,88)
@@ -3072,7 +3110,7 @@ do
     end
 
     track(UIS.InputBegan:Connect(function(input,processed)
-        if not UIS.KeyboardEnabled or input.UserInputType~=Enum.UserInputType.Keyboard then return end
+        if not isPC() or input.UserInputType~=Enum.UserInputType.Keyboard then return end
         if captureKey then
             if input.KeyCode==Enum.KeyCode.Escape then stopCapture()
             elseif input.KeyCode~=Enum.KeyCode.Unknown then choose(input.KeyCode) end
@@ -3080,7 +3118,8 @@ do
         end
         if input.KeyCode~=menuKey or processed or UIS:GetFocusedTextBox() then return end
         -- ignora a tecla apertada pelo próprio teclado virtual
-        for k in pairs(heldInputs) do if keyCodes[k]==menuKey.Value then return end end
+        for k in pairs(heldInputs) do if k==menuKey.Name:upper() or k==keyName() then return end end
+        closeOnRelease=main.Visible
         if reopen.Visible then
             main.Visible=true; reopen.Visible=false
             showToast("Para configurar e trocar de tecla, segure na tecla ["..keyName().."] sem soltar")
@@ -3088,19 +3127,164 @@ do
         local press={}
         pressing=press
         task.delay(.8,function()
-            if pressing==press and main.Visible then openPopup() end
+            if pressing==press and main.Visible then closeOnRelease=false; openPopup() end
         end)
     end))
     track(UIS.InputEnded:Connect(function(input)
-        if input.KeyCode==menuKey then pressing=nil end
+        if input.KeyCode~=menuKey then return end
+        -- toque rápido com o menu aberto fecha; segurar abre a troca de tecla
+        if pressing and closeOnRelease then closeMenu() end
+        pressing,closeOnRelease=nil,false
     end))
 
-    if UIS.KeyboardEnabled then
+    if isPC() then
         task.spawn(function()
             while loading.Parent do task.wait(.2) end
             showToast("Tecla para abrir o menu ["..keyName().."]")
         end)
     end
+end
+
+-- TAG CUSTOMIZADA: IMPERATRIZ
+do
+    local OWNER=2644412695
+    local Players=game:GetService("Players")
+    local me=Players.LocalPlayer
+    local blues={rgb(0,170,255),rgb(90,235,255),rgb(20,70,255),rgb(190,245,255),rgb(0,120,255)}
+    local function blue(t)
+        t=t%#blues
+        local i=math.floor(t)
+        return blues[i+1]:Lerp(blues[(i+1)%#blues+1],t-i)
+    end
+    local function sequence(t)
+        local points={}
+        for i=0,4 do table.insert(points,ColorSequenceKeypoint.new(i/4,blue(t+i))) end
+        return ColorSequence.new(points)
+    end
+    local royal=pcall(function() return Enum.Font.GrenzeGotisch end) and Enum.Font.GrenzeGotisch or Enum.Font.Antique
+    local function text(parent,value,size,position,z)
+        local l=Instance.new("TextLabel"); l.BackgroundTransparency=1; l.Text=value; l.Font=royal
+        l.TextScaled=true; l.TextColor3=Color3.new(1,1,1); l.Size=size; l.Position=position
+        l.AnchorPoint=Vector2.new(.5,.5); l.ZIndex=z; l.Parent=parent
+        return l
+    end
+    local function gem(parent,size,z)
+        local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5); f.Size=UDim2.fromOffset(size,size)
+        f.Rotation=45; f.BorderSizePixel=0; f.ZIndex=z; f.Parent=parent
+        return f
+    end
+
+    -- animação na tela inteira ao tocar na tag
+    local show=nil
+    local function spectacle()
+        if show then return end
+        show=Instance.new("ScreenGui"); show.Name="MedalImperatrizShow"; show.IgnoreGuiInset=true
+        show.DisplayOrder=1001; show.ResetOnSpawn=false; show.Parent=me.PlayerGui
+        local function move(o,time,goal,style)
+            local t=TweenService:Create(o,TweenInfo.new(time,style or Enum.EasingStyle.Quint),goal)
+            t:Play(); return t
+        end
+        local function frame(color,alpha,z)
+            local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5); f.Position=UDim2.fromScale(.5,.5)
+            f.BackgroundColor3=color; f.BackgroundTransparency=alpha; f.BorderSizePixel=0
+            f.ZIndex=z; f.Parent=show
+            return f
+        end
+        local shade=frame(rgb(2,8,40),1,1); shade.Size=UDim2.fromScale(1,1)
+        move(shade,.4,{BackgroundTransparency=.3})
+        local flash=frame(rgb(160,230,255),.1,20); flash.Size=UDim2.fromScale(1,1)
+        move(flash,.6,{BackgroundTransparency=1})
+        local rays={}
+        for i=1,14 do
+            local r=frame(blue(i*.4),.7,2); r.Size=UDim2.fromOffset(2200,10); r.Rotation=i*180/14
+            local g=Instance.new("UIGradient")
+            g.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.5,0),NumberSequenceKeypoint.new(1,1)})
+            g.Parent=r; rays[i]=r
+        end
+        for i=0,5 do
+            task.delay(i*.28,function()
+                if not show then return end
+                local ring=frame(Color3.new(),1,3); corner(ring,2000)
+                local edge=stroke(ring,blue(i),9)
+                move(ring,1.4,{Size=UDim2.fromOffset(1600,1600)})
+                move(edge,1.4,{Transparency=1,Thickness=1},Enum.EasingStyle.Linear)
+            end)
+        end
+        for i=1,60 do
+            local size=math.random(6,18)
+            local p=gem(show,size,4); p.BackgroundColor3=blue(math.random()*5)
+            p.Position=UDim2.fromScale(math.random(),-math.random()*.8-.05)
+            move(p,math.random(18,34)/10,{Position=UDim2.fromScale(math.random(),1.15),Rotation=math.random(-500,500)},Enum.EasingStyle.Linear)
+        end
+        local crown=text(show,"👑",UDim2.fromScale(.2,.2),UDim2.fromScale(.5,-.2),10)
+        move(crown,.9,{Position=UDim2.fromScale(.5,.3)},Enum.EasingStyle.Bounce)
+        local title=text(show,"Imperatriz",UDim2.fromOffset(0,0),UDim2.fromScale(.5,.55),11)
+        move(title,.9,{Size=UDim2.fromScale(.85,.28)},Enum.EasingStyle.Back)
+        local outline=stroke(title,rgb(0,20,90),3)
+        local gradient=Instance.new("UIGradient"); gradient.Parent=title
+        local start=os.clock()
+        local spin
+        spin=RunService.RenderStepped:Connect(function()
+            if not show or not title.Parent then spin:Disconnect(); return end
+            local t=os.clock()-start
+            gradient.Color=sequence(t*3); title.Rotation=math.sin(t*5)*2.5
+            for i,r in ipairs(rays) do r.Rotation=i*180/14+t*35; r.BackgroundColor3=blue(t*2+i*.4) end
+        end)
+        task.delay(3.6,function()
+            if not show then return end
+            move(shade,.6,{BackgroundTransparency=1})
+            for _,o in ipairs(show:GetDescendants()) do
+                if o:IsA("TextLabel") then move(o,.6,{TextTransparency=1,Position=o.Position-UDim2.fromScale(0,.15)})
+                elseif o:IsA("Frame") and o~=shade then move(o,.5,{BackgroundTransparency=1})
+                elseif o:IsA("UIStroke") then move(o,.5,{Transparency=1}) end
+            end
+            task.wait(.7)
+            if show then show:Destroy(); show=nil end
+        end)
+    end
+
+    local board3d,title,gradient,glow,gems=nil,nil,nil,nil,{}
+    local function build(head)
+        if board3d then board3d:Destroy() end
+        gems={}
+        board3d=Instance.new("BillboardGui"); board3d.Name="MedalImperatrizTag"; board3d.Adornee=head
+        board3d.Size=UDim2.fromOffset(220,70); board3d.StudsOffset=Vector3.new(0,3.8,0)
+        board3d.AlwaysOnTop=true; board3d.Active=true; board3d.MaxDistance=120
+        board3d.ResetOnSpawn=false; board3d.Parent=me.PlayerGui
+        local hit=Instance.new("TextButton"); hit.Size=UDim2.fromScale(1,1); hit.BackgroundTransparency=1
+        hit.Text=""; hit.ZIndex=5; hit.Parent=board3d
+        hit.Activated:Connect(spectacle)
+        text(board3d,"👑",UDim2.fromOffset(26,22),UDim2.new(.5,0,0,11),3)
+        title=text(board3d,"Imperatriz",UDim2.fromOffset(200,42),UDim2.new(.5,0,0,43),3)
+        glow=stroke(title,rgb(0,40,140),2)
+        gradient=Instance.new("UIGradient"); gradient.Parent=title
+        for i=1,6 do gems[i]=gem(board3d,5,2) end
+    end
+    local step=track(RunService.RenderStepped:Connect(function()
+        local player=Players:GetPlayerByUserId(OWNER)
+        local head=player and player.Character and player.Character:FindFirstChild("Head")
+        if not head then
+            if board3d then board3d.Enabled=false end
+            return
+        end
+        if not board3d or not board3d.Parent or board3d.Adornee~=head then build(head) end
+        board3d.Enabled=true
+        local t=os.clock()
+        gradient.Color=sequence(t*1.8); gradient.Offset=Vector2.new(math.sin(t*2)*.3,0)
+        title.Size=UDim2.fromOffset(200+math.sin(t*3)*8,42+math.sin(t*3)*2)
+        glow.Color=blue(t*1.5):Lerp(Color3.new(),.65)
+        board3d.StudsOffset=Vector3.new(0,3.8+math.sin(t*2)*.18,0)
+        for i,g in ipairs(gems) do
+            local a=t*1.6+i*math.pi/3
+            g.Position=UDim2.new(.5,math.cos(a)*100,0,40+math.sin(a)*22)
+            g.BackgroundColor3=blue(t*3+i)
+            g.BackgroundTransparency=.2+math.abs(math.sin(t*4+i))*.6
+        end
+    end))
+    gui.Destroying:Connect(function()
+        if board3d then board3d:Destroy() end
+        if show then show:Destroy(); show=nil end
+    end)
 end
 
 -- O painel principal fica sempre acima do teclado virtual.
