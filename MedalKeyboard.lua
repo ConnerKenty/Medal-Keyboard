@@ -361,7 +361,7 @@ for _,k in ipairs(keys) do
     end))
 end
 local all=button(selectCol,"KEYBOARD",91,29); all.Position=UDim2.fromOffset(7,181)
-local none=button(selectCol,"SELECT NONE",91,29); none.Position=UDim2.fromOffset(107,181)
+local none=button(selectCol,"REMOVE ALL",91,29); none.Position=UDim2.fromOffset(107,181)
 local function clearSelection()
     selected={}; refresh()
     for _,b in pairs(selectionButtons) do b.BackgroundColor3=theme.Key end
@@ -551,6 +551,7 @@ mobileTitle.ZIndex=4; mobileTitle.Parent=mobileTop
 local mobileKeyboardButtons={}
 local mobileGrip
 local showToast,specialColor
+local captureKey
 
 do
     local mode="ABC"
@@ -657,6 +658,18 @@ do
         end)
     end
     local lastSpace,popup,holding,keyIcons=0,nil,nil,{}
+    local boxes,mirrors,openBoxes={},{},{}
+    local function onPhoneDevice() return UIS.TouchEnabled and not UIS.KeyboardEnabled end
+    local function setChatText(value)
+        chatBox.Text=value
+        for _,box in ipairs(openBoxes) do pcall(function() box.Text=value end) end
+        if not onPhoneDevice() then
+            local box=chatBox
+            task.defer(function()
+                pcall(function() box:CaptureFocus(); box.CursorPosition=#box.Text+1 end)
+            end)
+        end
+    end
     local function autoCap()
         if not chatBox then return false end
         local v=chatBox.Text
@@ -667,13 +680,13 @@ do
         local value=chatBox.Text
         if action=="back" then
             local last=utf8.offset(value,-1)
-            if last then chatBox.Text=value:sub(1,last-1) end
+            if last then setChatText(value:sub(1,last-1)) end
         elseif action=="enter" then
-            if value:match("%S") then sendChat(value); chatBox.Text="" end
+            if value:match("%S") then sendChat(value); setChatText("") end
         elseif action==" " and os.clock()-lastSpace<.6 and value:match("[^%s%.!%?] $") then
-            chatBox.Text=value:sub(1,-2)..". "
+            setChatText(value:sub(1,-2)..". ")
         elseif (utf8.len(value) or 0)<200 then
-            chatBox.Text=value..action
+            setChatText(value..action)
         end
         lastSpace=action==" " and os.clock() or 0
     end
@@ -771,7 +784,24 @@ do
         local function path(points)
             for i=1,#points-3,2 do line(points[i],points[i+1],points[i+2],points[i+3]) end
         end
-        if kind=="⌫" then
+        local function ring(x,y,d)
+            local f=Instance.new("Frame"); f.Position=UDim2.fromOffset(x,y); f.Size=UDim2.fromOffset(d,d)
+            f.BackgroundTransparency=1; f.ZIndex=5; f.Parent=art; corner(f,math.ceil(d/2))
+            table.insert(keyIcons,{part=stroke(f,b.TextColor3,1.6),key=b,kind=kind,prop="Color"})
+        end
+        if kind=="tab2" then -- joinha
+            path({2,8,6,8,6,16,2,16,2,8}); path({6,8,10,2,12,3,11,7,19,7,20,9,18,16,6,16})
+        elseif kind=="tab3" then -- coração
+            path({11,16,3,9,3,5,5,3,8,3,11,6,14,3,17,3,19,5,19,9,11,16})
+        elseif kind=="tab4" then -- pata
+            ring(2,6,4); ring(6,1,4); ring(12,1,4); ring(16,6,4); ring(7,9,8)
+        elseif kind=="tab5" then -- pizza
+            path({3,4,19,4,11,17,3,4}); ring(7,6,3); ring(12,8,3)
+        elseif kind=="tab6" then -- bola
+            ring(3,1,16); path({11,5,15,8,13.5,13,8.5,13,7,8,11,5})
+        elseif kind=="space" then
+            path({3,8,3,12,19,12,19,8})
+        elseif kind=="⌫" then
             path({1,9,7,2,21,2,21,16,7,16,1,9})
             line(10,6,16,12); line(16,6,10,12)
         elseif kind=="↵" then
@@ -791,12 +821,12 @@ do
         local b=Instance.new("TextButton")
         b.Position=UDim2.new(x,2,y,0); b.Size=UDim2.new(w,-4,h,y>0 and -2 or 0)
         b.BackgroundColor3=special and theme.Key:Lerp(theme.Accent,.25) or theme.Key
-        local icon=label=="⌫" or label=="↵" or label=="⇧" or label=="☺"
         local tab=label:match("^tab(%d)$")
+        local icon=label=="⌫" or label=="↵" or label=="⇧" or label=="☺" or tab
+            or (label=="space" and page:match("^EMOJI")~=nil)
         b.Text=(icon or label=="space") and "" or label
-        if tab then b.Text=({"😀","👍","❤","🐶","🍕","⚽"})[tonumber(tab)] end
         b:SetAttribute("Key",label); b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamMedium
-        b.TextSize=(tab or label:match("^%a$") or label:match("^%d$") or label:byte(1)>=240) and 18 or 14
+        b.TextSize=(label:match("^%a$") or label:match("^%d$") or label:byte(1)>=240) and 18 or 14
         b.BorderSizePixel=0; b.AutoButtonColor=true
         b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
         b.ZIndex=4; b.Parent=row; corner(b,pill and 20 or 7)
@@ -806,10 +836,10 @@ do
             l.TextSize=9; l.ZIndex=5; l.Parent=b
         end
         table.insert(mobileKeyboardButtons,b)
-        if icon then drawIcon(b,label) end
+        if icon then drawIcon(b,tab=="1" and "☺" or label) end
         local held=false
         b.InputBegan:Connect(function(i)
-            if not isPress(i) or covered(i) then return end
+            if captureKey or not isPress(i) or covered(i) then return end
             held=false
             if label=="⌫" then
                 closePopup(); holding=i; write("back")
@@ -826,6 +856,7 @@ do
             end
         end)
         b.Activated:Connect(function()
+            if captureKey and captureKey(label) then return end
             if held then held=false; return end
             phoneTap(label)
         end)
@@ -927,7 +958,7 @@ do
             fill({{"ABC",1.5,true,true},{",",1,true},{"!?#",1.3},{"0",2.4},{"=",1.3},{".",1,true},{"↵",1.5,true,true}})
         end
         applySize()
-        mobileTitle.Text="MOBILE MD [CHAT]"
+        mobileTitle.Text="📱  MOBILE MD [CHAT]"
         fit()
     end
 
@@ -977,6 +1008,7 @@ do
                     if h.button.Visible and i.Position.X>=p.X and i.Position.X<=p.X+z.X
                         and i.Position.Y>=p.Y and i.Position.Y<=p.Y+z.Y then return end
                 end
+                if captureKey and captureKey(text) then return end
                 local key=names[text] or text
                 if mode=="ABC" and keyCodes[key] then
                     -- segura a tecla enquanto o dedo estiver nela
@@ -1138,49 +1170,58 @@ do
             mobileKeyboard.Visible=keyboardWasOpen; board.Visible=not keyboardWasOpen
         end
     end
+    local function unlockBoxes()
+        for box in pairs(boxes) do
+            if onPhoneDevice() then pcall(function() box.TextEditable=true end) end
+            local m=mirrors[box]
+            if m then pcall(function() box.TextTransparency=m.alpha; m.label:Destroy() end) end
+            mirrors[box]=nil
+        end
+    end
+    gui.Destroying:Connect(unlockBoxes)
     track(chatButton.Activated:Connect(function()
         chatMode=not chatMode; dismissed=false
         if chatMode then
-            showToast("Chat keyboard ativo, utilize esse teclado para escrever no chat bate papo do Roblox. No pc, apenas continue digitando pelo teclado físico que o virtual irá responder visualmente na tela.")
+            showToast("Mobile keyboard ativo, utilize esse teclado para escrever no chat de bate papo do Roblox. No pc, apenas continue digitando pelo teclado físico que o virtual irá responder visualmente na tela.")
         else unlockBoxes(); setPhone(false) end
     end))
 
     -- observa a caixa de digitação do chat do Roblox
-    local boxes,locked={},{}
-    local function onPhoneDevice() return UIS.TouchEnabled and not UIS.KeyboardEnabled end
-    local function unlockBoxes()
-        for box,value in pairs(locked) do pcall(function() box.TextEditable=value end) end
-        table.clear(locked)
+    local function isChatBox(box)
+        local o=box
+        while o and o~=game do
+            if o.Name:lower():find("chat") then return true end
+            o=o.Parent
+        end
+        return false
     end
-    gui.Destroying:Connect(unlockBoxes)
     local function watchBox(box)
-        if not box:IsA("TextBox") then return end
-        boxes[box]=true
-        track(box.Focused:Connect(function()
-            if not chatMode then return end
-            chatBox=box; dismissed=false
-            -- fecha o teclado do próprio celular
-            if onPhoneDevice() then box:ReleaseFocus(); task.defer(function() box:ReleaseFocus() end) end
-            setPhone(true)
-        end))
+        pcall(function()
+            if not box:IsA("TextBox") or boxes[box] or box:IsDescendantOf(gui) or not isChatBox(box) then return end
+            boxes[box]=true
+            track(box.Focused:Connect(function()
+                if not chatMode then return end
+                chatBox=box; dismissed=false
+                -- fecha o teclado do próprio celular
+                if onPhoneDevice() then box:ReleaseFocus(); task.defer(function() box:ReleaseFocus() end) end
+                setPhone(true)
+            end))
+        end)
     end
+    -- o chat novo pode ficar em outra tela: procura em todas as telas do jogo
     local function watchRoot(root)
         if not root then return end
         for _,o in ipairs(root:GetDescendants()) do watchBox(o) end
         track(root.DescendantAdded:Connect(watchBox))
     end
+    task.spawn(function() pcall(function() watchRoot(game:GetService("CoreGui")) end) end)
     task.spawn(function()
         pcall(function()
-            watchRoot(game:GetService("CoreGui"):WaitForChild("ExperienceChat",10))
-        end)
-    end)
-    task.spawn(function()
-        pcall(function()
-            local playerGui=game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui",10)
-            watchRoot(playerGui:WaitForChild("Chat",10))
+            watchRoot(game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui",10))
         end)
     end)
     local function onScreen(o)
+        if o.AbsoluteSize.X<40 or o.AbsoluteSize.Y<8 then return false end
         while o do
             if o:IsA("GuiObject") and not o.Visible then return false end
             if o:IsA("LayerCollector") then return o.Enabled end
@@ -1188,24 +1229,49 @@ do
         end
         return false
     end
+    -- mostra dentro da barra do chat o que está sendo escrito
+    local function mirror(box)
+        pcall(function()
+            local m=mirrors[box]
+            if not m then
+                local label=Instance.new("TextLabel"); label.Name="MedalMirror"
+                label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1
+                label.TextXAlignment=Enum.TextXAlignment.Left; label.ZIndex=box.ZIndex+5
+                label.Parent=box
+                m={label=label,alpha=box.TextTransparency}; mirrors[box]=m
+            end
+            local value=box.Text
+            local show=value~="" and not box:IsFocused()
+            local length=utf8.len(value) or 0
+            local fit=math.max(10,math.floor(box.AbsoluteSize.X/9))
+            if length>fit then value="…"..value:sub(utf8.offset(value,length-fit+1)) end
+            m.label.Text=value; m.label.Visible=show
+            m.label.TextColor3=box.TextColor3; m.label.TextSize=math.max(14,box.TextSize)
+            m.label.FontFace=box.FontFace
+            box.TextTransparency=show and 1 or m.alpha
+        end)
+    end
     -- chat aberto = teclado de celular; chat fechado = teclado de PC
     track(RunService.Heartbeat:Connect(function()
         if not chatMode then return end
         local open
+        table.clear(openBoxes)
         for box in pairs(boxes) do
-            if not box.Parent then boxes[box]=nil
+            if not box.Parent then boxes[box]=nil; mirrors[box]=nil
             else
                 if onPhoneDevice() then
                     -- caixa não editável não abre o teclado do aparelho
-                    if locked[box]==nil then locked[box]=box.TextEditable end
                     box.TextEditable=false
                     if box:IsFocused() then box:ReleaseFocus() end
                 end
-                if onScreen(box) then open=box end
+                if onScreen(box) then open=box; table.insert(openBoxes,box); mirror(box) end
             end
         end
         if not open then dismissed=false; setPhone(false)
-        elseif not dismissed then chatBox=open; setPhone(true) end
+        elseif not dismissed then
+            if not (chatBox and table.find(openBoxes,chatBox)) then chatBox=open end
+            setPhone(true)
+        end
     end))
 
     -- cores acompanham o tema (inclusive o RGB)
@@ -2934,11 +3000,108 @@ track(UIS.InputEnded:Connect(function(input)
     if not movedM then main.Visible=true; reopen.Visible=false end
 end))
 
--- tecla C do teclado físico abre o menu
-track(UIS.InputBegan:Connect(function(input,processed)
-    if input.KeyCode~=Enum.KeyCode.C or processed or heldInputs.C or UIS:GetFocusedTextBox() then return end
-    if reopen.Visible then main.Visible=true; reopen.Visible=false end
-end))
+-- TECLA DO MENU (somente PC): C por padrão, pode ser trocada
+do
+    local menuKey=Enum.KeyCode.C
+    local pressing,popup,keyButton,restoreKeyboard=nil,nil,nil,false
+    local digits={"Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"}
+    local shortNames={LeftShift="SHIFT",RightShift="SHIFT",LeftControl="CTRL",LeftAlt="ALT",Return="ENTER",Space="ESPAÇO"}
+    local labels={Space="Space",space="Space",["␣"]="Space",Tab="Tab",Enter="Return",["↵"]="Return",
+        Caps="CapsLock",Shift="LeftShift",["⇧"]="LeftShift",Ctrl="LeftControl",Alt="LeftAlt",
+        Del="Delete",Clr="Backspace",["⌫"]="Backspace",["↑"]="Up",["↓"]="Down",["←"]="Left",["→"]="Right",
+        [","]="Comma",["."]="Period",[";"]="Semicolon",["'"]="Quote",["/"]="Slash",["\\"]="BackSlash",
+        ["-"]="Minus",["="]="Equals",["["]="LeftBracket",["]"]="RightBracket",["`"]="Backquote"}
+    local function keyName()
+        local n=menuKey.Name
+        for i,d in ipairs(digits) do if d==n then return tostring(i-1) end end
+        return shortNames[n] or n:upper()
+    end
+    local function paintKey()
+        if keyButton then keyButton.Text=captureKey and "[...]" or "["..keyName().."]" end
+    end
+    local function stopCapture()
+        if not captureKey then return end
+        captureKey=nil
+        if restoreKeyboard then restoreKeyboard=false; showMobileKeyboard(false) end
+        paintKey()
+    end
+    local function choose(code)
+        menuKey=code; stopCapture()
+        showToast("Tecla para abrir o menu ["..keyName().."]")
+    end
+    -- tecla clicada no teclado virtual
+    local function fromScreen(label)
+        if label=="Esc" then stopCapture(); return true end
+        local name=labels[label]
+        if not name then
+            if label:match("^%a$") or label:match("^F%d+$") then name=label:upper()
+            elseif label:match("^%d$") then name=digits[tonumber(label)+1] end
+        end
+        if not name then return false end
+        choose(Enum.KeyCode[name])
+        return true
+    end
+    local function closePopup()
+        stopCapture()
+        if popup then popup:Destroy(); popup,keyButton=nil,nil end
+    end
+    local function openPopup()
+        if popup then return end
+        popup=Instance.new("Frame"); popup.Name="KbTool"; popup.Size=UDim2.fromOffset(310,88)
+        popup.AnchorPoint=Vector2.new(.5,0); popup.Position=UDim2.new(.5,0,0,140)
+        popup.BackgroundColor3=theme.Panel; popup.BorderSizePixel=0; popup.Active=true
+        popup.ZIndex=190; popup.Parent=gui; corner(popup,12); stroke(popup,theme.Accent,1.5)
+        local function item(class,value,x,y,w,h,color,textColor)
+            local o=Instance.new(class); o.Position=UDim2.fromOffset(x,y); o.Size=UDim2.fromOffset(w,h)
+            o.BackgroundColor3=color; o.Text=value; o.TextColor3=textColor; o.Font=Enum.Font.GothamBold
+            o.TextSize=13; o.BorderSizePixel=0; o.ZIndex=191; o.Parent=popup; corner(o,8)
+            return o
+        end
+        item("TextLabel","Tecla para abrir menu",14,40,180,34,theme.Section,theme.Text)
+        keyButton=item("TextButton","",202,40,94,34,theme.Accent,readableText(theme.Accent))
+        paintKey()
+        item("TextButton","X",268,8,28,24,theme.Key,theme.KeyText).Activated:Connect(closePopup)
+        keyButton.Activated:Connect(function()
+            if captureKey then stopCapture()
+            elseif menuKey~=Enum.KeyCode.C then choose(Enum.KeyCode.C) -- volta para a C
+            else
+                captureKey=fromScreen; paintKey()
+                if not mobileKeyboard.Visible then restoreKeyboard=true; showMobileKeyboard(true) end
+            end
+        end)
+    end
+
+    track(UIS.InputBegan:Connect(function(input,processed)
+        if not UIS.KeyboardEnabled or input.UserInputType~=Enum.UserInputType.Keyboard then return end
+        if captureKey then
+            if input.KeyCode==Enum.KeyCode.Escape then stopCapture()
+            elseif input.KeyCode~=Enum.KeyCode.Unknown then choose(input.KeyCode) end
+            return
+        end
+        if input.KeyCode~=menuKey or processed or UIS:GetFocusedTextBox() then return end
+        -- ignora a tecla apertada pelo próprio teclado virtual
+        for k in pairs(heldInputs) do if keyCodes[k]==menuKey.Value then return end end
+        if reopen.Visible then
+            main.Visible=true; reopen.Visible=false
+            showToast("Para configurar e trocar de tecla, segure na tecla ["..keyName().."] sem soltar")
+        end
+        local press={}
+        pressing=press
+        task.delay(.8,function()
+            if pressing==press and main.Visible then openPopup() end
+        end)
+    end))
+    track(UIS.InputEnded:Connect(function(input)
+        if input.KeyCode==menuKey then pressing=nil end
+    end))
+
+    if UIS.KeyboardEnabled then
+        task.spawn(function()
+            while loading.Parent do task.wait(.2) end
+            showToast("Tecla para abrir o menu ["..keyName().."]")
+        end)
+    end
+end
 
 -- O painel principal fica sempre acima do teclado virtual.
 main.ZIndex=20
