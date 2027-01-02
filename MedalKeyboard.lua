@@ -1308,40 +1308,53 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
 
         track(close.Activated:Connect(function() showMobileKeyboard(false) end))
 
-        -- lista o que foi copiado, sem abrir o teclado do aparelho
-        local list,history=nil,{}
-        local function closeList() if list then list:Destroy(); list=nil end end
+        local board,history=nil,{}
+        local function closeClip() if board then board:Destroy(); board=nil end end
+        local function paste(value)
+            if not phone or not chatBox or not chatBox.Parent then showToast("Abra o chat para colar."); return end
+            local text=(chatBox.Text..value):gsub("[\r\n]+"," ")
+            if (utf8.len(text) or 0)>200 then text=text:sub(1,(utf8.offset(text,201) or #text+1)-1) end
+            setChatText(text)
+            closeClip()
+        end
         track(clip.Activated:Connect(function()
             if not onPhoneDevice() then showToast("Função disponível apenas para usuários mobile."); return end
-            if list then closeList(); return end
-            if not phone or not chatBox or not chatBox.Parent then showToast("Abra o chat primeiro."); return end
-            if type(getclipboard)~="function" then
-                showToast("Seu executor não permite ler a área de transferência."); return
+            if board then closeClip(); return end
+            if type(getclipboard)=="function" then
+                local ok,value=pcall(getclipboard)
+                if ok and type(value)=="string" and value~="" then
+                    local old=table.find(history,value); if old then table.remove(history,old) end
+                    table.insert(history,1,value); history[6]=nil
+                end
             end
-            closePopup()
-            local ok,value=pcall(getclipboard)
-            if ok and type(value)=="string" and value~="" then
-                local old=table.find(history,value); if old then table.remove(history,old) end
-                table.insert(history,1,value); history[6]=nil
+            board=Instance.new("Frame"); board.Name="KbTool"; board.Position=UDim2.fromOffset(6,46)
+            board.Size=UDim2.new(1,-12,1,-52); board.BackgroundColor3=theme.Section; board.BorderSizePixel=0
+            board.Active=true; board.ZIndex=14; board.Parent=mobileKeyboard; corner(board,8)
+            local function item(class,y,height,value)
+                local o=Instance.new(class); o.Position=UDim2.fromOffset(6,y); o.Size=UDim2.new(1,-12,0,height)
+                o.BackgroundColor3=theme.Key; o.TextColor3=theme.KeyText; o.Font=Enum.Font.GothamMedium
+                o.TextSize=12; o.Text=value; o.TextTruncate=Enum.TextTruncate.AtEnd; o.BorderSizePixel=0
+                o.ZIndex=15; o.Parent=board; corner(o,7); return o
             end
-            if #history==0 then showToast("A área de transferência está vazia."); return end
-            list=Instance.new("Frame"); list.Name="KbTool"; list.Position=UDim2.fromOffset(6,46)
-            list.Size=UDim2.new(1,-12,1,-52); list.BackgroundColor3=theme.Section; list.BorderSizePixel=0
-            list.Active=true; list.ZIndex=14; list.Parent=mobileKeyboard; corner(list,8)
-            for i,item in ipairs(history) do
-                local o=Instance.new("TextButton"); o.Position=UDim2.fromOffset(6,6+(i-1)*30)
-                o.Size=UDim2.new(1,-12,0,27); o.BackgroundColor3=theme.Key; o.TextColor3=theme.KeyText
-                o.Font=Enum.Font.GothamMedium; o.TextSize=12; o.Text=item; o.TextTruncate=Enum.TextTruncate.AtEnd
-                o.BorderSizePixel=0; o.ZIndex=15; o.Parent=list; corner(o,7)
-                o.Activated:Connect(function()
-                    local text=(chatBox.Text..item):gsub("[\r\n]+"," ")
-                    if (utf8.len(text) or 0)>200 then text=text:sub(1,(utf8.offset(text,201) or #text+1)-1) end
-                    setChatText(text); closeList()
+            item("TextLabel",6,24,"Área de transferência").BackgroundTransparency=1
+            local close=item("TextButton",6,24,"X"); close.Size=UDim2.fromOffset(28,24); close.Position=UDim2.new(1,-34,0,6)
+            close.ZIndex=16; close.Activated:Connect(closeClip)
+            for i,value in ipairs(history) do
+                if i<=4 then
+                    item("TextButton",4+i*32,28,value).Activated:Connect(function() paste(value) end)
+                end
+            end
+            if #history==0 then
+                -- o executor não lê a área de transferência: cola pelo próprio aparelho
+                local input=item("TextBox",36,40,""); input.PlaceholderText="Segure aqui e toque em Colar"
+                input.ClearTextOnFocus=false
+                item("TextButton",82,30,"Enviar para o chat").Activated:Connect(function()
+                    if input.Text~="" then paste(input.Text) end
                 end)
             end
         end))
         track(RunService.Heartbeat:Connect(function()
-            if list and (not phone or not mobileKeyboard.Visible) then closeList() end
+            if board and not mobileKeyboard.Visible then closeClip() end
         end))
         -- posição dos botões: encolhem quando o teclado fica estreito
         track(RunService.RenderStepped:Connect(function()
@@ -3523,7 +3536,52 @@ local function setupTags()
                 move(hit,.35,{BackgroundTransparency=1})
             end)
         end
+        -- céu estrelado
+        local sky={}
+        for i=1,70 do
+            local size=math.random(2,5)
+            local star=shape(screen,rgb(225,215,255),1,size,size,2); corner(star,4)
+            star.Position=UDim2.fromScale(math.random(),math.random()); sky[i]=star
+        end
+        -- raios girando atrás do eclipse
+        local beams={}
+        for i=1,10 do
+            local beam=shape(screen,rgb(150,105,235),1,1600,i%2==0 and 16 or 7,2); beam.Position=UDim2.fromScale(.5,.4)
+            local fade=Instance.new("UIGradient"); fade.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),
+                NumberSequenceKeypoint.new(.5,0),NumberSequenceKeypoint.new(1,1)}); fade.Parent=beam
+            beams[i]=beam
+            task.delay(.7,function() move(beam,1.2,{BackgroundTransparency=.45}) end)
+        end
+        -- asas de espadas se abrindo atrás do nome
+        task.delay(1.8,function()
+            if not screen.Parent then return end
+            for _,side in ipairs({-1,1}) do
+                for i=1,7 do
+                    local blade=shape(screen,rgb(35,24,60),0,20,8,6); blade.Position=UDim2.fromScale(.5,.47)
+                    stroke(blade,rgb(180,150,245),1.5)
+                    local angle=math.rad(-55+i*13)
+                    local length=330-math.abs(i-3)*32
+                    move(blade,.7+i*.05,{Size=UDim2.fromOffset(length,11),Rotation=math.deg(angle)*side,
+                        Position=UDim2.new(.5,side*(150+math.cos(angle)*length/2),.47,math.sin(angle)*length/2-20)},
+                        Enum.EasingStyle.Back)
+                end
+            end
+        end)
+        -- ondas de choque nos tambores
+        for _,at in ipairs({.05,.9,1.8}) do
+            task.delay(at,function()
+                if not screen.Parent then return end
+                local wave=shape(screen,rgb(0,0,0),1,40,40,9); wave.Position=UDim2.fromScale(.5,.4); corner(wave,2000)
+                local edge=stroke(wave,rgb(215,195,255),8)
+                move(wave,.8,{Size=UDim2.fromOffset(1500,1500)})
+                move(edge,.8,{Transparency=1,Thickness=1},Enum.EasingStyle.Linear)
+            end)
+        end
         return function(t)
+            for i,beam in ipairs(beams) do beam.Rotation=i*18+t*22 end
+            for i,star in ipairs(sky) do
+                star.BackgroundTransparency=t<.5 and 1 or .15+math.abs(math.sin(t*3+i))*.75
+            end
             gradient.Color=sequence({rgb(215,205,225),rgb(110,80,160),rgb(190,170,125)},t)
             rim.Color=cycle(voids,t*1.5)
             coronaEdge.Thickness=8+math.sin(t*6)*4
@@ -3550,50 +3608,94 @@ local function setupTags()
     local function buildAura(character,icy)
         local root=character:FindFirstChild("HumanoidRootPart")
         if not root then return end
-        local aura={objects={},runes={},halo={},character=character,root=root,icy=icy}
+        local aura={objects={},character=character,root=root}
         local function add(o,parent) o.Parent=parent; table.insert(aura.objects,o); return o end
-        local function part(size,color,material,alpha)
+        local function part(size,color,material,alpha,shape)
             local b=Instance.new("Part"); b.Anchored=true; b.CanCollide=false; b.CanTouch=false; b.CanQuery=false
-            b.Massless=true; b.CastShadow=false; b.Size=size; b.Color=color; b.Material=material; b.Transparency=alpha
+            b.Massless=true; b.CastShadow=false; if shape then b.Shape=shape end
+            b.Size=size; b.Color=color; b.Material=material; b.Transparency=alpha
             return add(b,Workspace)
         end
-        local black=rgb(3,0,6)
-        for i=1,8 do
-            if icy then
-                aura.runes[i]=part(Vector3.new(.22,1.1,.22),i%2==0 and rgb(150,230,255) or rgb(40,140,255),Enum.Material.Glass,.2)
-            else
-                aura.runes[i]=part(Vector3.new(.18,.9,.18),i%2==0 and rgb(110,60,190) or black,i%2==0 and Enum.Material.Neon or Enum.Material.SmoothPlastic,.1)
-            end
+        local neon,metal=Enum.Material.Neon,Enum.Material.Metal
+        -- espada: lâmina, ponta, fio brilhante, guarda, cabo e pomo (ponta para baixo)
+        local function sword(blade,edge,guard,material)
+            return {
+                {part(Vector3.new(.2,1.15,.06),blade,material,icy and .15 or 0),CFrame.new(0,-.1,0)},
+                {part(Vector3.new(.142,.142,.058),blade,material,icy and .15 or 0),CFrame.new(0,-.675,0)*CFrame.Angles(0,0,math.pi/4)},
+                {part(Vector3.new(.045,1.05,.075),edge,neon,0),CFrame.new(0,-.08,0)},
+                {part(Vector3.new(.62,.09,.13),guard,material,0),CFrame.new(0,.52,0)},
+                {part(Vector3.new(.09,.34,.09),guard:Lerp(Color3.new(0,0,0),.5),metal,0),CFrame.new(0,.73,0)},
+                {part(Vector3.new(.17,.17,.17),edge,neon,0,Enum.PartType.Ball),CFrame.new(0,.97,0)}}
         end
-        for i=1,16 do
-            if icy then -- diadema de gelo
-                aura.halo[i]=part(Vector3.new(.1,i%2==0 and .55 or .25,.1),rgb(190,245,255),Enum.Material.Neon,.15)
-            else
-                aura.halo[i]=part(Vector3.new(.52,.1,.12),black,Enum.Material.SmoothPlastic,0)
-            end
+        local swords={}
+        for i=1,6 do
+            if icy then swords[i]=sword(rgb(165,228,255),rgb(240,253,255),rgb(70,160,255),Enum.Material.Glass)
+            else swords[i]=sword(rgb(22,18,32),rgb(150,90,255),rgb(60,45,90),metal) end
         end
-        local function cloud(texture,color,size,rate,emission,speed,direction)
-            local e=Instance.new("ParticleEmitter"); e.Texture=texture
-            e.Color=ColorSequence.new(color); e.LightEmission=emission; e.Rate=rate; e.Lifetime=NumberRange.new(1,1.8)
-            e.Speed=NumberRange.new(speed*.5,speed); e.EmissionDirection=direction; e.SpreadAngle=Vector2.new(45,45)
-            e.Size=NumberSequence.new(size,.1); e.Transparency=NumberSequence.new(.3,1); e.Rotation=NumberRange.new(0,360)
-            return add(e,root)
+        local function sparkle(color,size,rate,speed)
+            local e=Instance.new("ParticleEmitter"); e.Texture="rbxasset://textures/particles/sparkles_main.dds"
+            e.Color=ColorSequence.new(color); e.LightEmission=1; e.Rate=rate; e.Lifetime=NumberRange.new(1,1.8)
+            e.Speed=NumberRange.new(speed*.4,speed); e.EmissionDirection=Enum.NormalId.Top; e.SpreadAngle=Vector2.new(30,30)
+            e.Size=NumberSequence.new(size,0); e.Transparency=NumberSequence.new(0,1); e.Rotation=NumberRange.new(0,360)
+            add(e,root)
         end
-        local smokeTexture="rbxasset://textures/particles/smoke_main.dds"
-        local spark="rbxasset://textures/particles/sparkles_main.dds"
-        if icy then
-            cloud(smokeTexture,rgb(130,215,255),1.8,14,.6,1,Enum.NormalId.Top)
-            cloud(spark,rgb(220,248,255),.5,24,1,2.5,Enum.NormalId.Top)
-        else
-            cloud(smokeTexture,rgb(4,0,8),2.6,22,0,1.5,Enum.NormalId.Top)
-            cloud(smokeTexture,rgb(85,40,150),1.1,10,.7,1.5,Enum.NormalId.Top)
-        end
-        local light=Instance.new("PointLight"); light.Color=icy and rgb(90,200,255) or rgb(95,55,165)
-        light.Range=11; light.Brightness=1.6; add(light,root)
+        local light=Instance.new("PointLight"); light.Color=icy and rgb(90,200,255) or rgb(150,110,255)
+        light.Range=12; light.Brightness=1.8; add(light,root)
         local glow=Instance.new("Highlight"); glow.Adornee=character
-        glow.FillColor=icy and rgb(90,190,255) or rgb(10,0,22); glow.FillTransparency=icy and .8 or .6
-        glow.OutlineColor=icy and rgb(190,245,255) or rgb(120,75,190)
+        glow.FillColor=rgb(90,190,255); glow.FillTransparency=icy and .8 or 1
+        glow.OutlineColor=icy and rgb(190,245,255) or rgb(185,160,255)
         glow.DepthMode=Enum.HighlightDepthMode.Occluded; add(glow,character)
+
+        local halo,rays,stars={},{},{}
+        if icy then
+            sparkle(rgb(220,248,255),.5,24,2.5)
+            for i=1,16 do -- diadema de gelo
+                halo[i]=part(Vector3.new(.1,i%2==0 and .55 or .25,.1),rgb(190,245,255),neon,.15)
+            end
+        else
+            sparkle(rgb(190,160,255),.45,20,2); sparkle(rgb(245,240,255),.25,14,3.5)
+            -- disco divino nas costas com raios, e duas órbitas de estrelas
+            for i=1,32 do halo[i]=part(Vector3.new(.35,.07,.07),i%2==0 and rgb(235,228,255) or rgb(145,95,240),neon,.05) end
+            for i=1,12 do rays[i]=part(Vector3.new(.06,i%2==0 and 1.1 or .6,.05),rgb(180,145,255),neon,.25) end
+            for i=1,20 do
+                local size=i%5==0 and .22 or .12
+                stars[i]=part(Vector3.new(size,size,size),i%3==0 and rgb(255,255,255) or rgb(165,120,255),neon,.05,Enum.PartType.Ball)
+            end
+        end
+
+        aura.update=function(t,head)
+            local base=root.Position
+            for i,pieces in ipairs(swords) do
+                local angle=t*.9+i*math.pi/3
+                local frame=CFrame.new(base+Vector3.new(math.cos(angle)*3,math.sin(t*2+i)*.35,math.sin(angle)*3))
+                    *CFrame.Angles(0,-angle+math.pi/2,0)*CFrame.Angles(0,0,math.sin(t*1.5+i)*.08)
+                for _,piece in ipairs(pieces) do piece[1].CFrame=frame*piece[2] end
+            end
+            if icy then
+                for i,h in ipairs(halo) do
+                    local angle=t*.4+i/16*math.pi*2
+                    h.CFrame=CFrame.new(head.Position+Vector3.new(math.cos(angle)*1.25,1.15,math.sin(angle)*1.25))
+                        *CFrame.Angles(0,-angle+math.pi/2,0)
+                end
+                return
+            end
+            local back=root.CFrame*CFrame.new(0,1,1.1)
+            for i,h in ipairs(halo) do
+                local angle=i/32*math.pi*2+t*.3
+                h.CFrame=back*CFrame.new(math.cos(angle)*1.7,math.sin(angle)*1.7,0)*CFrame.Angles(0,0,angle+math.pi/2)
+            end
+            for i,r in ipairs(rays) do
+                local angle=i/12*math.pi*2-t*.25
+                local reach=1.85+r.Size.Y/2+math.sin(t*3+i)*.08
+                r.CFrame=back*CFrame.Angles(0,0,angle)*CFrame.new(0,reach,0)
+            end
+            for i,star in ipairs(stars) do
+                local first=i<=10
+                local angle=(first and t*1.4 or -t*1.1)+i/10*math.pi*2
+                local tilt=CFrame.new(base)*CFrame.Angles(math.rad(first and 24 or -28),0,math.rad(first and 12 or -10))
+                star.CFrame=tilt*CFrame.new(math.cos(angle)*2.2,0,math.sin(angle)*2.2)
+            end
+        end
         return aura
     end
     local function dropAura(entry)
@@ -3648,19 +3750,7 @@ local function setupTags()
                     local a=entry.auraData
                     if a and (a.character~=character or not a.root.Parent) then dropAura(entry); a=nil end
                     if not a then entry.auraData=buildAura(character,entry.scene==frost); a=entry.auraData end
-                    if a then
-                        local base=a.root.Position
-                        for i,r in ipairs(a.runes) do
-                            local angle=t*.9+i*math.pi/4
-                            r.CFrame=CFrame.new(base+Vector3.new(math.cos(angle)*3,math.sin(t*2+i)*.6-1,math.sin(angle)*3))
-                                *CFrame.Angles(0,-angle,math.rad(12))
-                        end
-                        for i,h in ipairs(a.halo) do
-                            local angle=t*.4+i/16*math.pi*2
-                            h.CFrame=CFrame.new(head.Position+Vector3.new(math.cos(angle)*1.25,1.15,math.sin(angle)*1.25))
-                                *CFrame.Angles(0,-angle+math.pi/2,0)
-                        end
-                    end
+                    if a then a.update(t,head) end
                 end
             end
         end
@@ -3715,24 +3805,10 @@ local function setupCustom()
         for i,c in ipairs(hues) do table.insert(points,ColorSequenceKeypoint.new((i-1)/8,c)) end
         local rainbowText=Instance.new("UIGradient"); rainbowText.Color=ColorSequence.new(points); rainbowText.Parent=heading
 
-        for i,name in ipairs({"Coelhinho de Nuvem","Cleópatra","Da Vinci","Joana d'Arc","Santos Dumont",
-            "Sherlock","Alice","Drácula","Dom Quixote","Robin Hood"}) do
-            item("TextLabel",left,name,5+((i-1)%2)*99,30+math.floor((i-1)/2)*46,95,40,63,base.Key)
-        end
-        for i,name in ipairs({"Teclado","Key","Letra"}) do
-            item("TextLabel",middle,name,5+(i-1)*66,30,63,30,63,base.Key)
-        end
-        item("TextLabel",middle,"🎨 COLOR WHEEL",5,66,195,34,63,base.Key)
-        item("TextLabel",middle,"TRANSPARÊNCIA",5,108,195,30,63,base.Key)
-        item("TextLabel",middle,"EFEITO ESPELHADO DO PAINEL",5,144,195,30,63,base.Key)
-        item("TextLabel",right,"ABRIR TECLADO",8,34,196,40,63,base.Key)
-        item("TextLabel",right,"RESTAURAR PADRÃO",8,82,196,40,63,base.Key)
-        -- únicos botões ativos: sair do painel
-        local function back()
+        -- só o X, para conseguir fechar o painel
+        item("TextButton",window,"X",620,5,24,24,62,base.Key).Activated:Connect(function()
             close(); main.Visible=true; reopen.Visible=false
-        end
-        item("TextButton",right,"VOLTAR AO MEDAL",8,130,196,40,63,base.Key).Activated:Connect(back)
-        item("TextButton",window,"X",620,5,24,24,62,base.Key).Activated:Connect(back)
+        end)
     end
     track(customButton.MouseButton1Click:Connect(function()
         main.Visible=false; picker.Visible=false; reopen.Visible=true; open()
