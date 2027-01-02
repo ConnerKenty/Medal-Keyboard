@@ -656,6 +656,12 @@ do
             if not ok then showToast("Não foi possível enviar a mensagem no chat.") end
         end)
     end
+    local lastSpace,popup,holding,keyIcons=0,nil,nil,{}
+    local function autoCap()
+        if not chatBox then return false end
+        local v=chatBox.Text
+        return v=="" or v:match("[%.!%?]%s+$")~=nil
+    end
     local function write(action)
         if not chatBox or not chatBox.Parent then return end
         local value=chatBox.Text
@@ -664,39 +670,133 @@ do
             if last then chatBox.Text=value:sub(1,last-1) end
         elseif action=="enter" then
             if value:match("%S") then sendChat(value); chatBox.Text="" end
+        elseif action==" " and os.clock()-lastSpace<.6 and value:match("[^%s%.!%?] $") then
+            chatBox.Text=value:sub(1,-2)..". "
         elseif (utf8.len(value) or 0)<200 then
             chatBox.Text=value..action
         end
+        lastSpace=action==" " and os.clock() or 0
+    end
+    local function refreshShift()
+        if page~="ABC" or caps then return end
+        local want=autoCap()
+        if want~=shift then shift=want; render() end
+    end
+    local function closePopup()
+        if popup then popup:Destroy(); popup=nil end
+    end
+    -- toque em cima de uma alça ou do balão de acentos não vale para a tecla de baixo
+    local function covered(i)
+        local list={popup}
+        for _,h in ipairs(handles) do table.insert(list,h.button) end
+        for _,o in pairs(list) do
+            local p,z=o.AbsolutePosition,o.AbsoluteSize
+            if o.Visible and i.Position.X>=p.X and i.Position.X<=p.X+z.X
+                and i.Position.Y>=p.Y and i.Position.Y<=p.Y+z.Y then return true end
+        end
+        return false
     end
     local function phoneTap(text)
+        closePopup()
         if text=="?123" then page="SYM1"
         elseif text=="=\\<" then page="SYM2"
-        elseif text=="ABC" then page="ABC"
+        elseif text=="ABC" then page="ABC"; shift=caps or autoCap()
         elseif text=="12\n34" then page="NUM"
         elseif text=="!?#" then page="SYM1"
-        elseif text=="☺" then page=page=="EMOJI" and "ABC" or "EMOJI"
-        elseif text=="⇧" or text=="⬆" then
+        elseif text=="☺" then page="EMOJI1"
+        elseif text:match("^tab%d$") then page="EMOJI"..text:sub(4)
+        elseif text=="⇧" then
             -- dois toques seguidos travam as maiúsculas
             local now=os.clock()
             if caps then caps,shift=false,false
-            elseif shift and now-lastShift<.4 then caps=true
+            elseif now-lastShift<.4 then caps,shift=true,true
             else shift=not shift end
             lastShift=now
-        elseif text=="⌫" then write("back"); return
-        elseif text=="↵" then write("enter"); return
+        elseif text=="⌫" then return
+        elseif text=="↵" then write("enter"); refreshShift(); return
         else
             write((text=="space" or text=="␣") and " " or text)
-            if shift and not caps and text:match("^%a$") then shift=false else return end
+            refreshShift(); return
         end
         render()
+    end
+
+    -- acentos e alternativas ao segurar a tecla (como no Gboard)
+    local alternatives={
+        q={"1"},w={"2"},e={"3","é","ê","è","ë"},r={"4"},t={"5"},y={"6","ý"},u={"7","ú","ü","ù","û"},
+        i={"8","í","ì","î","ï"},o={"9","ó","ô","õ","ò","ö","º"},p={"0"},
+        a={"á","ã","â","à","ä","ª"},c={"ç"},n={"ñ"},s={"ß","$"},
+        ["."]={",","?","!",":",";","'",'"',"-","@","#"},[","]={";",":","_"},
+        ["?"]={"¿"},["!"]={"¡"},["$"]={"R$","€","£","¥","¢"},["-"]={"–","—","_"},
+    }
+    local upper={["é"]="É",["ê"]="Ê",["è"]="È",["ë"]="Ë",["ý"]="Ý",["ú"]="Ú",["ü"]="Ü",["ù"]="Ù",["û"]="Û",
+        ["í"]="Í",["ì"]="Ì",["î"]="Î",["ï"]="Ï",["ó"]="Ó",["ô"]="Ô",["õ"]="Õ",["ò"]="Ò",["ö"]="Ö",
+        ["á"]="Á",["ã"]="Ã",["â"]="Â",["à"]="À",["ä"]="Ä",["ç"]="Ç",["ñ"]="Ñ"}
+    local function showPopup(b,label)
+        local list=alternatives[label:lower()]
+        if not list then return false end
+        closePopup()
+        local scale=mobileScale.Scale
+        local per=math.min(#list,6)
+        local w,h=per*36+8,math.ceil(#list/per)*38+6
+        local at=(b.AbsolutePosition-mobileKeyboard.AbsolutePosition)/scale
+        popup=Instance.new("Frame"); popup.Name="KbTool"; popup.Size=UDim2.fromOffset(w,h)
+        popup.Position=UDim2.fromOffset(math.clamp(at.X+b.AbsoluteSize.X/scale/2-w/2,2,math.max(2,kbWidth-w-2)),at.Y-h-3)
+        popup.BackgroundColor3=theme.Section; popup.BorderSizePixel=0; popup.ZIndex=12; popup.Parent=mobileKeyboard
+        corner(popup,9); stroke(popup,theme.Accent,1.5)
+        for n,value in ipairs(list) do
+            if label:match("^%u$") then value=upper[value] or value end
+            local o=Instance.new("TextButton"); o.Size=UDim2.fromOffset(34,36)
+            o.Position=UDim2.fromOffset(5+((n-1)%per)*36,4+math.floor((n-1)/per)*38)
+            o.BackgroundColor3=theme.Key; o.Text=value; o.TextColor3=theme.KeyText
+            o.Font=Enum.Font.GothamMedium; o.TextSize=16; o.BorderSizePixel=0; o.ZIndex=13; o.Parent=popup; corner(o,6)
+            o.Activated:Connect(function() closePopup(); write(value); refreshShift() end)
+        end
+        return true
+    end
+
+    -- ícones desenhados (a fonte do Roblox mostra quadrados no lugar dos símbolos)
+    local function drawIcon(b,kind)
+        local art=Instance.new("Frame"); art.Name="Icon"; art.AnchorPoint=Vector2.new(.5,.5)
+        art.Position=UDim2.fromScale(.5,.5); art.Size=UDim2.fromOffset(22,18)
+        art.BackgroundTransparency=1; art.ZIndex=5; art.Parent=b
+        local function line(x1,y1,x2,y2)
+            local f=Instance.new("Frame"); f.AnchorPoint=Vector2.new(.5,.5)
+            f.Position=UDim2.fromOffset((x1+x2)/2,(y1+y2)/2)
+            f.Size=UDim2.fromOffset(math.sqrt((x2-x1)^2+(y2-y1)^2)+1,2)
+            f.Rotation=math.deg(math.atan2(y2-y1,x2-x1))
+            f.BackgroundColor3=b.TextColor3; f.BorderSizePixel=0; f.ZIndex=5; f.Parent=art; corner(f,1)
+            table.insert(keyIcons,{part=f,key=b,kind=kind})
+        end
+        local function path(points)
+            for i=1,#points-3,2 do line(points[i],points[i+1],points[i+2],points[i+3]) end
+        end
+        if kind=="⌫" then
+            path({1,9,7,2,21,2,21,16,7,16,1,9})
+            line(10,6,16,12); line(16,6,10,12)
+        elseif kind=="↵" then
+            path({19,3,19,11,3,11}); path({8,6,3,11,8,16})
+        elseif kind=="⇧" then
+            path({11,1,2,9,7,9,7,15,15,15,15,9,20,9,11,1})
+            if caps then line(7,18,15,18) end
+        else
+            local ring=Instance.new("Frame"); ring.Position=UDim2.fromOffset(3,1); ring.Size=UDim2.fromOffset(16,16)
+            ring.BackgroundTransparency=1; ring.ZIndex=5; ring.Parent=art; corner(ring,8)
+            table.insert(keyIcons,{part=stroke(ring,b.TextColor3,1.6),key=b,kind=kind,prop="Color"})
+            line(8,7,8.5,7); line(13.5,7,14,7); path({7,11,9,13,13,13,15,11})
+        end
     end
 
     local function phoneKey(row,label,x,w,y,h,special,pill,hint)
         local b=Instance.new("TextButton")
         b.Position=UDim2.new(x,2,y,0); b.Size=UDim2.new(w,-4,h,y>0 and -2 or 0)
         b.BackgroundColor3=special and theme.Key:Lerp(theme.Accent,.25) or theme.Key
-        b.Text=label=="space" and "" or label; b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamMedium
-        b.TextSize=(label:match("^%a$") or label:match("^%d$")) and 18 or 14
+        local icon=label=="⌫" or label=="↵" or label=="⇧" or label=="☺"
+        local tab=label:match("^tab(%d)$")
+        b.Text=(icon or label=="space") and "" or label
+        if tab then b.Text=({"😀","👍","❤","🐶","🍕","⚽"})[tonumber(tab)] end
+        b:SetAttribute("Key",label); b.TextColor3=theme.KeyText; b.Font=Enum.Font.GothamMedium
+        b.TextSize=(tab or label:match("^%a$") or label:match("^%d$") or label:byte(1)>=240) and 18 or 14
         b.BorderSizePixel=0; b.AutoButtonColor=true
         b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
         b.ZIndex=4; b.Parent=row; corner(b,pill and 20 or 7)
@@ -706,10 +806,37 @@ do
             l.TextSize=9; l.ZIndex=5; l.Parent=b
         end
         table.insert(mobileKeyboardButtons,b)
-        track(b.Activated:Connect(function() phoneTap(label) end))
+        if icon then drawIcon(b,label) end
+        local held=false
+        b.InputBegan:Connect(function(i)
+            if not isPress(i) or covered(i) then return end
+            held=false
+            if label=="⌫" then
+                closePopup(); holding=i; write("back")
+                task.spawn(function()
+                    task.wait(.4)
+                    while holding==i and chatBox do write("back"); task.wait(.07) end
+                    refreshShift()
+                end)
+            else
+                holding=i
+                task.delay(.38,function()
+                    if holding==i and b.Parent then held=showPopup(b,label) end
+                end)
+            end
+        end)
+        b.Activated:Connect(function()
+            if held then held=false; return end
+            phoneTap(label)
+        end)
     end
 
+    track(UIS.InputEnded:Connect(function(i)
+        if i==holding then holding=nil end
+    end))
+
     local function renderPhone()
+        closePopup(); table.clear(keyIcons)
         local function newRow()
             local row=Instance.new("Frame"); row.BackgroundTransparency=1; row.ZIndex=3; row.Parent=mobileKeyboard
             table.insert(rows,row); return row
@@ -749,7 +876,7 @@ do
             fill(letters("qwertyuiop",true))
             fill(letters("asdfghjkl"),.5)
             local items=letters("zxcvbnm")
-            table.insert(items,1,{up and "⬆" or "⇧",1.5,true}); table.insert(items,{"⌫",1.5,true})
+            table.insert(items,1,{"⇧",1.5,true}); table.insert(items,{"⌫",1.5,true})
             fill(items)
             fill({{"?123",1.5,true,true},{",",1,true},{"☺"},{"space",4},{".",1,true},{"↵",1.5,true,true}})
         elseif page=="SYM1" then
@@ -762,11 +889,26 @@ do
             fill(plain({"£","¢","€","¥","^","°","=","{","}","\\"}))
             third("?123",{"%","©","®","™","✓","[","]"})
             fill({{"ABC",1.5,true,true},{"<",1,true},{"12\n34"},{"space",4},{">",1,true},{"↵",1.5,true,true}})
-        elseif page=="EMOJI" then
-            fill(plain({"😀","😂","🤣","😊","😍","😘","😎","🤔"}))
-            fill(plain({"😢","😭","😡","😱","🥺","😴","🙄","😅"}))
-            fill(plain({"👍","👎","👏","🙏","❤","💔","🔥","✨"}))
-            fill({{"ABC",1.5,true,true},{"space",5},{"⌫",1.5,true},{"↵",1.5,true,true}})
+        elseif page:match("^EMOJI") then
+            local sets={
+                "😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 😘 😜 🤔 😐 🙄 😴 😢 😭 😡 😱",
+                "👍 👎 👌 ✌ 🤞 🤟 🤘 👈 👉 👆 👇 ✋ 👋 👏 🙌 🙏 💪 👀 🤝 👊 🤙 🖐 🤲 🙋",
+                "❤ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 💕 💞 💓 💗 💖 💘 💝 💯 🔥 ✨ ⭐ 🌟 💥 💫",
+                "🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🐦 🦄 🐝 🦋 🐢 🐍 🐙",
+                "🍎 🍌 🍉 🍇 🍓 🍒 🍑 🍍 🥑 🌽 🍔 🍟 🍕 🌭 🥪 🌮 🍿 🍩 🍪 🎂 🍫 🍭 🥤 ☕",
+                "⚽ 🏀 🏈 🎾 🏐 🎮 🕹 🎲 🎯 🎸 🎤 🎧 🎬 🎨 🏆 🥇 🎉 🎁 🎈 🚗 🚀 👑 💎 💀",
+            }
+            local number=tonumber(page:sub(6)) or 1
+            local list=string.split(sets[number]," ")
+            for r=0,2 do
+                local items={}
+                for c=1,8 do table.insert(items,{list[r*8+c]}) end
+                fill(items)
+            end
+            local items={{"ABC",1.5,true,true}}
+            for n=1,6 do table.insert(items,{"tab"..n,1,n==number}) end
+            table.insert(items,{"space",1.5}); table.insert(items,{"⌫",1.3,true}); table.insert(items,{"↵",1.5,true,true})
+            fill(items)
         else
             -- teclado numérico: coluna de operações ocupa as três primeiras linhas
             for n,list in ipairs({{"1","2","3","%"},{"4","5","6","␣"},{"7","8","9","⌫"}}) do
@@ -785,7 +927,7 @@ do
             fill({{"ABC",1.5,true,true},{",",1,true},{"!?#",1.3},{"0",2.4},{"=",1.3},{".",1,true},{"↵",1.5,true,true}})
         end
         applySize()
-        mobileTitle.Text="CHAT"
+        mobileTitle.Text="MOBILE MD [CHAT]"
         fit()
     end
 
@@ -816,6 +958,7 @@ do
         b.BackgroundTransparency=mobileKeyboard:GetAttribute("KeyAlpha") or .04
         b.ZIndex=4; b.Parent=row; corner(b,7); stroke(b,theme.Border,1)
         table.insert(mobileKeyboardButtons,b)
+        b:SetAttribute("Key",text)
 
         if isMode then
             track(b.Activated:Connect(function()
@@ -988,7 +1131,7 @@ do
         phone=on
         if on then
             keyboardWasOpen=mobileKeyboard.Visible
-            page,shift,caps="ABC",false,false
+            page,caps="ABC",false; shift=autoCap()
             render(); mobileKeyboard.Visible=true; board.Visible=false
         else
             chatBox=nil; render()
@@ -997,11 +1140,19 @@ do
     end
     track(chatButton.Activated:Connect(function()
         chatMode=not chatMode; dismissed=false
-        if chatMode then showToast("Chat keyboard ativo") else setPhone(false) end
+        if chatMode then
+            showToast("Chat keyboard ativo, utilize esse teclado para escrever no chat bate papo do Roblox. No pc, apenas continue digitando pelo teclado físico que o virtual irá responder visualmente na tela.")
+        else unlockBoxes(); setPhone(false) end
     end))
 
     -- observa a caixa de digitação do chat do Roblox
-    local boxes={}
+    local boxes,locked={},{}
+    local function onPhoneDevice() return UIS.TouchEnabled and not UIS.KeyboardEnabled end
+    local function unlockBoxes()
+        for box,value in pairs(locked) do pcall(function() box.TextEditable=value end) end
+        table.clear(locked)
+    end
+    gui.Destroying:Connect(unlockBoxes)
     local function watchBox(box)
         if not box:IsA("TextBox") then return end
         boxes[box]=true
@@ -1009,7 +1160,7 @@ do
             if not chatMode then return end
             chatBox=box; dismissed=false
             -- fecha o teclado do próprio celular
-            task.defer(function() box:ReleaseFocus() end)
+            if onPhoneDevice() then box:ReleaseFocus(); task.defer(function() box:ReleaseFocus() end) end
             setPhone(true)
         end))
     end
@@ -1043,7 +1194,15 @@ do
         local open
         for box in pairs(boxes) do
             if not box.Parent then boxes[box]=nil
-            elseif onScreen(box) then open=box end
+            else
+                if onPhoneDevice() then
+                    -- caixa não editável não abre o teclado do aparelho
+                    if locked[box]==nil then locked[box]=box.TextEditable end
+                    box.TextEditable=false
+                    if box:IsFocused() then box:ReleaseFocus() end
+                end
+                if onScreen(box) then open=box end
+            end
         end
         if not open then dismissed=false; setPhone(false)
         elseif not dismissed then chatBox=open; setPhone(true) end
@@ -1063,8 +1222,40 @@ do
             local bg=active and accent or theme.Key
             b.BackgroundColor3=bg; b.TextColor3=symbolOn(bg)
         end
+        for _,v in ipairs(keyIcons) do
+            v.part[v.prop or "BackgroundColor3"]=(v.kind=="⇧" and shift) and accent or v.key.TextColor3
+        end
         for _,v in ipairs(iconParts) do v[1][v[2]]=symbolOn(chatButton.BackgroundColor3) end
         for _,h in ipairs(handles) do h.button.BackgroundColor3=accent; h.button.TextColor3=symbolOn(accent) end
+    end))
+
+    local physical={Space="SPACE",Return="ENTER",KeypadEnter="ENTER",Backspace="BACKSPACE",Delete="DEL",Escape="ESC",
+        Tab="TAB",CapsLock="CAPS",LeftShift="SHIFT",RightShift="SHIFT",LeftControl="CTRL",RightControl="CTRL",
+        LeftAlt="ALT",RightAlt="ALT",Up="↑",Down="↓",Left="←",Right="→",
+        Zero="0",One="1",Two="2",Three="3",Four="4",Five="5",Six="6",Seven="7",Eight="8",Nine="9",
+        Comma=",",Period=".",Semicolon=";",Quote="'",Slash="/",BackSlash="\\",Minus="-",Equals="=",
+        LeftBracket="[",RightBracket="]",Backquote="`"}
+    local aliases={["⌫"]="BACKSPACE",CLR="BACKSPACE",["↵"]="ENTER",["⇧"]="SHIFT",["␣"]="SPACE"}
+    local lit={}
+    track(UIS.InputBegan:Connect(function(i)
+        if i.UserInputType~=Enum.UserInputType.Keyboard or not mobileKeyboard.Visible then return end
+        local name=physical[i.KeyCode.Name] or i.KeyCode.Name:upper()
+        for _,b in ipairs(mobileKeyboardButtons) do
+            local key=(b:GetAttribute("Key") or ""):upper()
+            if (aliases[key] or key)==name and not lit[b] then
+                lit[b]={code=i.KeyCode,color=b.BackgroundColor3}
+                b.BackgroundColor3=theme.SelectedKey or theme.Accent
+            end
+        end
+    end))
+    track(UIS.InputEnded:Connect(function(i)
+        if i.UserInputType~=Enum.UserInputType.Keyboard then return end
+        for b,v in pairs(lit) do
+            if v.code==i.KeyCode then
+                if b.Parent then b.BackgroundColor3=v.color end
+                lit[b]=nil
+            end
+        end
     end))
 
     showMobileKeyboard=function(visible)
@@ -1379,7 +1570,9 @@ function showToast(message)
         m={Panel=rgb(14,14,20),Accent=specialColor(0),Border=specialColor(0),Text=Color3.new(1,1,1)}
     end
     local toast=Instance.new("Frame"); toast.Name="MedalToast"; toast.AnchorPoint=Vector2.new(.5,0)
-    toast.Size=UDim2.fromOffset(340,88); toast.Position=UDim2.new(.5,0,0,-90)
+    local long=message~=nil and #message>110
+    local tall,stay=long and 140 or 88,long and 7 or 3.5
+    toast.Size=UDim2.fromOffset(340,tall); toast.Position=UDim2.new(.5,0,0,-tall-2)
     toast.BackgroundColor3=m.Panel; toast.BackgroundTransparency=.04; toast.BorderSizePixel=0
     toast.ZIndex=200; toast.Parent=gui; corner(toast,14); stroke(toast,m.Border,1.5)
     local icon=Instance.new("TextLabel"); icon.Size=UDim2.fromOffset(46,46); icon.Position=UDim2.fromOffset(14,13)
@@ -1391,14 +1584,14 @@ function showToast(message)
         l.TextWrapped=true; l.TextXAlignment=Enum.TextXAlignment.Left; l.ZIndex=201; l.Parent=toast
     end
     line("MEDAL  •  AVISO",9,16,11,m.Accent,Enum.Font.GothamBold)
-    line(message or "Você não pode usar esse recurso em special edition.",27,48,12,m.Text,Enum.Font.GothamBold)
+    line(message or "Você não pode usar esse recurso em special edition.",27,tall-40,12,m.Text,Enum.Font.GothamBold)
     local timeBar=Instance.new("Frame"); timeBar.Size=UDim2.new(1,-28,0,3); timeBar.Position=UDim2.new(0,14,1,-6)
     timeBar.BackgroundColor3=m.Accent; timeBar.BorderSizePixel=0; timeBar.ZIndex=201; timeBar.Parent=toast; corner(timeBar,2)
     tween(toast,.3,{Position=UDim2.new(.5,0,0,40)})
-    tween(timeBar,3.5,{Size=UDim2.new(0,0,0,3)},Enum.EasingStyle.Linear)
-    task.delay(3.6,function()
+    tween(timeBar,stay,{Size=UDim2.new(0,0,0,3)},Enum.EasingStyle.Linear)
+    task.delay(stay+.1,function()
         if not toast.Parent then return end
-        tween(toast,.3,{Position=UDim2.new(.5,0,0,-90)}).Completed:Wait()
+        tween(toast,.3,{Position=UDim2.new(.5,0,0,-tall-2)}).Completed:Wait()
         toast:Destroy()
     end)
 end
@@ -2176,7 +2369,7 @@ track(special.MouseButton1Click:Connect(function()
     end
     picker.Visible=not picker.Visible
     if not picker.Visible then return end
-    showToast("Para fechar o menu e manter a special edition, clique duas vezes em SPECIAL EDITION.")
+    showToast("Para fechar o menu e manter a special edition, clique duas vezes em SPECIAL EDITION")
     local pop=picker:FindFirstChild("Pop") or Instance.new("UIScale")
     pop.Name="Pop"; pop.Parent=picker; pop.Scale=.55
     tween(pop,.4,{Scale=1},Enum.EasingStyle.Back)
@@ -2739,6 +2932,12 @@ track(UIS.InputEnded:Connect(function(input)
     if not draggingM or input~=activeInputM then return end
     draggingM=false; activeInputM=nil
     if not movedM then main.Visible=true; reopen.Visible=false end
+end))
+
+-- tecla C do teclado físico abre o menu
+track(UIS.InputBegan:Connect(function(input,processed)
+    if input.KeyCode~=Enum.KeyCode.C or processed or heldInputs.C or UIS:GetFocusedTextBox() then return end
+    if reopen.Visible then main.Visible=true; reopen.Visible=false end
 end))
 
 -- O painel principal fica sempre acima do teclado virtual.
