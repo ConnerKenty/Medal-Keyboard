@@ -1101,10 +1101,10 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         b.BorderSizePixel=0; b.ZIndex=5; b.AutoButtonColor=false; b.Parent=mobileTop; corner(b,7)
         return b
     end
-    mobileTitle.Size=UDim2.new(1,-345,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
-    local chatButton=toolButton(-289,"")
-    local sideButton=toolButton(-241,"< >")
-    local tallButton=toolButton(-193,"^\nv")
+    mobileTitle.Size=UDim2.new(1,-393,1,0); mobileTitle.TextTruncate=Enum.TextTruncate.AtEnd
+    local chatButton=toolButton(-337,"")
+    local sideButton=toolButton(-289,"< >")
+    local tallButton=toolButton(-241,"^\nv")
     tallButton.TextSize=12; tallButton.LineHeight=.8
 
     -- ícone: quatro quadrados
@@ -1143,7 +1143,7 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         if drag.kind=="left" or drag.kind=="right" then
             local sign=drag.kind=="left" and -1 or 1
             local widest=math.max(650,Workspace.CurrentCamera.ViewportSize.X/scale)
-            kbWidth=math.floor(math.clamp(drag.width+sign*d.X/scale,430,widest))
+            kbWidth=math.floor(math.clamp(drag.width+sign*d.X/scale,480,widest))
             if drag.kind=="left" then
                 mobileKeyboard.Position=UDim2.new(o.X.Scale,o.X.Offset+(drag.width-kbWidth)*scale,o.Y.Scale,o.Y.Offset)
             end
@@ -1306,11 +1306,12 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
             l.BackgroundTransparency=1; l.Text=value; l.Font=Enum.Font.GothamBold; l.TextSize=size
             l.ZIndex=7; l.Parent=parent; table.insert(iconParts,{l,"TextColor3",parent}); return l
         end
-        grip.Position=UDim2.new(1,-97,.5,-14.5)
-        local close=toolButton(-145,"X"); close.TextSize=14
-        local mic=toolButton(-49,"")
-        local translate=toolButton(-337,"")
-        gx.buttons={close,mic,translate}
+        grip.Position=UDim2.new(1,-145,.5,-14.5)
+        local close=toolButton(-193,"X"); close.TextSize=14
+        local mic=toolButton(-97,"")
+        local clip=toolButton(-49,"")
+        local translate=toolButton(-385,"")
+        gx.buttons={close,mic,translate,clip}
         -- microfone
         draw(mic,17,4,8,13,4)
         draw(mic,13,12,2,6); draw(mic,27,12,2,6); draw(mic,14,18,14,2); draw(mic,20,20,2,4); draw(mic,16,23,10,2)
@@ -1322,6 +1323,63 @@ local function setupKeyboard() -- função própria: o Luau limita as variáveis
         word(translate,"G",10,4,13,17,11); word(translate,"文",20,10,13,15,10)
 
         track(close.Activated:Connect(function() showMobileKeyboard(false) end))
+
+        -- ícone de prancheta
+        local paper=draw(clip,13,6,16,19,2); paper.BackgroundTransparency=1
+        table.insert(iconParts,{stroke(paper,Color3.new(1,1,1),1.6),"Color",clip})
+        draw(clip,17,4,8,5,2)
+        draw(clip,16,12,10,2); draw(clip,16,16,10,2); draw(clip,16,20,7,2)
+
+        local board,history=nil,{}
+        local function closeClip() if board then board:Destroy(); board=nil end end
+        local function paste(value)
+            if not phone or not chatBox or not chatBox.Parent then showToast("Abra o chat para colar."); return end
+            local text=((gx.on and gx.text or chatBox.Text)..value):gsub("[\r\n]+"," ")
+            if (utf8.len(text) or 0)>200 then text=text:sub(1,(utf8.offset(text,201) or #text+1)-1) end
+            if gx.on then
+                local extra=text:sub(#gx.text+1); gx.type(extra)
+            else setChatText(text) end
+            closeClip()
+        end
+        track(clip.Activated:Connect(function()
+            if not onPhoneDevice() then showToast("Função disponível apenas para usuários mobile."); return end
+            if board then closeClip(); return end
+            if type(getclipboard)=="function" then
+                local ok,value=pcall(getclipboard)
+                if ok and type(value)=="string" and value~="" then
+                    local old=table.find(history,value); if old then table.remove(history,old) end
+                    table.insert(history,1,value); history[6]=nil
+                end
+            end
+            board=Instance.new("Frame"); board.Name="KbTool"; board.Position=UDim2.fromOffset(6,46)
+            board.Size=UDim2.new(1,-12,1,-52); board.BackgroundColor3=theme.Section; board.BorderSizePixel=0
+            board.Active=true; board.ZIndex=14; board.Parent=mobileKeyboard; corner(board,8)
+            local function item(class,y,height,value)
+                local o=Instance.new(class); o.Position=UDim2.fromOffset(6,y); o.Size=UDim2.new(1,-12,0,height)
+                o.BackgroundColor3=theme.Key; o.TextColor3=theme.KeyText; o.Font=Enum.Font.GothamMedium
+                o.TextSize=12; o.Text=value; o.TextTruncate=Enum.TextTruncate.AtEnd; o.BorderSizePixel=0
+                o.ZIndex=15; o.Parent=board; corner(o,7); return o
+            end
+            item("TextLabel",6,24,"Área de transferência").BackgroundTransparency=1
+            local close=item("TextButton",6,24,"X"); close.Size=UDim2.fromOffset(28,24); close.Position=UDim2.new(1,-34,0,6)
+            close.ZIndex=16; close.Activated:Connect(closeClip)
+            for i,value in ipairs(history) do
+                if i<=4 then
+                    item("TextButton",4+i*32,28,value).Activated:Connect(function() paste(value) end)
+                end
+            end
+            if #history==0 then
+                -- o executor não lê a área de transferência: cola pelo próprio aparelho
+                local input=item("TextBox",36,40,""); input.PlaceholderText="Segure aqui e toque em Colar"
+                input.ClearTextOnFocus=false
+                item("TextButton",82,30,"Enviar para o chat").Activated:Connect(function()
+                    if input.Text~="" then paste(input.Text) end
+                end)
+            end
+        end))
+        track(RunService.Heartbeat:Connect(function()
+            if board and not mobileKeyboard.Visible then closeClip() end
+        end))
 
         -- ---------- tradutor ----------
         local languages={{"auto","Detectar"},{"pt","Português"},{"en","Inglês"},{"es","Espanhol"},{"fr","Francês"},
@@ -2784,35 +2842,76 @@ do
     -- a Lucky Block confere o tempo: em vez de zerar, segura sozinho com um toque
     local function lucky(prompt)
         local parent=prompt.Parent and prompt.Parent.Name or ""
-        return (prompt.ObjectText.." "..prompt.ActionText.." "..prompt.Name.." "..parent):lower():find("lucky")~=nil
+        -- o caminho completo inclui a pasta LuckyBlocksActive, então vale para todos os tipos
+        return (prompt.ObjectText.." "..prompt.ActionText.." "..prompt:GetFullName().." "..parent):lower():find("lucky")~=nil
     end
-    local autoHolding,reported={},false
-    local function autoHold(prompt)
-        if not instant or autoHolding[prompt] or not lucky(prompt) then return end
+    local autoHolding,zeroed,watched={},{},{}
+    local serverChecks=false
+    local function autoHold(prompt,start)
+        if not instant or autoHolding[prompt] then return end
         autoHolding[prompt]=true
         local done=false
         local a=prompt.Triggered:Connect(function() done=true end)
         local b=prompt.PromptButtonHoldEnded:Connect(function()
-            -- o dedo soltou: continua segurando por conta própria
             task.defer(function() if instant and not done and prompt.Parent then prompt:InputHoldBegin() end end)
         end)
         task.spawn(function()
+            if start then prompt:InputHoldBegin() end
             local limit=os.clock()+prompt.HoldDuration*2+1
             while instant and not done and prompt.Parent and os.clock()<limit do task.wait(.1) end
             a:Disconnect(); b:Disconnect(); prompt:InputHoldEnd(); autoHolding[prompt]=nil
-            if not done and not reported and type(setclipboard)=="function" then
-                reported=true
-                local info="Prompt: "..prompt:GetFullName().." | Object: "..prompt.ObjectText.." | Action: "..prompt.ActionText
-                    .." | Hold: "..prompt.HoldDuration.." | Style: "..prompt.Style.Name
-                for name,value in pairs(prompt:GetAttributes()) do info=info.." | "..name.."="..tostring(value) end
-                setclipboard(info)
-                showToast("A Lucky Block não abriu. Copiei os dados do botão: cole no chat com o Claude.")
-            end
         end)
+    end
+    -- zera também os tempos guardados no próprio bloco (alguns jogos usam esses valores)
+    local function zeroBlock(prompt)
+        if zeroed[prompt] then return end
+        local saved={}; zeroed[prompt]=saved
+        local block=prompt:FindFirstAncestorOfClass("Model") or prompt.Parent
+        if not block then return end
+        local list=block:GetDescendants(); table.insert(list,block)
+        local function timed(name)
+            name=name:lower()
+            return name:find("hold") or name:find("duration") or name:find("opentime")
+        end
+        for _,o in ipairs(list) do
+            for name,value in pairs(o:GetAttributes()) do
+                if type(value)=="number" and timed(name) then
+                    table.insert(saved,function() o:SetAttribute(name,value) end); o:SetAttribute(name,0)
+                end
+            end
+            if (o:IsA("NumberValue") or o:IsA("IntValue")) and timed(o.Name) then
+                local value=o.Value
+                table.insert(saved,function() o.Value=value end); o.Value=0
+            end
+        end
+    end
+    local function restoreBlock(prompt)
+        for _,undo in ipairs(zeroed[prompt] or {}) do pcall(undo) end
+        zeroed[prompt]=nil
+    end
+    local function quickLucky(prompt)
+        if originals[prompt]==nil then originals[prompt]=prompt.HoldDuration end
+        if serverChecks then return end
+        prompt.HoldDuration=0; zeroBlock(prompt)
+        if watched[prompt] then return end
+        watched[prompt]=true
+        table.insert(promptConns,prompt.Triggered:Connect(function()
+            if serverChecks or not instant then return end
+            task.delay(1.5,function()
+                -- o bloco continua lá: o servidor recusou o instantâneo
+                if not instant or not prompt.Parent or not prompt.Enabled or (originals[prompt] or 0)<=0 then return end
+                serverChecks=true
+                for p,value in pairs(originals) do
+                    if p.Parent and lucky(p) then restoreBlock(p); p.HoldDuration=value end
+                end
+                showToast("O servidor recusou o instantâneo nesta Lucky Block. Usando um toque automático.")
+                autoHold(prompt,true)
+            end)
+        end))
     end
     local function quick(prompt)
         if not prompt:IsA("ProximityPrompt") then return end
-        if lucky(prompt) then return end
+        if lucky(prompt) then quickLucky(prompt); return end
         if originals[prompt]==nil then
             originals[prompt]=prompt.HoldDuration
             -- alguns jogos devolvem o tempo de segurar: zera de novo
@@ -2829,7 +2928,10 @@ do
         for _,c in ipairs(promptConns) do c:Disconnect() end
         promptConns={}
         local saved=originals
-        originals={}
+        originals,watched={},{}
+        autoHolding={}
+        serverChecks=false
+        for prompt in pairs(saved) do restoreBlock(prompt) end
         for prompt,value in pairs(saved) do
             if prompt.Parent then prompt.HoldDuration=value end
         end
@@ -3419,6 +3521,70 @@ do
         t:Play(); return t
     end
 
+    -- sons gerados aqui mesmo (arquivo WAV), sem depender de IDs do Roblox
+    local sounds={}
+    local RATE=16000
+    local function wave(name,seconds,sample)
+        if type(writefile)~="function" then return end
+        local asset=getcustomasset or getsynasset
+        if type(asset)~="function" then return end
+        pcall(function()
+            local function u32(n) return string.char(n%256,math.floor(n/256)%256,math.floor(n/65536)%256,math.floor(n/16777216)%256) end
+            local function u16(n) return string.char(n%256,math.floor(n/256)%256) end
+            local total=math.floor(RATE*seconds)
+            local chunks={"RIFF",u32(36+total*2),"WAVEfmt ",u32(16),u16(1),u16(1),u32(RATE),u32(RATE*2),u16(2),u16(16),"data",u32(total*2)}
+            for i=0,total-1 do
+                local t=i/RATE
+                local fade=math.min(1,t*8,(seconds-t)*1.6)
+                local v=math.floor(math.clamp(sample(t)*fade,-1,1)*30000)
+                table.insert(chunks,u16(v%65536))
+                if i%4000==3999 then task.wait() end
+            end
+            writefile(name,table.concat(chunks))
+            sounds[name]=asset(name)
+        end)
+    end
+    local sin,exp,tau=math.sin,math.exp,math.pi*2
+    local function voidSound(t)
+        -- zumbido do vazio, coro grave, tambores de guerra e sino de catedral
+        local v=(sin(tau*41*t)+sin(tau*41.6*t)+sin(tau*61.7*t))*.12
+        local swell=math.min(1,t/1.5)
+        for i,f in ipairs({110,130.8,164.8,220}) do
+            v=v+sin(tau*f*t+sin(tau*(4+i*.3)*t)*1.6)*.055*swell
+        end
+        for _,at in ipairs({0,.9,1.8}) do
+            local d=t-at
+            if d>=0 then v=v+(sin(tau*(48+60*exp(-d*18))*d)*.6+(math.random()-.5)*.35*exp(-d*30))*exp(-d*4.5) end
+        end
+        local d=t-1.9
+        if d>=0 then
+            for i,f in ipairs({98,196.9,235,294,401}) do v=v+sin(tau*f*d)*exp(-d*(.8+i*.25))*.1 end
+        end
+        return v
+    end
+    local wind=0
+    local function iceSound(t)
+        -- vento gelado, sinos de cristal e acorde real
+        wind=wind*.93+(math.random()-.5)*.07
+        local v=wind*(1.2+sin(tau*.7*t))
+        for i,f in ipairs({1318.5,1661,1975.5,2637,2217,3322}) do
+            local d=t-(i-1)*.22
+            if d>=0 then v=v+(sin(tau*f*d)+sin(tau*f*2.76*d)*.3)*exp(-d*3)*.13 end
+        end
+        for _,f in ipairs({329.6,415.3,493.9}) do v=v+sin(tau*f*t)*.045*math.min(1,t) end
+        return v
+    end
+    task.spawn(function()
+        wave("medal_void.wav",4,voidSound)
+        wave("medal_gelo.wav",3.6,iceSound)
+    end)
+    local function play(name)
+        if not sounds[name] then return end
+        local sound=Instance.new("Sound"); sound.SoundId=sounds[name]; sound.Volume=1
+        sound.Parent=game:GetService("SoundService"); sound:Play()
+        sound.Ended:Connect(function() sound:Destroy() end)
+    end
+
     local show=nil
     local function stage(duration,build)
         if show then return end
@@ -3515,7 +3681,7 @@ do
     end
 
     -- DEUS IMPERADOR: o vazio
-    local voids={rgb(70,40,120),rgb(190,180,205),rgb(30,12,55),rgb(120,80,170),rgb(150,130,95)}
+    local voids={rgb(70,40,120),rgb(190,180,205),rgb(30,12,55),rgb(120,80,170),rgb(45,20,80)}
     local function abyss(screen)
         local shade=shape(screen,rgb(0,0,0),1,0,0,1); shade.Size=UDim2.fromScale(1,1)
         move(shade,.9,{BackgroundTransparency=.08})
@@ -3540,7 +3706,7 @@ do
         local runes={}
         for i,glyph in ipairs({"ᚠ","ᚦ","ᚱ","ᛉ","ᛟ","ᛞ","ᛇ","ᚺ","ᛏ","ᛒ","ᛗ","ᚹ"}) do
             local rune=text(screen,glyph,UDim2.fromOffset(34,34),UDim2.fromScale(.5,.5),6,rgb(30,12,55))
-            rune.Font=Enum.Font.Arial; rune.TextColor3=rgb(180,160,120); rune.TextTransparency=1
+            rune.Font=Enum.Font.Arial; rune.TextColor3=rgb(160,140,190); rune.TextTransparency=1
             task.delay(1+i*.07,function() move(rune,.5,{TextTransparency=0}) end)
             runes[i]=rune
         end
@@ -3552,15 +3718,71 @@ do
             move(ember,math.random(30,55)/10,{Position=UDim2.fromScale(math.random(),-.1),Rotation=400},Enum.EasingStyle.Sine)
             embers[i]=ember
         end
-        local title=text(screen,"Deus Imperador",UDim2.fromScale(.8,.2),UDim2.fromScale(.5,.5),11,rgb(25,8,45))
+        -- eclipse atrás do trono
+        local corona=shape(screen,rgb(0,0,0),0,0,0,3); corona.Position=UDim2.fromScale(.5,.4); corner(corona,2000)
+        local coronaEdge=stroke(corona,rgb(140,90,210),9)
+        task.delay(.5,function() move(corona,1.2,{Size=UDim2.fromOffset(250,250)}) end)
+        -- estandartes negros descendo dos lados
+        for _,x in ipairs({.1,.24,.76,.9}) do
+            local banner=shape(screen,rgb(12,6,22),.05,62,0,5); banner.AnchorPoint=Vector2.new(.5,0)
+            banner.Position=UDim2.fromScale(x,0)
+            local trim=stroke(banner,rgb(110,75,170),2)
+            move(banner,1,{Size=UDim2.new(0,62,(x<.2 or x>.8) and .72 or .52,0)},Enum.EasingStyle.Back)
+            local sign=shape(banner,rgb(170,160,190),.2,18,18,6); sign.Position=UDim2.fromScale(.5,.6); sign.Rotation=45
+        end
+        -- coroa de ferro
+        local crown=shape(screen,rgb(0,0,0),1,220,110,8); crown.Position=UDim2.fromScale(.5,-.3)
+        for i,h in ipairs({50,72,104,72,50}) do
+            for k=0,4 do
+                local piece=shape(crown,rgb(8,3,14),0,(5-k)*6,h/5+2,9); piece.Position=UDim2.fromOffset(i*40-10,90-k*h/5)
+                stroke(piece,rgb(120,90,175),1)
+            end
+        end
+        shape(crown,rgb(8,3,14),0,200,18,10).Position=UDim2.fromOffset(110,100)
+        task.delay(.8,function() move(crown,1,{Position=UDim2.fromScale(.5,.2)},Enum.EasingStyle.Bounce) end)
+        -- espadas cravando no chão
+        for i,x in ipairs({.18,.33,.67,.82}) do
+            local sword=shape(screen,rgb(0,0,0),1,50,230,7); sword.Position=UDim2.fromScale(x,-.4)
+            shape(sword,rgb(190,180,205),.05,10,160,7).Position=UDim2.fromOffset(25,140)
+            shape(sword,rgb(40,20,70),0,48,10,8).Position=UDim2.fromOffset(25,60)
+            shape(sword,rgb(15,8,28),0,9,42,8).Position=UDim2.fromOffset(25,36)
+            task.delay(1+i*.14,function()
+                move(sword,.35,{Position=UDim2.fromScale(x,.76)},Enum.EasingStyle.Quint,Enum.EasingDirection.In)
+            end)
+        end
+        local title=text(screen,"Deus Imperador",UDim2.fromScale(.8,.19),UDim2.fromScale(.5,.47),11,rgb(25,8,45))
         title.TextTransparency=1
         local gradient=Instance.new("UIGradient"); gradient.Parent=title
-        local motto=text(screen,"~ Antes do tempo, houve o trono ~",UDim2.fromScale(.6,.065),UDim2.fromScale(.5,.86),11,rgb(25,8,45))
-        motto.TextColor3=rgb(180,160,120); motto.TextTransparency=1
-        task.delay(1.7,function() move(title,1.1,{TextTransparency=0}); move(motto,1.1,{TextTransparency=0}) end)
+        task.delay(1.7,function() move(title,1,{TextTransparency=0}) end)
+        -- "Medal Owner": letras surgem do vazio, uma a uma
+        local owner={}
+        local word="MEDAL OWNER"
+        for i=1,#word do
+            local letter=text(screen,word:sub(i,i),UDim2.fromScale(.045,.085),UDim2.fromScale(.5+(i-6)*.04,.72),12,rgb(90,40,160))
+            letter.TextTransparency=1; letter.Rotation=math.random(-70,70)
+            owner[i]=letter
+            task.delay(2.1+i*.09,function()
+                move(letter,.6,{TextTransparency=0,Rotation=0,Position=UDim2.fromScale(.5+(i-6)*.04,.64)},Enum.EasingStyle.Back)
+            end)
+        end
+        -- tremor da tela quando os tambores batem
+        for _,at in ipairs({.05,.9,1.8}) do
+            task.delay(at,function()
+                if not screen.Parent then return end
+                local hit=shape(screen,rgb(90,50,150),.6,0,0,2); hit.Size=UDim2.fromScale(1,1)
+                move(hit,.35,{BackgroundTransparency=1})
+            end)
+        end
         return function(t)
             gradient.Color=sequence({rgb(215,205,225),rgb(110,80,160),rgb(190,170,125)},t)
             rim.Color=cycle(voids,t*1.5)
+            coronaEdge.Thickness=8+math.sin(t*6)*4
+            coronaEdge.Color=cycle(voids,t*2)
+            for i,letter in ipairs(owner) do
+                local wave=(math.sin(t*6-i*.7)+1)/2
+                letter.TextColor3=rgb(70,40,120):Lerp(rgb(235,230,245),wave)
+                if t>3.2 then letter.Position=UDim2.new(.5+(i-6)*.04,0,.64,math.sin(t*5-i*.6)*5) end
+            end
             for i,r in ipairs(runes) do
                 local a=t*.7+i/12*math.pi*2
                 r.Position=UDim2.new(.5,math.cos(a)*215,.5,math.sin(a)*215); r.Rotation=math.deg(a)+90
@@ -3569,35 +3791,59 @@ do
     end
 
     local tags={
-        {id=2644412695,name="Imperatriz",colors=blues,outline=rgb(0,25,90),speed=1.8,scene=frost},
+        {id=2644412695,name="Imperatriz",colors=blues,outline=rgb(0,25,90),speed=1.8,scene=frost,sound="medal_gelo.wav"},
         {id=5515104124,name="Deus Imperador",colors={rgb(215,205,225),rgb(110,75,165),rgb(160,140,105),rgb(75,45,125)},
-            outline=rgb(8,2,16),speed=.8,scene=abyss,aura=true},
+            outline=rgb(8,2,16),speed=.8,scene=abyss,sound="medal_void.wav"},
     }
 
     -- aura do vazio (partes locais em volta do personagem)
-    local function buildAura(character)
+    local function buildAura(character,icy)
         local root=character:FindFirstChild("HumanoidRootPart")
         if not root then return end
-        local aura={objects={},runes={},halo={},character=character,root=root}
+        local aura={objects={},runes={},halo={},character=character,root=root,icy=icy}
         local function add(o,parent) o.Parent=parent; table.insert(aura.objects,o); return o end
         local function part(size,color,material,alpha)
             local b=Instance.new("Part"); b.Anchored=true; b.CanCollide=false; b.CanTouch=false; b.CanQuery=false
             b.Massless=true; b.CastShadow=false; b.Size=size; b.Color=color; b.Material=material; b.Transparency=alpha
             return add(b,Workspace)
         end
-        for i=1,8 do aura.runes[i]=part(Vector3.new(.18,.9,.18),i%2==0 and rgb(110,60,190) or rgb(180,155,100),Enum.Material.Neon,.15) end
-        for i=1,16 do aura.halo[i]=part(Vector3.new(.52,.1,.12),rgb(180,155,100),Enum.Material.Neon,.1) end
-        local function smoke(color,size,rate,emission)
-            local e=Instance.new("ParticleEmitter"); e.Texture="rbxasset://textures/particles/smoke_main.dds"
+        local black=rgb(3,0,6)
+        for i=1,8 do
+            if icy then
+                aura.runes[i]=part(Vector3.new(.22,1.1,.22),i%2==0 and rgb(150,230,255) or rgb(40,140,255),Enum.Material.Glass,.2)
+            else
+                aura.runes[i]=part(Vector3.new(.18,.9,.18),i%2==0 and rgb(110,60,190) or black,i%2==0 and Enum.Material.Neon or Enum.Material.SmoothPlastic,.1)
+            end
+        end
+        for i=1,16 do
+            if icy then -- diadema de gelo
+                aura.halo[i]=part(Vector3.new(.1,i%2==0 and .55 or .25,.1),rgb(190,245,255),Enum.Material.Neon,.15)
+            else
+                aura.halo[i]=part(Vector3.new(.52,.1,.12),black,Enum.Material.SmoothPlastic,0)
+            end
+        end
+        local function cloud(texture,color,size,rate,emission,speed,direction)
+            local e=Instance.new("ParticleEmitter"); e.Texture=texture
             e.Color=ColorSequence.new(color); e.LightEmission=emission; e.Rate=rate; e.Lifetime=NumberRange.new(1,1.8)
-            e.Speed=NumberRange.new(.5,1.5); e.EmissionDirection=Enum.NormalId.Top; e.SpreadAngle=Vector2.new(35,35)
-            e.Size=NumberSequence.new(size,.2); e.Transparency=NumberSequence.new(.35,1); e.Rotation=NumberRange.new(0,360)
+            e.Speed=NumberRange.new(speed*.5,speed); e.EmissionDirection=direction; e.SpreadAngle=Vector2.new(45,45)
+            e.Size=NumberSequence.new(size,.1); e.Transparency=NumberSequence.new(.3,1); e.Rotation=NumberRange.new(0,360)
             return add(e,root)
         end
-        smoke(rgb(4,0,8),2.6,22,0); smoke(rgb(85,40,150),1.1,10,.7)
-        local light=Instance.new("PointLight"); light.Color=rgb(95,55,165); light.Range=11; light.Brightness=1.6; add(light,root)
-        local glow=Instance.new("Highlight"); glow.Adornee=character; glow.FillColor=rgb(10,0,22); glow.FillTransparency=.6
-        glow.OutlineColor=rgb(120,75,190); glow.DepthMode=Enum.HighlightDepthMode.Occluded; add(glow,character)
+        local smokeTexture="rbxasset://textures/particles/smoke_main.dds"
+        local spark="rbxasset://textures/particles/sparkles_main.dds"
+        if icy then
+            cloud(smokeTexture,rgb(130,215,255),1.8,14,.6,1,Enum.NormalId.Top)
+            cloud(spark,rgb(220,248,255),.5,24,1,2.5,Enum.NormalId.Top)
+        else
+            cloud(smokeTexture,rgb(4,0,8),2.6,22,0,1.5,Enum.NormalId.Top)
+            cloud(smokeTexture,rgb(85,40,150),1.1,10,.7,1.5,Enum.NormalId.Top)
+        end
+        local light=Instance.new("PointLight"); light.Color=icy and rgb(90,200,255) or rgb(95,55,165)
+        light.Range=11; light.Brightness=1.6; add(light,root)
+        local glow=Instance.new("Highlight"); glow.Adornee=character
+        glow.FillColor=icy and rgb(90,190,255) or rgb(10,0,22); glow.FillTransparency=icy and .8 or .6
+        glow.OutlineColor=icy and rgb(190,245,255) or rgb(120,75,190)
+        glow.DepthMode=Enum.HighlightDepthMode.Occluded; add(glow,character)
         return aura
     end
     local function dropAura(entry)
@@ -3613,7 +3859,10 @@ do
         board.ResetOnSpawn=false; board.Parent=me.PlayerGui
         local hit=Instance.new("TextButton"); hit.Size=UDim2.fromScale(1,1); hit.BackgroundTransparency=1
         hit.Text=""; hit.ZIndex=5; hit.Parent=board
-        hit.Activated:Connect(function() stage(4,entry.scene) end)
+        hit.Activated:Connect(function()
+            if show then return end
+            play(entry.sound); stage(4.2,entry.scene)
+        end)
         entry.board=board
         entry.title,entry.glow=text(board,entry.name,UDim2.fromOffset(210,44),UDim2.fromScale(.5,.6),3,entry.outline)
         entry.gradient=Instance.new("UIGradient"); entry.gradient.Parent=entry.title
@@ -3645,10 +3894,10 @@ do
                     g.BackgroundColor3=cycle(entry.colors,t*2+i)
                     g.BackgroundTransparency=.2+math.abs(math.sin(t*4+i))*.6
                 end
-                if entry.aura then
+                do
                     local a=entry.auraData
                     if a and (a.character~=character or not a.root.Parent) then dropAura(entry); a=nil end
-                    if not a then entry.auraData=buildAura(character); a=entry.auraData end
+                    if not a then entry.auraData=buildAura(character,entry.scene==frost); a=entry.auraData end
                     if a then
                         local base=a.root.Position
                         for i,r in ipairs(a.runes) do
