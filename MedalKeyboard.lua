@@ -3517,17 +3517,15 @@ local function setupTags()
         title.TextTransparency=1
         local gradient=Instance.new("UIGradient"); gradient.Parent=title
         task.delay(1.7,function() move(title,1,{TextTransparency=0}) end)
-        -- "Medal Owner": letras surgem do vazio, uma a uma
-        local owner={}
-        local word="MEDAL OWNER"
-        for i=1,#word do
-            local letter=text(screen,word:sub(i,i),UDim2.fromScale(.045,.085),UDim2.fromScale(.5+(i-6)*.04,.72),12,rgb(90,40,160))
-            letter.TextTransparency=1; letter.Rotation=math.random(-70,70)
-            owner[i]=letter
-            task.delay(2.1+i*.09,function()
-                move(letter,.6,{TextTransparency=0,Rotation=0,Position=UDim2.fromScale(.5+(i-6)*.04,.64)},Enum.EasingStyle.Back)
-            end)
-        end
+        -- "Medal Owner": o nome inteiro surge já aceso, com um reflexo passando
+        local owner=text(screen,"MEDAL OWNER",UDim2.fromScale(0,0),UDim2.fromScale(.5,.65),12,rgb(95,45,180))
+        local shine=Instance.new("UIGradient"); shine.Rotation=15; shine.Parent=owner
+        shine.Color=ColorSequence.new({ColorSequenceKeypoint.new(0,rgb(215,195,255)),ColorSequenceKeypoint.new(.42,rgb(215,195,255)),
+            ColorSequenceKeypoint.new(.5,rgb(255,255,255)),ColorSequenceKeypoint.new(.58,rgb(215,195,255)),
+            ColorSequenceKeypoint.new(1,rgb(215,195,255))})
+        task.delay(2.1,function()
+            move(owner,.5,{Size=UDim2.fromScale(.5,.1)},Enum.EasingStyle.Back)
+        end)
         -- tremor da tela quando os tambores batem
         for _,at in ipairs({.05,.9,1.8}) do
             task.delay(at,function()
@@ -3552,21 +3550,6 @@ local function setupTags()
             beams[i]=beam
             task.delay(.7,function() move(beam,1.2,{BackgroundTransparency=.45}) end)
         end
-        -- asas de espadas se abrindo atrás do nome
-        task.delay(1.8,function()
-            if not screen.Parent then return end
-            for _,side in ipairs({-1,1}) do
-                for i=1,7 do
-                    local blade=shape(screen,rgb(35,24,60),0,20,8,6); blade.Position=UDim2.fromScale(.5,.47)
-                    stroke(blade,rgb(180,150,245),1.5)
-                    local angle=math.rad(-55+i*13)
-                    local length=330-math.abs(i-3)*32
-                    move(blade,.7+i*.05,{Size=UDim2.fromOffset(length,11),Rotation=math.deg(angle)*side,
-                        Position=UDim2.new(.5,side*(150+math.cos(angle)*length/2),.47,math.sin(angle)*length/2-20)},
-                        Enum.EasingStyle.Back)
-                end
-            end
-        end)
         -- ondas de choque nos tambores
         for _,at in ipairs({.05,.9,1.8}) do
             task.delay(at,function()
@@ -3586,15 +3569,7 @@ local function setupTags()
             rim.Color=cycle(voids,t*1.5)
             coronaEdge.Thickness=8+math.sin(t*6)*4
             coronaEdge.Color=cycle(voids,t*2)
-            for i,letter in ipairs(owner) do
-                local wave=(math.sin(t*6-i*.7)+1)/2
-                letter.TextColor3=rgb(70,40,120):Lerp(rgb(235,230,245),wave)
-                if t>3.2 then letter.Position=UDim2.new(.5+(i-6)*.04,0,.64,math.sin(t*5-i*.6)*5) end
-            end
-            for i,r in ipairs(runes) do
-                local a=t*.7+i/12*math.pi*2
-                r.Position=UDim2.new(.5,math.cos(a)*215,.5,math.sin(a)*215); r.Rotation=math.deg(a)+90
-            end
+            shine.Offset=Vector2.new((t*.8)%2-1,0)
         end
     end
 
@@ -3698,6 +3673,82 @@ local function setupTags()
         end
         return aura
     end
+    -- aura de chamas sob os pés e pegadas que encolhem ao andar
+    local trail=Instance.new("Folder"); trail.Name="MedalAura"; trail.Parent=Workspace
+    local FIRE="rbxasset://textures/particles/fire_main.dds"
+    local function host(size)
+        local b=Instance.new("Part"); b.Anchored=true; b.CanCollide=false; b.CanTouch=false; b.CanQuery=false
+        b.CastShadow=false; b.Transparency=1; b.Size=Vector3.new(size,.05,size); b.Parent=trail
+        return b
+    end
+    local function flame(parent,color,from,to,life,rate,emission,flatten,depth)
+        local e=Instance.new("ParticleEmitter"); e.Texture=FIRE; e.Color=ColorSequence.new(color)
+        e.LightEmission=emission; e.LightInfluence=0; e.Brightness=2
+        e.Size=NumberSequence.new(from,to); e.Lifetime=NumberRange.new(life*.75,life); e.Rate=rate
+        e.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,0),NumberSequenceKeypoint.new(.75,.1),
+            NumberSequenceKeypoint.new(1,1)})
+        e.Rotation=NumberRange.new(0,360); e.RotSpeed=NumberRange.new(-60,60); e.ZOffset=depth or 0
+        e.Shape=Enum.ParticleEmitterShape.Disc; e.EmissionDirection=Enum.NormalId.Top
+        if flatten then
+            e.Orientation=Enum.ParticleOrientation.VelocityPerpendicular; e.Speed=NumberRange.new(.05,.08)
+        else e.Speed=NumberRange.new(.4,1.2) end
+        e.Parent=parent
+        return e
+    end
+    local function palette(icy)
+        if icy then return rgb(240,252,255),rgb(60,185,255),rgb(20,100,255),1 end
+        return rgb(0,0,0),rgb(6,0,12),rgb(110,40,200),0
+    end
+    local function dropFeet(entry)
+        if not entry.feet then return end
+        entry.feet.pool:Destroy()
+        entry.feet=nil
+    end
+    local function footprint(icy,position)
+        local core,body,edge,emission=palette(icy)
+        local mark=host(.8); mark.CFrame=CFrame.new(position)
+        local list={{flame(mark,edge,1.3,0,2.2,0,.8,true,-.2),5},{flame(mark,body,1,0,2.2,0,emission,true),6},
+            {flame(mark,core,.65,0,2,0,emission,true,.1),4}}
+        for _,o in ipairs(list) do o[1].Enabled=false; o[1].Speed=NumberRange.new(.01,.02) end
+        task.defer(function() for _,o in ipairs(list) do o[1]:Emit(o[2]) end end)
+        task.delay(2.4,function() mark:Destroy() end)
+    end
+    local function stepFeet(entry,character,t)
+        local root=character:FindFirstChild("HumanoidRootPart")
+        if not root then dropFeet(entry); return end
+        local ignore={trail}
+        for _,player in ipairs(Players:GetPlayers()) do
+            if player.Character then table.insert(ignore,player.Character) end
+        end
+        local params=RaycastParams.new(); params.FilterType=Enum.RaycastFilterType.Exclude
+        params.FilterDescendantsInstances=ignore
+        local hit=Workspace:Raycast(root.Position,Vector3.new(0,-8,0),params)
+        local icy=entry.scene==frost
+        local feet=entry.feet
+        if not feet or feet.character~=character or not feet.pool.Parent then
+            dropFeet(entry)
+            local core,body,edge,emission=palette(icy)
+            local pool=host(2.8)
+            feet={character=character,pool=pool,last=root.Position,side=1,emitters={
+                flame(pool,edge,1.9,1.1,.7,55,.8,true,-.3),flame(pool,body,1.5,.8,.6,80,emission,true),
+                flame(pool,core,1,.4,.5,60,emission,true,.1),flame(pool,body,.75,0,.45,35,emission,false)}}
+            local light=Instance.new("PointLight"); light.Color=edge; light.Range=10; light.Brightness=2
+            light.Parent=pool; feet.light=light
+            entry.feet=feet
+        end
+        local velocity=root.AssemblyLinearVelocity
+        local walking=Vector3.new(velocity.X,0,velocity.Z).Magnitude>2
+        local show=hit~=nil and not walking
+        for _,e in ipairs(feet.emitters) do e.Enabled=show end
+        feet.light.Enabled=show
+        if hit then feet.pool.CFrame=CFrame.new(hit.Position+Vector3.new(0,.08,0)) end
+        if hit and walking and (root.Position-feet.last).Magnitude>1.8 then
+            feet.last=root.Position; feet.side=-feet.side
+            local sideways=root.CFrame.RightVector*feet.side*.55
+            footprint(icy,hit.Position+Vector3.new(sideways.X,.08,sideways.Z))
+        end
+    end
+
     local function dropAura(entry)
         if not entry.auraData then return end
         for _,o in ipairs(entry.auraData.objects) do o:Destroy() end
@@ -3732,7 +3783,7 @@ local function setupTags()
             local head=character and character:FindFirstChild("Head")
             if not head then
                 if entry.board then entry.board.Enabled=false end
-                dropAura(entry)
+                dropAura(entry); dropFeet(entry)
             else
                 if not entry.board or not entry.board.Parent or entry.board.Adornee~=head then build(entry,head) end
                 entry.board.Enabled=true
@@ -3751,6 +3802,7 @@ local function setupTags()
                     if a and (a.character~=character or not a.root.Parent) then dropAura(entry); a=nil end
                     if not a then entry.auraData=buildAura(character,entry.scene==frost); a=entry.auraData end
                     if a then a.update(t,head) end
+                    if entry.scene==abyss then stepFeet(entry,character,t) end
                 end
             end
         end
@@ -3758,8 +3810,9 @@ local function setupTags()
     gui.Destroying:Connect(function()
         for _,entry in ipairs(tags) do
             if entry.board then entry.board:Destroy() end
-            dropAura(entry)
+            dropAura(entry); dropFeet(entry)
         end
+        trail:Destroy()
         if show then show:Destroy(); show=nil end
     end)
 end
